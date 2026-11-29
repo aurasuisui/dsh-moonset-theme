@@ -60,6 +60,34 @@ const PLATFORM_MODULE = /^(?:react(?:\/.*)?|@deepseek-ai\/.*)$/u
 /** Built-ins the runtime always carries; they are not plugin registrations. */
 const BUILTIN_THEME_IDS = ['light', 'dark']
 
+/**
+ * The three theme picks 0.1.0 shipped and every later version kept: the row
+ * grew (ground scope, glow hue pairs, glass), those three buttons never left.
+ * Checked by LABEL, not by count — a count just re-breaks on the next feature.
+ * Both dictionaries are listed: the row is bilingual and the fake host's active
+ * locale decides which copy renders.
+ */
+const REQUIRED_THEME_BUTTONS = [
+  ['浅色', 'Light'],
+  ['深色', 'Dark'],
+  ['跟随系统', 'Follow system'],
+]
+/**
+ * Section headings the grown row carries. Three of the five is the floor: it
+ * keeps "14 buttons" from degenerating into "any number of buttons", without
+ * pinning a layout the next milestone is allowed to extend.
+ */
+const RECOGNISED_GROUP_TITLES = [
+  ['环境光晕', 'Environment glow'],
+  ['地面范围', 'Ground scope'],
+  ['浅色光晕', 'Light ground'],
+  ['深色光晕', 'Dark ground'],
+  ['玻璃材质', 'Glass material'],
+]
+const MIN_RECOGNISED_GROUPS = 3
+/** Where check 1 found the strings; read back by the summary line further down. */
+let sectionProbe
+
 // ---------------------------------------------------------------------------
 // CLI
 // ---------------------------------------------------------------------------
@@ -733,22 +761,32 @@ function createLocale(rejections) {
     for (const listener of [...listeners]) listener(state)
   }
   const register = (namespace, first, second) => {
-    const language = typeof first === 'string' ? first : 'en'
-    const dictionary = typeof first === 'string' ? second : first
     if (typeof namespace !== 'string' || namespace === '') {
       throw new Error('locale.register: namespace must be a string')
     }
+    // The host declares TWO overloads and the plugin uses the typed one:
+    // register(ns, { zh, en }) registers every locale in one call. Treating it
+    // as the untyped (ns, tag, dict) form stored the WHOLE bundle under "en", so
+    // bind() answered with raw keys ("settings.moonset.option.light") and the
+    // section rendered keys instead of copy. Both shapes are honoured here.
+    const whole = second === undefined && first !== null && typeof first === 'object'
+    const entries = whole
+      ? Object.entries(first).filter(([, dict]) => dict !== null && typeof dict === 'object')
+      : [[typeof first === 'string' ? first : 'en', first !== null && typeof first === 'object' ? first : second]]
     if (!dictionaries.has(namespace)) dictionaries.set(namespace, new Map())
     const byLanguage = dictionaries.get(namespace)
-    if (byLanguage.has(language)) {
-      const message = 'locale namespace "' + namespace + '" already has locale "' + language + '"'
-      rejections.push({ service: 'locale', method: 'register', message })
-      throw new Error(message)
+    for (const [language] of entries) {
+      if (byLanguage.has(language)) {
+        const message = 'locale namespace "' + namespace + '" already has locale "' + language + '"'
+        rejections.push({ service: 'locale', method: 'register', message })
+        throw new Error(message)
+      }
     }
-    byLanguage.set(language, dictionary)
+    for (const [language, dictionary] of entries) byLanguage.set(language, dictionary)
     notify()
+    const added = entries.map(([language]) => language)
     return () => {
-      byLanguage.delete(language)
+      for (const language of added) byLanguage.delete(language)
     }
   }
   return {
@@ -777,10 +815,16 @@ function createLocale(rejections) {
     },
     bind(namespace) {
       return (key) => {
-        const dictionary = dictionaries.get(namespace)?.get(state.active)
+        // Real lookup walks the fallback chain and lands on English.
+        const byLanguage = dictionaries.get(namespace)
+        const dictionary = byLanguage?.get(state.active) ?? byLanguage?.get('en')
         const value = dictionary?.[key]
         return typeof value === 'string' ? value : namespace + '.' + key
       }
+    },
+    /** The dictionary a namespace registered for one locale (inspection only). */
+    dictionary(namespace, language) {
+      return dictionaries.get(namespace)?.get(language)
     },
     getLocale() {
       return { active: state.active, languages: [...languages.keys()] }
@@ -1184,13 +1228,41 @@ async function main() {
       assert(includesAll(ids, PEER_THEME_IDS), 'missing peer ids in registry: ' + ids.join(', '))
       const peers = ids.filter((id) => !OUR_THEME_IDS.includes(id))
       assert(peers.length === 4 && peers.every((id) => id.startsWith('catppuccin-')), 'peer ids are not the four catppuccin-*: ' + peers.join(', '))
-      assert(ourButtons.length === 3, 'our settings row rendered ' + ourButtons.length + ' buttons, expected 3')
+      // The row is STRUCTURED, not counted. A count pinned 0.1.0's three theme
+      // buttons and went stale the moment 0.1.2 added the ground / glow / glass
+      // controls; 14 buttons is the feature, not a regression. What must hold:
+      // at least the three theme picks exist BY LABEL, and the row still carries
+      // section headings (otherwise "any number of buttons" would pass).
+      const labels = ourButtons.map((button) => button.label.trim())
+      const texts = collectTexts(shared.ourSection.component(shared.ourProps)).map((text) => text.trim())
+      const hasAny = (candidates) => candidates.some((candidate) => labels.includes(candidate))
+      const missingLabels = REQUIRED_THEME_BUTTONS.filter((candidates) => !hasAny(candidates)).map((candidates) => candidates.join('/'))
+      assert(
+        missingLabels.length === 0,
+        'our settings row is missing required theme buttons: ' + missingLabels.join(', ')
+          + ' (rendered ' + ourButtons.length + ': ' + labels.join(' / ') + ')',
+      )
+      assert(ourButtons.length >= REQUIRED_THEME_BUTTONS.length, 'our settings row rendered ' + ourButtons.length + ' buttons, expected at least ' + REQUIRED_THEME_BUTTONS.length)
+      const groups = RECOGNISED_GROUP_TITLES
+        .filter((candidates) => texts.some((text) => candidates.some((candidate) => text.includes(candidate))))
+        .map((candidates) => candidates[0])
+      assert(
+        groups.length >= MIN_RECOGNISED_GROUPS,
+        'our settings row carries ' + groups.length + ' recognised section headings (' + (groups.join(', ') || 'none') + '), expected at least ' + MIN_RECOGNISED_GROUPS + ' of: ' + RECOGNISED_GROUP_TITLES.map((candidates) => candidates.join('/')).join(', '),
+      )
+      sectionProbe = {
+        buttons: ourButtons.length,
+        known: ourButtons.length >= REQUIRED_THEME_BUTTONS.length + 1,
+        labels,
+        groups,
+      }
       return [
         'registry = 6 plugin ids: ' + ids.slice().sort().join(', '),
         '宿主语义探针：theme.register(重复 id) 抛 "already registered"、theme.setTheme(未注册 id) 抛 "is not registered"、slots.register(重复 id) 抛 "already has an entry" —— 「6 个 id」不是空口径',
         'built-ins present but not counted: ' + BUILTIN_THEME_IDS.join(', ') + ' (snapshot carries ' + host.theme.themes.length + ' definitions)',
         'catppuccin 惰性注册路径：其 settings.section 的 flavor.select() 依次选中 ' + selected.join(' → ') + '（该产物自己的注册入口，非内部符号）',
-        'ours: settings.section 已注册；渲染其组件得到 ' + ourButtons.length + ' 个 button（' + ourButtons.map((button) => button.label).join(' / ') + '）',
+        'ours: settings.section 已注册；渲染其组件得到 ' + ourButtons.length + ' 个 button（' + labels.join(' / ') + '）',
+        '结构断言（不是计数）：主题三选 ' + REQUIRED_THEME_BUTTONS.map((candidates) => candidates.join('/')).join(' / ') + ' 全部存在；分组标题命中 ' + groups.length + '/' + RECOGNISED_GROUP_TITLES.length + '（' + groups.join(' / ') + '），下限 ' + MIN_RECOGNISED_GROUPS,
       ].join('\n')
     })
 
@@ -1357,6 +1429,10 @@ async function main() {
     const failed = reporter.failed()
     console.log('')
     console.log('结果：' + passed + '/' + total + ' PASS' + (failed.length === 0 ? '' : '，FAIL ' + failed.map((result) => result.index).join(', ')))
+    if (sectionProbe !== undefined) {
+      console.log('设置区结构断言：' + sectionProbe.buttons + ' 个 button；主题三选 ' + REQUIRED_THEME_BUTTONS.map((candidates) => candidates.join('/')).join(' / ')
+        + ' 全部命中；分组标题 ' + sectionProbe.groups.length + '/' + RECOGNISED_GROUP_TITLES.length + '（' + sectionProbe.groups.join(' / ') + '）')
+    }
     process.exitCode = failed.length === 0 ? 0 : 1
 
     // Release the peer too so its timers/listeners do not outlive the run.
@@ -1384,6 +1460,26 @@ function collectButtons(tree) {
       return
     }
     if (node.type === 'button') found.push({ label: flattenText(node.children) })
+    walk(node.children)
+  }
+  walk(tree)
+  return found
+}
+
+/** Every text run in the tree: how the section's heading labels are found. */
+function collectTexts(tree) {
+  const found = []
+  const walk = (node) => {
+    if (node === null || node === undefined) return
+    if (typeof node === 'string') {
+      if (node.trim() !== '') found.push(node)
+      return
+    }
+    if (typeof node !== 'object') return
+    if (Array.isArray(node)) {
+      for (const child of node) walk(child)
+      return
+    }
     walk(node.children)
   }
   walk(tree)
