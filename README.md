@@ -3,7 +3,7 @@
 <img src="assets/icon-512.png" width="96" height="96" alt="Moonset icon">
 
 Moonset（月落）是 DeepSeek Harness（下称 DSH）Web GUI 的浅色 / 深色主题插件。
-当前版本 **0.1.6**，许可证 MIT。
+当前版本 **0.1.8**，许可证 MIT。
 
 ## 简介
 
@@ -140,7 +140,7 @@ header 悬浮在正文之上，滚动消息从它背后经过并被糊住。
 `@aurasuisui/dsh-moonset-theme` 已发布到 npm
 （[npm](https://www.npmjs.com/package/@aurasuisui/dsh-moonset-theme) ·
 [GitHub](https://github.com/aurasuisui/dsh-moonset-theme) ·
-[tag `v0.1.6`](https://github.com/aurasuisui/dsh-moonset-theme/releases/tag/v0.1.6)）。
+[tag `v0.1.8`](https://github.com/aurasuisui/dsh-moonset-theme/releases/tag/v0.1.8)）。
 产物（`lib/`、`cordis.patch.yml`、sourcemap、截图）都在包里，安装时不需要构建：
 
 ```powershell
@@ -358,13 +358,14 @@ assets/previews/           真机截图（浅/深/玻璃/步骤行/表面色 五
 
 | 文档 | 一句话 |
 |---|---|
-| [docs/README.md](docs/README.md) | 文档总入口 |
+| [docs/README.md](docs/README.md) | 文档总入口：架构 / 调色板 / 兼容性 / backlog / 各版契约的完整索引 |
+| [AGENTS.md](AGENTS.md) | **给 AI 的操作手册**：先读哪三份、常用命令、症状到文件索引、改动红线、复核门禁 |
 | [docs/architecture.md](docs/architecture.md) | 两半区职责、228 个 token 从哪来、注册与跟随层、自带持久化、首帧注入、adopt 回声与再断言、CSS 注入白名单十类 |
 | [docs/palette.md](docs/palette.md) | 16 个源色锚点（浅 / 深）、A / B1 / B2 / B3 分类规则、对比度契约的实测值 |
 | [docs/compatibility.md](docs/compatibility.md) | 与其它主题插件共存的事实记录（互斥掌权） |
 | [docs/backlog-v0.2.md](docs/backlog-v0.2.md) | 已知债条目（B1–B28） |
-| [docs/plans/v0.1.6.md](docs/plans/v0.1.6.md) | 0.1.6 契约：表面锚点 |
-| [docs/plans/v0.1.7.md](docs/plans/v0.1.7.md) | 0.1.7 契约：README 重写与上架准备 |
+| [docs/plans/v0.1.8.md](docs/plans/v0.1.8.md) | 0.1.8 契约：预览图重拍与配色署名 |
+| [docs/plans/v0.1.9-listing.md](docs/plans/v0.1.9-listing.md) | 上架计划：awesome-dsh-plugin 收录（不新发版本） |
 | [docs/market-submission.md](docs/market-submission.md) | 上架插件市场的提报材料（简介 / 特性 / 截图 / 权限 / 兼容矩阵 / 版本） |
 | [CHANGELOG.md](CHANGELOG.md) | 每个版本交付了什么 |
 
