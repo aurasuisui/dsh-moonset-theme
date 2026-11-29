@@ -18,19 +18,36 @@ slots、locale、configForms、effect，并且**真会抛错**：重复注册抛
 
 | # | 检查 | 结果 |
 |---|---|---|
-| 1 | 双产物 apply 后注册表恰好 6 个插件 id（4 × `catppuccin-*` + 2 × `moonset-*`） | PASS |
+| 1 | 双产物 apply 后注册表恰好 6 个插件 id（4 × `catppuccin-*` + 2 × `moonset-*`）；设置区行按**结构**断言：主题三选 `浅色` / `深色` / `跟随系统` 必须存在，分组标题至少命中 3/5 | PASS |
 | 2 | 两边各自再 apply 一次：不抛、注册表仍是 6（tolerant 生效） | PASS |
 | 3 | 6 个主题逐个 `setTheme`，`preference` 跟随且每次触发 `theme/change` | PASS |
 | 4 | 跟随层互不误删（我方 source `dsh-moonset` 228 条，它方 `@nonamelego/dsh-catppuccin` 201 条） | PASS |
 | 5 | 只卸载 moonset → 注册表剩 4 个 catppuccin，它的层仍在 | PASS |
 | 6 | 两边 require 集合只含 `react*` / `@deepseek-ai/*` | PASS |
 
-**实测（2026-11-22 本轮复跑）**：
+**实测（2026-11-29 本轮复跑）**：
 
+- 对参考仓库工作树产物（`../dsh-catppuccin-theme/lib/client.js`，默认同级目录）：
+  **6/6 PASS，exit 0**，设置区结构断言 14 个 button、主题三选全中、分组标题 5/5。
 - 对**实装 0.7.5 产物**（`~/.dsh/profiles/desktop/node_modules/@nonamelego/dsh-catppuccin/lib/client.js`，
   290,532 B，sha256 `393A63F5801E979F7431925459BF0F8F5E2777C795ED7E2715A436E015C19A81`）：
-  6/6 PASS，exit 0。
-- 对参考仓库工作树产物（0.7.6-beta.0）：同样 6/6 PASS。
+  2026-11-22 实测 6/6 PASS、exit 0（该产物此后未再复跑）。
+
+**2026-11-29 修掉的一条陈旧断言**：第 1 条原来写死 `ourButtons.length === 3`——那是 0.1.0
+只有三个主题按钮时的口径。设置区从 0.1.2 起扩到 14 个按钮（主题三选 + 地面范围三档 +
+浅色/深色各三色相 + 光晕开关 + 玻璃开关），这条断言就一直 FAIL，脚本整体 exit 1。
+现在改成**结构性**判定（不数按钮）：
+
+| 断言 | 判据 | 为什么不是计数 |
+|---|---|---|
+| 主题三选仍在 | 按钮标签里必须有 `浅色` / `深色` / `跟随系统`（或英文 `Light` / `Dark` / `Follow system`） | 这三个是 0.1.0 的契约，不能消失；按标签查，加按钮不会误伤 |
+| 行结构还在 | 分组标题至少命中 3/5（`环境光晕` / `地面范围` / `浅色光晕` / `深色光晕` / `玻璃材质`，或对应英文） | 否则「多少个按钮都算过」；3/5 是下限，下一版仍可加组 |
+
+顺带修掉假宿主的一处失真：`locale.register` 有两个重载，插件用的是**类型化那个**
+`register(ns, { zh, en })`，而假宿主只认 `(ns, tag, dict)`，于是整包字典被存成单个
+`en` 条目、`bind()` 查不到键，渲染出来的是原始键名（`settings.moonset.option.light`）
+而不是文案。现在假宿主两种重载都认，并且 `bind()` 按真实语义回落到 `en`。
+**修好之后，第 1 条里那三个标签是真的在查设置区的可见文案**——这也是能按标签断言的前提。
 
 假宿主还记录了两条旁证：`document.body.dataset.dshGlass` 为 `undefined`、html/body 上
 没有任何 `data-dsh-glass*` 属性（我们从不写这类全局钩子）；`setTheme` 期间两边
@@ -107,7 +124,7 @@ settle 后 `catppuccin-mocha`。这条**不计入**上面 6 条检查，是单�
 ```powershell
 # 用实装的 0.7.5 产物复核（路径按本机实际情况替换）
 node scripts/coexist-check.mjs --catppuccin "$env:USERPROFILE\.dsh\profiles\desktop\node_modules\@nonamelego\dsh-catppuccin\lib\client.js"
-# 期望：6/6 PASS，exit 0
+# 期望：6/6 PASS，exit 0；最后一行打印设置区结构断言（14 个 button / 主题三选 / 分组标题 5/5）
 ```
 
 `--catppuccin` 缺省会找同级目录 `../dsh-catppuccin-theme/lib/client.js`；两个产物都必须

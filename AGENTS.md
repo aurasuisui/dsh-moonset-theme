@@ -48,7 +48,7 @@ Moonset（月落）是 DeepSeek Harness（DSH）Web GUI 的浅色 / 深色主题
 |---|---|
 | `node scripts/verify-tokens.mjs` | 三方对差（冻结 / 安装态 / 退役）：期望 `missing=0 retired=1 live=228`，退出码 0。 |
 | `node scripts/extract-dsw-tokens.mjs` | 只读打开安装态 `app.asar` 重取 `themes/dsw-tokens.json`；**非幂等**（`meta.extractedAt` 每次都变），跑完必须 `git checkout -- themes/dsw-tokens.json`。 |
-| `node scripts/coexist-check.mjs` | 与 catppuccin 假宿主共存自检；2026-11-29 实测 **6 条里 2–6 PASS、第 1 条 FAIL**，原因是脚本里的按钮数断言过期（实际渲染 14 个按钮，脚本仍期望 3），命令因此 exit 1。**不要拿它当门禁**，也不要为它改皮肤；背景见 [docs/compatibility.md](docs/compatibility.md)。 |
+| `node scripts/coexist-check.mjs` | 与 catppuccin 假宿主共存自检：**6/6 PASS、exit 0**（2026-11-29 修掉陈旧的按钮计数断言后复跑；末行打印设置区结构断言：14 个 button / 主题三选 / 分组标题 5/5）。**可以当门禁**——它红了就说明注册不宽容、层被误删或设置区少了主题三选；背景见 [docs/compatibility.md](docs/compatibility.md)。 |
 
 ## 症状 → 文件 → 验证
 
