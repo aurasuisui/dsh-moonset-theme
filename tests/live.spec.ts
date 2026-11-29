@@ -558,6 +558,9 @@ const LABELS: MoonsetSectionProps['labels'] = {
   glassOff: zh['glass.off'],
   glassBlurTitle: zh['glass.blur'],
   glassHint: zh['glass.hint'],
+  // 0.1.10 M3: the credit line (two sentences, one paragraph).
+  credit: zh['section.credit'],
+  feedback: zh['section.feedback'],
 }
 
 /**
@@ -1416,6 +1419,66 @@ describe('0.1.4 M1 设置区 — 玻璃材质', () => {
       expect(blurs).toEqual([6])
       expect(elementsUnder(mount.update()).some((node) => node.type === 'span' && textOf(node) === '6px')).toBe(true)
       expect(view.glowStrengthLight).toBe(90)
+    } finally {
+      mount.unmount()
+    }
+  })
+})
+
+// ── 0.1.10 M3: 署名与反馈入口 ───────────────────────────────────────────────
+
+describe('0.1.10 M3 设置区 — 署名与反馈入口', () => {
+  /** The repository address, spelled out so the test cannot drift with the copy. */
+  const REPO_URL = 'https://github.com/aurasuisui/dsh-moonset-theme'
+
+  it('renders ONE credit paragraph carrying the repo address, as plain text', () => {
+    const view: MoonsetSectionView = { choice: 'light', status: 'mock', ...GLOW_FIELDS }
+    const { mount } = mountSection({ view: () => view })
+    const tree = mount.mount()
+    try {
+      const all = elementsUnder(tree)
+      const texts = all.filter((node) => node.type === 'p').map((node) => textOf(node) ?? '')
+      // Both sentences live in the SAME paragraph, and that paragraph is last.
+      const credit = texts.find((text) => text.includes(zh['section.credit']))
+      expect(credit).toBeDefined()
+      expect(credit).toContain(zh['section.feedback'])
+      // The address is in the copy, in both dictionaries, and NOT a link.
+      expect(credit).toContain(REPO_URL)
+      expect(zh['section.feedback']).toContain(REPO_URL)
+      expect(en['section.feedback']).toContain(REPO_URL)
+      expect(all.some((node) => node.type === 'a')).toBe(false)
+      // It is the LAST child of the section container (elementsUnder walks
+      // breadth-first, so order has to be read off the container itself).
+      const container = all.find((node) => {
+        const style = node.props.style as Record<string, string> | undefined
+        return style?.gap === '10px' && style?.flexDirection === 'column'
+      })
+      if (container === undefined) throw new Error('the section rendered no container')
+      expect(textOf(container.children[container.children.length - 1] as FakeElement)).toContain(REPO_URL)
+    } finally {
+      mount.unmount()
+    }
+  })
+
+  it('adds no control: the authority set is unchanged (14 buttons, 3 sliders)', () => {
+    const view: MoonsetSectionView = { choice: 'light', status: 'mock', ...GLOW_FIELDS }
+    const { mount } = mountSection({ view: () => view })
+    const tree = mount.mount()
+    try {
+      const all = elementsUnder(tree)
+      // M3 only appends copy: the counts the coexist structural probe asserts
+      // against the built artifact hold here too (contract D3: no control moved).
+      expect(all.filter((node) => node.type === 'button')).toHaveLength(14)
+      expect(all.filter((node) => node.type === 'input' && node.props.type === 'range')).toHaveLength(3)
+      // The credit paragraph is styled with the section's own note rhythm and a
+      // hairline separator — no new colour literal, no new layout property
+      // beyond the note's own block (padding-top + border-top).
+      const creditParagraph = all.find((node) => node.type === 'p' && (textOf(node) ?? '').includes(REPO_URL))
+      expect(creditParagraph).toBeDefined()
+      const style = styleOf(creditParagraph as FakeElement)
+      expect(style.fontSize).toBe('11px')
+      expect(style.overflowWrap).toBe('anywhere')
+      expect(JSON.stringify(style)).not.toContain('#')
     } finally {
       mount.unmount()
     }

@@ -113,6 +113,10 @@ export interface MoonsetSectionLabels {
   readonly glassBlurTitle: string
   /** 0.1.4 M1: one line explaining what the material does. */
   readonly glassHint: string
+  /** 0.1.10 M3: one line saying who built this plugin, and how. */
+  readonly credit: string
+  /** 0.1.10 M3: one line inviting issues and stars, ending on the repo address. */
+  readonly feedback: string
 }
 
 /**
@@ -360,6 +364,22 @@ const HINT_STYLE: Readonly<Record<string, string>> = {
   fontSize: '11px',
   lineHeight: '1.6',
   color: 'var(--dsw-alias-label-tertiary)',
+}
+// 0.1.10 M3: the credit block — ONE paragraph, the last thing in the section.
+// Same 11px/1.6 rhythm as HINT_STYLE because it is the same kind of text (a
+// note, not a control); the hairline above it is what separates it from the
+// material block. The repository address is part of the copy and stays plain
+// text: no <a>, no button, nothing clickable that could promise behaviour.
+// `overflowWrap` is there because the address has no spaces and a settings
+// column is narrow — same reason as STATUS_STYLE.
+const CREDIT_STYLE: Readonly<Record<string, string>> = {
+  margin: '0',
+  paddingTop: '10px',
+  borderTop: '1px solid var(--dsw-alias-border-l1)',
+  fontSize: '11px',
+  lineHeight: '1.6',
+  color: 'var(--dsw-alias-label-tertiary)',
+  overflowWrap: 'anywhere',
 }
 // 0.1.4 M1: the material block. Same hairline as the glow block — it is a
 // different KIND of setting (a surface treatment, not the ground) and the
@@ -669,5 +689,12 @@ export function MoonsetSection({
       ),
       React.createElement('p', { style: HINT_STYLE }, labels.glassHint),
     ),
+    // ── 0.1.10 M3: the credit line ────────────────────────────────────────────
+    // ONE paragraph carrying both sentences (who built this, where to report a
+    // problem, and the repository address). No control, no link, no copy button:
+    // the address is plain text the user can select, which is all a settings
+    // page should offer — an <a> here would need an href that inline styles
+    // cannot make safe.
+    React.createElement('p', { style: CREDIT_STYLE }, labels.credit + ' ' + labels.feedback),
   )
 }
