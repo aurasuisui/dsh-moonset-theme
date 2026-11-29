@@ -56,9 +56,10 @@ export const zh = {
   'glass.off': '关',
   'glass.blur': '模糊',
   'glass.hint': '半透明 + 背景模糊画在输入卡上，所以会话里的光晕与滚动中的正文会从卡片身后透出来；模糊 0 只剩半透明底色（老旧显卡/compositing 不可用时的保底）。只做输入卡这一面，侧栏与顶栏在后续版本。',
-  // ── 0.1.10 M3: 署名与反馈入口 ─────────────────────────────────────────────
-  'section.credit': 'Moonset 由用户与 AI（DeepSeek Harness 的编码 agent）协作开发：配色沿用原作者的取值，代码与文档在人机往复中完成。',
-  'section.feedback': '用着有问题欢迎到仓库提 issue；觉得有用，点个 star 就是最好的支持。仓库地址：https://github.com/aurasuisui/dsh-moonset-theme',
+  // ── 0.1.10 M3/M4: 署名与两个链接 ──────────────────────────────────────────
+  'section.credit': 'Moonset 由用户与 AI 协作开发：配色沿用原作者的取值，代码与文档在人机往复中完成。欢迎使用AI提 issue、PR；觉得有用，点个 star 就是最好的支持',
+  'section.links.github': 'GitHub',
+  'section.links.issues': '问题反馈',
 } as const
 
 /** English dictionary — every `zh` key, no extras (checked at registration). */
@@ -96,9 +97,10 @@ export const en = {
   'glass.off': 'Off',
   'glass.blur': 'Blur',
   'glass.hint': 'A translucent, background-blurred plane on the input card, so the glow and the transcript scrolling behind it show through; blur 0 leaves the translucent fill only (the fallback when compositing is unavailable). This release does the input card only; the sidebar and the top bar follow.',
-  // ── 0.1.10 M3: credit and the feedback entry ──────────────────────────────
-  'section.credit': 'Moonset is built by a user and an AI (DeepSeek Harness\'s coding agent) working together: the palette follows the original author\'s values, the code and docs came out of that back-and-forth.',
-  'section.feedback': 'If something is wrong, open an issue in the repository; if it helps you, a star is the best support. Repository: https://github.com/aurasuisui/dsh-moonset-theme',
+  // ── 0.1.10 M3/M4: credit and the two links ────────────────────────────────
+  'section.credit': 'Moonset is built by a user and an AI working together: the palette follows the original author\'s values, the code and docs came out of that back-and-forth. Issues and PRs raised with AI are welcome; if it helps you, a star is the best support',
+  'section.links.github': 'GitHub',
+  'section.links.issues': 'Issues',
 } as const
 
 /** Every key the section renders (the namespace's dictionary union). */

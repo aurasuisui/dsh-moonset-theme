@@ -285,11 +285,13 @@ function sectionLabels(t: SectionTranslate): MoonsetSectionLabels {
     glassOff: t('glass.off'),
     glassBlurTitle: t('glass.blur'),
     glassHint: t('glass.hint'),
-    // 0.1.10 M3: the credit block — two sentences, one paragraph. The second
-    // one carries the repository address, so the address is part of the copy
-    // (and of the dictionaries) rather than a string composed at render time.
+    // 0.1.10 M3/M4: the credit line plus the two link labels. The HREFS do not
+    // ride the dictionaries — a repository lives at one URL in every language.
     credit: t('section.credit'),
-    feedback: t('section.feedback'),
+    links: {
+      github: t('section.links.github'),
+      issues: t('section.links.issues'),
+    },
   }
 }
 

@@ -75,6 +75,25 @@ export interface MoonsetHueLabel {
   readonly label: string
 }
 
+/**
+ * 0.1.10 M4: the two link labels under the credit line.
+ *
+ * The HREFS are not localized (a repository lives at one URL):
+ * {@link MOONSET_GITHUB_URL} / {@link MOONSET_ISSUES_URL}, exported so the
+ * tests and the docs can point at the same two constants.
+ */
+export interface MoonsetLinkLabels {
+  /** The repository link's text. */
+  readonly github: string
+  /** The issue tracker link's text. */
+  readonly issues: string
+}
+
+/** 0.1.10 M4: the repository (the first link's href). */
+export const MOONSET_GITHUB_URL = 'https://github.com/aurasuisui/dsh-moonset-theme'
+/** 0.1.10 M4: the issue tracker (the second link's href). */
+export const MOONSET_ISSUES_URL = 'https://github.com/aurasuisui/dsh-moonset-theme/issues'
+
 /** Every piece of copy the section renders (built from the locale binding). */
 export interface MoonsetSectionLabels {
   /** Section heading. */
@@ -113,10 +132,10 @@ export interface MoonsetSectionLabels {
   readonly glassBlurTitle: string
   /** 0.1.4 M1: one line explaining what the material does. */
   readonly glassHint: string
-  /** 0.1.10 M3: one line saying who built this plugin, and how. */
+  /** 0.1.10 M3/M4: the credit line (who built this, and how). */
   readonly credit: string
-  /** 0.1.10 M3: one line inviting issues and stars, ending on the repo address. */
-  readonly feedback: string
+  /** 0.1.10 M4: the two link labels under the credit line. */
+  readonly links: MoonsetLinkLabels
 }
 
 /**
@@ -365,13 +384,10 @@ const HINT_STYLE: Readonly<Record<string, string>> = {
   lineHeight: '1.6',
   color: 'var(--dsw-alias-label-tertiary)',
 }
-// 0.1.10 M3: the credit block — ONE paragraph, the last thing in the section.
-// Same 11px/1.6 rhythm as HINT_STYLE because it is the same kind of text (a
-// note, not a control); the hairline above it is what separates it from the
-// material block. The repository address is part of the copy and stays plain
-// text: no <a>, no button, nothing clickable that could promise behaviour.
-// `overflowWrap` is there because the address has no spaces and a settings
-// column is narrow — same reason as STATUS_STYLE.
+// 0.1.10 M3/M4: the credit block at the end of the section — one paragraph of
+// copy plus one row of two links. Same 11px/1.6 rhythm as HINT_STYLE because
+// the paragraph is the same kind of text (a note, not a control); the hairline
+// above it is what separates it from the material block.
 const CREDIT_STYLE: Readonly<Record<string, string>> = {
   margin: '0',
   paddingTop: '10px',
@@ -379,7 +395,24 @@ const CREDIT_STYLE: Readonly<Record<string, string>> = {
   fontSize: '11px',
   lineHeight: '1.6',
   color: 'var(--dsw-alias-label-tertiary)',
-  overflowWrap: 'anywhere',
+}
+// 0.1.10 M4: the two links. Same shape a peer plugin ships (its LinksRow):
+// the business-state token for the colour, 12px/18px, an underline offset so
+// the rule clears the descenders, and NOTHING hard-coded — the colour follows
+// whichever theme is active. They are <a>, never <button>: a link navigates,
+// and the settings row's control count stays what the coexist probe asserts.
+const LINKS_ROW_STYLE: Readonly<Record<string, string>> = {
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '16px',
+  margin: '0',
+}
+const LINK_STYLE: Readonly<Record<string, string>> = {
+  color: 'var(--dsw-alias-state-business-primary)',
+  fontSize: '12px',
+  lineHeight: '18px',
+  textDecoration: 'underline',
+  textUnderlineOffset: '3px',
 }
 // 0.1.4 M1: the material block. Same hairline as the glow block — it is a
 // different KIND of setting (a surface treatment, not the ground) and the
@@ -689,12 +722,38 @@ export function MoonsetSection({
       ),
       React.createElement('p', { style: HINT_STYLE }, labels.glassHint),
     ),
-    // ── 0.1.10 M3: the credit line ────────────────────────────────────────────
-    // ONE paragraph carrying both sentences (who built this, where to report a
-    // problem, and the repository address). No control, no link, no copy button:
-    // the address is plain text the user can select, which is all a settings
-    // page should offer — an <a> here would need an href that inline styles
-    // cannot make safe.
-    React.createElement('p', { style: CREDIT_STYLE }, labels.credit + ' ' + labels.feedback),
+    // ── 0.1.10 M3/M4: the credit line and its two links ───────────────────────
+    // One paragraph of copy, then the row of links. `target="_blank"` plus
+    // `rel="noreferrer noopener"` on BOTH: without them a click navigates the
+    // DSH window itself away from the app, which is the one thing a link in a
+    // settings page must never do. `data-moonset-links` is the stable hook the
+    // tests (and any future styling) key on instead of a hashed class name.
+    React.createElement('p', { style: CREDIT_STYLE }, labels.credit),
+    React.createElement(
+      'div',
+      { style: LINKS_ROW_STYLE, 'data-moonset-links': '' },
+      React.createElement(
+        'a',
+        {
+          href: MOONSET_GITHUB_URL,
+          target: '_blank',
+          rel: 'noreferrer noopener',
+          style: LINK_STYLE,
+          'data-moonset-link': 'github',
+        },
+        labels.links.github,
+      ),
+      React.createElement(
+        'a',
+        {
+          href: MOONSET_ISSUES_URL,
+          target: '_blank',
+          rel: 'noreferrer noopener',
+          style: LINK_STYLE,
+          'data-moonset-link': 'issues',
+        },
+        labels.links.issues,
+      ),
+    ),
   )
 }

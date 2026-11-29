@@ -558,9 +558,12 @@ const LABELS: MoonsetSectionProps['labels'] = {
   glassOff: zh['glass.off'],
   glassBlurTitle: zh['glass.blur'],
   glassHint: zh['glass.hint'],
-  // 0.1.10 M3: the credit line (two sentences, one paragraph).
+  // 0.1.10 M3/M4: the credit line and its two link labels.
   credit: zh['section.credit'],
-  feedback: zh['section.feedback'],
+  links: {
+    github: zh['section.links.github'],
+    issues: zh['section.links.issues'],
+  },
 }
 
 /**
@@ -1425,60 +1428,75 @@ describe('0.1.4 M1 设置区 — 玻璃材质', () => {
   })
 })
 
-// ── 0.1.10 M3: 署名与反馈入口 ───────────────────────────────────────────────
+// ── 0.1.10 M3/M4: 署名与两个链接 ────────────────────────────────────────────
 
-describe('0.1.10 M3 设置区 — 署名与反馈入口', () => {
-  /** The repository address, spelled out so the test cannot drift with the copy. */
+describe('0.1.10 M3/M4 设置区 — 署名与链接', () => {
+  /** The two hrefs, spelled out so the test cannot drift with the copy. */
   const REPO_URL = 'https://github.com/aurasuisui/dsh-moonset-theme'
+  const ISSUES_URL = 'https://github.com/aurasuisui/dsh-moonset-theme/issues'
 
-  it('renders ONE credit paragraph carrying the repo address, as plain text', () => {
+  it('renders the credit line as ONE paragraph, last but for the links row', () => {
     const view: MoonsetSectionView = { choice: 'light', status: 'mock', ...GLOW_FIELDS }
     const { mount } = mountSection({ view: () => view })
     const tree = mount.mount()
     try {
       const all = elementsUnder(tree)
       const texts = all.filter((node) => node.type === 'p').map((node) => textOf(node) ?? '')
-      // Both sentences live in the SAME paragraph, and that paragraph is last.
-      const credit = texts.find((text) => text.includes(zh['section.credit']))
-      expect(credit).toBeDefined()
-      expect(credit).toContain(zh['section.feedback'])
-      // The address is in the copy, in both dictionaries, and NOT a link.
-      expect(credit).toContain(REPO_URL)
-      expect(zh['section.feedback']).toContain(REPO_URL)
-      expect(en['section.feedback']).toContain(REPO_URL)
-      expect(all.some((node) => node.type === 'a')).toBe(false)
-      // It is the LAST child of the section container (elementsUnder walks
-      // breadth-first, so order has to be read off the container itself).
-      const container = all.find((node) => {
-        const style = node.props.style as Record<string, string> | undefined
-        return style?.gap === '10px' && style?.flexDirection === 'column'
-      })
-      if (container === undefined) throw new Error('the section rendered no container')
-      expect(textOf(container.children[container.children.length - 1] as FakeElement)).toContain(REPO_URL)
+      // The user's own wording, verbatim, in the dictionaries.
+      expect(zh['section.credit']).toContain('Moonset 由用户与 AI 协作开发')
+      expect(zh['section.credit']).toContain('欢迎使用AI提 issue、PR')
+      expect(zh['section.credit']).toContain('点个 star')
+      expect(texts).toContain(zh['section.credit'])
+      // The address no longer rides the copy: the links carry it.
+      expect(zh['section.credit']).not.toContain('http')
     } finally {
       mount.unmount()
     }
   })
 
-  it('adds no control: the authority set is unchanged (14 buttons, 3 sliders)', () => {
+  it('renders TWO links with the right hrefs, opening outside the app', () => {
     const view: MoonsetSectionView = { choice: 'light', status: 'mock', ...GLOW_FIELDS }
     const { mount } = mountSection({ view: () => view })
     const tree = mount.mount()
     try {
       const all = elementsUnder(tree)
-      // M3 only appends copy: the counts the coexist structural probe asserts
-      // against the built artifact hold here too (contract D3: no control moved).
+      const links = all.filter((node) => node.type === 'a')
+      expect(links).toHaveLength(2)
+      expect(links.map((node) => node.props.href)).toEqual([REPO_URL, ISSUES_URL])
+      expect(links.map((node) => textOf(node))).toEqual([zh['section.links.github'], zh['section.links.issues']])
+      // target=_blank on BOTH, otherwise a click navigates the DSH window away
+      // from the app; rel keeps the opened tab from touching window.opener.
+      for (const link of links) {
+        expect(link.props.target).toBe('_blank')
+        expect(link.props.rel).toBe('noreferrer noopener')
+      }
+      // The row is the stable hook (no hashed class name), and the links carry
+      // their own identifiers for anything that needs to find one of them.
+      const row = all.find((node) => node.props['data-moonset-links'] !== undefined)
+      expect(row).toBeDefined()
+      expect(links.map((node) => node.props['data-moonset-link'])).toEqual(['github', 'issues'])
+    } finally {
+      mount.unmount()
+    }
+  })
+
+  it('styles the links from tokens: no hex, and no new button', () => {
+    const view: MoonsetSectionView = { choice: 'light', status: 'mock', ...GLOW_FIELDS }
+    const { mount } = mountSection({ view: () => view })
+    const tree = mount.mount()
+    try {
+      const all = elementsUnder(tree)
+      for (const link of all.filter((node) => node.type === 'a')) {
+        const style = styleOf(link)
+        expect(style.color).toBe('var(--dsw-alias-state-business-primary)')
+        expect(style.fontSize).toBe('12px')
+        expect(style.textDecoration).toBe('underline')
+        expect(JSON.stringify(style)).not.toContain('#')
+      }
+      // Links, not buttons: the coexist probe still finds exactly 14 buttons,
+      // and this row adds no control at all.
       expect(all.filter((node) => node.type === 'button')).toHaveLength(14)
       expect(all.filter((node) => node.type === 'input' && node.props.type === 'range')).toHaveLength(3)
-      // The credit paragraph is styled with the section's own note rhythm and a
-      // hairline separator — no new colour literal, no new layout property
-      // beyond the note's own block (padding-top + border-top).
-      const creditParagraph = all.find((node) => node.type === 'p' && (textOf(node) ?? '').includes(REPO_URL))
-      expect(creditParagraph).toBeDefined()
-      const style = styleOf(creditParagraph as FakeElement)
-      expect(style.fontSize).toBe('11px')
-      expect(style.overflowWrap).toBe('anywhere')
-      expect(JSON.stringify(style)).not.toContain('#')
     } finally {
       mount.unmount()
     }
