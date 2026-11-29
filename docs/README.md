@@ -20,6 +20,7 @@
 | [plans/v0.1.4.md](plans/v0.1.4.md) | 0.1.4 计划（**已发布**）：玻璃材质三面、header 悬浮 | 追溯 0.1.4 |
 | [plans/v0.1.5.md](plans/v0.1.5.md) | 0.1.5 计划（**已发布**）：banner 间距、编辑卡、上下文注入、失败色、导航轨染色 | 追溯 0.1.5 |
 | [plans/v0.1.6.md](plans/v0.1.6.md) | 0.1.6 计划（**已发布**）：surface 双变量、代码框与卡片同色 | 追溯 0.1.6 |
+| [plans/v0.1.10.md](plans/v0.1.10.md) | **当前版本计划**：AI 友好文档、市场截图、设置页署名 | 做 0.1.10 时 |
 | [plans/v0.1.7.md](plans/v0.1.7.md) | 0.1.7 计划（**已发布**）：README 八节重写与上架提报材料 | 追溯 0.1.7 |
 | [plans/v0.1.8.md](plans/v0.1.8.md) | **当前版本计划**：预览图重拍与配色署名 | 做 0.1.8 时 |
 | [probes/v0.1.4-glass-probe.js](probes/v0.1.4-glass-probe.js) | 真机探针：`backdrop-filter` 的 D3（fixed 包含块）与 D4（滚动帧时长），整段粘进 DevTools console | 0.1.4 玻璃面验收、怀疑掉帧时 |
