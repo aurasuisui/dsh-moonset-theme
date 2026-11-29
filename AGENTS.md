@@ -94,10 +94,11 @@ Moonset（月落）是 DeepSeek Harness（DSH）Web GUI 的浅色 / 深色主题
 | 测试类型 | `pnpm typecheck:tests` | exit 0 |
 | 构建 | `pnpm build` | exit 0 |
 
-外加两条：
+外加三条：
 
 1. **皮肤表白名单**：动皮肤 CSS 前读 `docs/architecture.md` §11.4（禁止什么：零布局、不碰宿主 DOM、不加常驻 JS）与 §11.5（新增一项的门槛）；`tests/skin.spec.ts` 的预算断言会直接判红——表长 ≤ `SHEET_BUDGET`、规则数 = `SHEET_RULES`、材质段之外零布局属性、全表无 `!important`。
 2. **生成器幂等**：`node scripts/generate-palettes.mjs` 之后 `git status --short src/client/palettes.ts` 输出为空。
+3. **改预览图要同步 `screenshots.json`**：`assets/previews/` 里换图、改名或调整展示顺序后，必须同时改仓库根的 [`screenshots.json`](screenshots.json)（市场卡片按它列出的相对路径、按数组顺序展示）；不同步就会让市场卡片显示旧图，或图被丢掉不显示。
 
 ## 文档地图
 

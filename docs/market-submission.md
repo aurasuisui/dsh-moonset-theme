@@ -30,6 +30,8 @@ Moonset 向官方主题系统注册 `moonset-light` 与 `moonset-dark` 两个主
 
 见仓库 [README「预览」](../README.md#预览) 与 [`assets/previews/`](../assets/previews/)：
 
+市场卡片读取**仓库根**的 [`screenshots.json`](../screenshots.json)（具名数组 `{"screenshots": [...]}`，相对仓库根的路径，市场每次构建按本仓库 HEAD 解析），**数组顺序即卡片上的展示顺序**：工作步骤行 → 表面色 → 玻璃 → 浅色整窗 → 深色整窗。
+
 | 文件 | 内容 |
 |---|---|
 | `01-light.png` / `02-dark.png` | 浅色 / 深色整窗（地面光晕、选中态、玻璃） |
