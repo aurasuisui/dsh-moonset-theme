@@ -7,7 +7,7 @@
 ## 这是什么
 
 Moonset（月落）是 DeepSeek Harness（DSH）Web GUI 的浅色 / 深色主题插件，npm 包名
-`@aurasuisui/dsh-moonset-theme`，当前版本 0.1.8，MIT 许可。
+`@aurasuisui/dsh-moonset-theme`，MIT 许可。**当前版本看 `package.json` 的 `version`**（不要在本文件里写死，它会过期）。
 它向官方主题系统注册 `moonset-light` / `moonset-dark` 两个主题（各 228 个 `--dsw-*` 颜色 token），
 再叠一层薄皮肤：选中态与文本选区、环境光晕、工作步骤行配色、玻璃材质、编辑卡 / 代码框 / 交付文件卡的表面色。
 它用插件自带的持久化字段加 Host 半区的一次首帧注入，补上「第三方主题 id 记不住」与「首帧闪」两个官方缺口。
@@ -17,7 +17,7 @@ Moonset（月落）是 DeepSeek Harness（DSH）Web GUI 的浅色 / 深色主题
 
 - **TypeScript**：`src/` 下的源码全部是 `.ts` / `.tsx`；没有手写 JS 源码。
 - **tsdown**（构建）：`tsdown.config.ts` 产出 Host 半区 `lib/index.js`，`tsdown.client.ts` 产出客户端半区 `lib/client.js`；`lib/` 是构建产物，不进 git，跑一次 `pnpm build` 才有。
-- **vitest**（测试）：`vitest.config.ts`，用例在 `tests/` 下的 9 个 `*.spec.ts`，基线 **258 passed / 9 files**。
+- **vitest**（测试）：`vitest.config.ts`，用例在 `tests/` 下的 9 个 `*.spec.ts`。**基线以 `pnpm test` 的实际输出为准**（本文件不写死数字，它会过期）。
 - **宿主 plugin 形态**：两半区（Host = node 侧，Client = 浏览器侧），不是独立应用；`package.json` 的 `dsh.bundle.patch` 指向 `cordis.patch.yml`，`dsh.client.platform` 是 `web`。
 - 客户端半区里对 `@deepseek-ai/*` 与 `react*` 的引用**只能**是 `import type`，值一律从 `ctx` 取（`tsdown.client.ts` 的 `PLATFORM_MODULES` 把它们外部化）。
 - 配色是**生成物**：`themes/moonset-palette.json`（16 个源色）→ `scripts/generate-palettes.mjs` → `src/client/palettes.ts`（228 键 × 浅深两套）。
@@ -34,7 +34,7 @@ Moonset（月落）是 DeepSeek Harness（DSH）Web GUI 的浅色 / 深色主题
 
 | 命令 | 用途 |
 |---|---|
-| `pnpm test` | 跑全部 vitest；基线 **258 passed / 9 files**，改完必须仍是 258。 |
+| `pnpm test` | 跑全部 vitest；**改动前后条数必须一致**（先跑一次记下基线，不要凭本文件的数字）。 |
 | `pnpm typecheck` | 源码侧类型检查（`tsc --noEmit -p tsconfig.json`），退出码 0。 |
 | `pnpm typecheck:tests` | 测试侧类型检查（`tsc --noEmit -p tsconfig.vitest.json`），退出码 0。 |
 | `pnpm build` | tsdown 出 `lib/index.js` + `lib/client.js`，退出码 0。 |
@@ -72,6 +72,12 @@ Moonset（月落）是 DeepSeek Harness（DSH）Web GUI 的浅色 / 深色主题
 | 设置项的默认值或文案不对 | 默认值在 `src/client/skin.ts` 顶部常量（`DEFAULT_GLOW_SCOPE` 等），文案在 `src/client/locales.ts` | `pnpm vitest run tests/skin.spec.ts -t "ships the final defaults"` |
 | 插件根本没加载（设置里没有「Moonset 主题」） | `package.json` 的 `dsh.bundle.patch` / `dsh.client.inject`、`cordis.patch.yml` + `docs/architecture.md` §2 | `pnpm vitest run tests/smoke.spec.ts` |
 
+## 发布纪律（2026-11-30 加）
+
+- **push / merge / tag / npm publish 都必须先拿到人的明确口令**，不许因为「改动很小」「应该没问题」就自己执行；
+- **纯文档改动不发版**：README / docs / 注释这类不改变 `lib/` 产物的提交，只更新文档，不动 `package.json` 的 `version`；
+- 发版才需要同步三处：`package.json` 的 `version`、`CHANGELOG.md` 的新小节、`docs/plans/` 里那一版的看板。
+
 ## 改动红线
 
 1. **不改 `src/client/palettes.ts`**：它是 `scripts/generate-palettes.mjs` 的输出，`package.json` 的 `prepare` 钩子会在 `pnpm install` 时重新生成它。改色改 `themes/moonset-palette.json`，或改生成器里的 `TOKEN_OVERRIDES`，然后重新生成。
@@ -80,7 +86,7 @@ Moonset（月落）是 DeepSeek Harness（DSH）Web GUI 的浅色 / 深色主题
 4. **不给皮肤加常驻 JS**：不装 scroll / resize / rAF / observer 做视觉（`docs/plans/v0.1.x.md` 的 P1）；皮肤只有一次性的样式表重建定时器。
 5. **不改 `default` 分支里有契约的默认值**：地面范围「主区」、光晕「开」、浅色「柔和 90%」、深色「夜空蓝 100%」（契约见 `docs/plans/v0.1.2.md`），玻璃「开 12 px」（契约见 `docs/plans/v0.1.4.md`）。
 6. **不堆第二张样式表**：要扩就改 `src/client/skin.ts` 的 `skinCss()`（P2）；新增白名单项先过 `docs/architecture.md` §11.5 的门槛。
-7. **不放宽测试断言**：测试红了改代码，不改断言；258 是基线。
+7. **不放宽测试断言**：测试红了改代码，不改断言；条数基线以改动前那次 `pnpm test` 为准。
 8. **不写死颜色**：皮肤里的颜色必须由 `var(--dsw-*)` 混出；例外只有夜空蓝锚点与四个表面 hex，见 `docs/architecture.md` §11.3 第五类 / 第十类。
 
 ## 改完怎么复核
@@ -89,7 +95,7 @@ Moonset（月落）是 DeepSeek Harness（DSH）Web GUI 的浅色 / 深色主题
 
 | 门禁 | 命令 | 期望 |
 |---|---|---|
-| 测试 | `pnpm test` | **258 passed / 9 files**（0.1.8 基线） |
+| 测试 | `pnpm test` | 全部通过，且条数与改动前一致 |
 | 源码类型 | `pnpm typecheck` | exit 0 |
 | 测试类型 | `pnpm typecheck:tests` | exit 0 |
 | 构建 | `pnpm build` | exit 0 |
