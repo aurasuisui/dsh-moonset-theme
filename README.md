@@ -98,7 +98,7 @@ Moonset 向官方主题系统注册 `moonset-light` 与 `moonset-dark` 两个主
 ### 皮肤
 
 - **一张表 + 根属性门控**：整层皮肤是一张 `<style data-dsh-moonset-skin>`
-  （204 行 / 40 条规则，白名单十类），由 `html[data-moonset-skin]` 门控；卸载零残留。
+  （单张样式表，白名单十类；行数与规则数以 `src/client/skin.ts` 为准），由 `html[data-moonset-skin]` 门控；卸载零残留。
 - **选中态与文本选区**：7 个 token 覆盖（选中 / 激活座位）+ `aria-selected` /
   `aria-current` / `data-active` / `aria-pressed` 等稳定属性钩子，把会话列表、
   设置侧栏、插件页、自动化任务页四处统一成淡紫底 + 紫字；`::selection` 对齐文档站的
@@ -319,7 +319,7 @@ Push-Location $profile; pnpm install; Pop-Location
 ```powershell
 pnpm install                 # 依赖
 pnpm build                   # 产物：lib/index.js（Host）与 lib/client.js（客户端）
-pnpm test                    # 258 条 / 9 个文件
+pnpm test                    # 全部通过 / 9 个文件
 pnpm typecheck               # 源码类型检查
 pnpm typecheck:tests         # 测试侧类型检查
 ```
@@ -352,7 +352,7 @@ src/
     locales.ts             中文 / 英文两套文案
 scripts/                   取证、校验、生成、共存检查
 themes/                    228 键表 + 16 个源色锚点 + 冻结名单 + 退役名单
-tests/                     258 条 / 9 个文件
+tests/                     9 个 spec 文件
 docs/                      架构、调色板、兼容性、backlog、各版计划
 assets/previews/           真机截图（浅/深/玻璃/步骤行/表面色 五张）
 ```

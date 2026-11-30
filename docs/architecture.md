@@ -378,7 +378,7 @@ node scripts/extract-dsw-tokens.mjs      # 读安装态 app.asar → themes/dsw-
 git checkout -- themes/dsw-tokens.json   # 该脚本非幂等：meta.extractedAt 每次都会变
 node scripts/verify-tokens.mjs           # 期望 missing=0 retired=1 live=228
 node scripts/generate-palettes.mjs       # 重生成 src/client/palettes.ts（应无 diff）
-pnpm test                                # 132 passed / 9 files
+pnpm test                                # 全部通过（条数以实跑为准）
 node scripts/coexist-check.mjs           # 与 catppuccin 假宿主共存，6/6 PASS
 ```
 
@@ -439,7 +439,7 @@ node scripts/coexist-check.mjs           # 与 catppuccin 假宿主共存，6/6 
 | **0.1.5 M2 回合导航轨**（宿主形态 + 染色 + 悬停预览） | 九条规则，**只上色不上几何**：`… nav[aria-label] { --dsh-moonset-rail-accent: deepseek-500 }` + 暗色覆盖 `deepseek-400`；刻度 `[data-index]::before { background: accent; transition: transform 140ms ease, background-color 140ms ease, box-shadow 140ms ease }`；当前项 `[aria-current='true']::before { background: color-mix(amber 86%, label-primary); box-shadow: 0 0 4px color-mix(amber 55%, transparent) }`；当前项前后各 1 / 2 项 = `color-mix(amber 55% / 28%, accent)`（`+` 与 `:has(+ …)` 成对定位）；**悬停预览**用 `[aria-describedby]` 走同一套（琥珀 + 前后各两项混色） | 宿主那根轨道是**每回合一根 20×2px 横刻度**（`.mark::before`，右对齐、10px 一档），状态完全由 `scaleX` 决定：静止 `.6`、未加载 `.4 + opacity .6`、预览 `.9`、当前 `1`（`TurnNavigator.module.css:106 / :113 / :118 / :127`）；配色全在按构建哈希的类规则里，稳定属性只有 `aria-current` / `aria-busy` / `aria-describedby`，行根是 `<nav aria-label>`（`TurnNavigator.tsx:233-235`）。三次真机反馈：圆点形态被否 → 竖线渐变被否（「亮暗非常割裂」）→ 定稿**只染色**，并针对宿主固定的宽度阶梯（`.4/.6/.9/1`，几何不许动）做两处**纯外观补偿**：当前 / 悬停项加一圈 4px 琥珀光晕（读作「高亮」而不是「变宽」），以及把宿主自己的 140ms 过渡 **扩写**（保留 transform + background-color，只加 box-shadow）。**悬停钩子**：`TurnNavigator.tsx:256` 只给被预览的那根刻度传 `previewId`，:72 把它写进 `aria-describedby`，所以该属性就是悬停态（`.markPreview` 是哈希类，且刻度只有 20×2px，`:hover` 一离开就没了）；宿主的 tooltip 卡（`role=tooltip`）不动。**真·逐 index 沿轨道渐变不行**（`[data-index]` 取值开集） | 0.1.5 M2 |
 | **0.1.6 表面锚点**（文档站两层色：编辑卡 + 代码框 + 交付文件卡） | 两个皮肤自有变量 `--dsh-moonset-surface-head` / `-body`：浅 `#FDFDFE` / `#F7F8FC`（`html[data-moonset-skin]` 一条），暗 `#121420` / `#0D0F17`（`html[data-moonset-skin] body[data-ds-dark-theme]` 一条）。消费端三条：① 编辑卡 `… body [data-changed-files] { background-color: var(--…-body); --changes-fill: var(--…-head); --changes-hover: var(--dsw-alias-interactive-bg-hover) }`（边仍是 `border-l2` + 同 token 1px inset 环；R3 的悬停色见 §11.11）；② 代码框头 `… body [data-code-block-banner] { background-color: var(--…-head) }`；③ 代码框体 `… body :has(> [data-code-block-content]) { --dsl-code-block-background: var(--…-body) }`；④ 交付文件卡 `… body [data-presented-file] { --deliverable-fill: var(--…-body); --deliverable-hover: var(--dsw-alias-interactive-bg-hover); border-color: var(--dsw-alias-border-l2); box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l2) }`（R4，见 §11.12） | 用户按文档站**逐字**给了四个 hex（契约 §一 硬指标），228 键表没有这个精度：宿主卡片底 `--dsw-alias-bg-layer-1` 在浅色表里就是画布（`bluish-00` = `#FAFAFC`），代码框是 `--dsw-alias-markdown-code-block` / `-banner` = `#F9FAFB` / `#1B1B1C`（即 0.1.5 的旧面）。代码框的 banner 与内容体在编译后仍有**稳定属性**（`data-code-block-banner` 两种头共用、`data-code-block-content` 在内容 div 上，见 §11.10），头的两种实现各读不同变量、体只能借宿主的 `--dsl-code-block-background`；卡片的 `--changes-fill` 是宿主自己的座位；交付文件卡的 fill/hover 是宿主在 section 根上声明的两个自定义属性（`--deliverable-fill` / `-hover`），一条规则同时重指。D3 实测四对照 ≥4.5:1（浅 18.25 / 6.01，暗 15.35 / 6.92；代码框 18.25 / 17.48 与 15.35 / 16.03），**不需要改任何文字色** | 0.1.6 M1/M2 + R2–R4 |
 
-当前登记（0.1.2 + M1.5…M6 + 0.1.3 M2b + 0.1.4 M1…M6 + 0.1.5 G1…G4 + M2 导航轨 + 0.1.6 表面锚点，全表四十条规则，204 行 / C 档 206 行）：
+当前登记（0.1.2 + M1.5…M6 + 0.1.3 M2b + 0.1.4 M1…M6 + 0.1.5 G1…G4 + M2 导航轨 + 0.1.6 表面锚点，规则数与行数以 `src/client/skin.ts` 的 `skinCss()` 为准）：
 
 ```css
 /* dsh-moonset[0.1.4]: skin — P5 whitelist (selection, item text, ground, step
@@ -968,7 +968,7 @@ token 座位，才落在本白名单的第二条。两者不重叠：token 负�
 4. 在 §11.3 的表里登记「类 + 形状 + 版本」；
 5. `tests/skin.spec.ts` 同步：逐字断言 + 预算断言（行数 / 无布局属性 / 无字面色 / token 清单）。
 
-**证据**：`src/client/skin.ts`、`tests/skin.spec.ts`（105 条：挂载、单例、逐字 CSS、
+**证据**：`src/client/skin.ts`、`tests/skin.spec.ts`（挂载、单例、逐字 CSS、
 预算、装饰/地面色取自 token、地面双光斑与强度内联、可见性三条选择器与包含式祖先、
 开关整条消失、卸载零残留、重复挂载、无 document 静默、`apply()` 挂载与 fiber teardown 卸载；
 0.1.3 M2 增 6 条：两格规则逐字、失败行逐字、不出步骤行、等宽只读 `--ds-font-family-code`、
@@ -1008,6 +1008,9 @@ padding 公式里解析出来**再断言 `top` = −空气，公式一改就红�
 `moonset: skin sheet` effect；
 生成器的 `TOKEN_OVERRIDES`（选中行 token 侧）；安装态 0.2.2-rc.5 的 9 张主题样式表
 `::selection` 0 命中。
+
+<!-- 0.1.11：§11.6–§11.12 是各版本的真机证据存档，不是现行规则。现行规则只看 §11.3（允许十类）、
+     §11.4（禁止什么）、§11.5（新增门槛）。新增一条前先读那三节；下面这些段只在追溯「为什么这么写」时读。 -->
 
 ### 11.6 0.1.3 M1 的两条边界（记录，不是新白名单）
 

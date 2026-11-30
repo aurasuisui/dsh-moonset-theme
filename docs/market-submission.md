@@ -1,7 +1,7 @@
 # 插件市场上架提报材料
 
 > 用途：提交到 DSH 插件市场时，把本文各节内容贴进对应字段。本文只描述**已发布版本实际具备**的能力；
-> 已知做不到的写在「已知限制」里，不美化。当前版本 **0.1.6**。
+> 已知做不到的写在「已知限制」里，不美化。当前版本见 `package.json` 的 `version`（本文件不写死，避免过期）。
 
 ## 1. 一句话简介
 
@@ -68,10 +68,10 @@ Moonset 向官方主题系统注册 `moonset-light` 与 `moonset-dark` 两个主
 
 | 项 | 值 |
 |---|---|
-| 当前版本 | `0.1.6` |
+| 当前版本 | 见 `package.json` 的 `version` |
 | npm | `@aurasuisui/dsh-moonset-theme`（`latest`） |
 | 仓库 | <https://github.com/aurasuisui/dsh-moonset-theme> |
-| tag | `v0.1.6` |
+| tag | 与版本号同号的 `v<version>` 注解标签 |
 | 许可证 | MIT |
 | 更新方式 | npm 装：重跑 `dsh plugin add`；`link:` 装：仓库内 `pnpm build` 后重启桌面壳 |
 
@@ -93,7 +93,7 @@ Moonset 向官方主题系统注册 `moonset-light` 与 `moonset-dark` 两个主
 
 ## 10. 提交前检查表
 
-- [x] `pnpm test` 258 条全绿、`typecheck` ×2、`build` 均为 0
+- [x] `pnpm test` 全部通过、`typecheck` ×2、`build` 均为 0
 - [x] 截图来自装了当前版本的真机
 - [x] 权限说明逐条对应代码事实
 - [x] 兼容矩阵写明「未验证」项，而不是含糊带过
