@@ -3,7 +3,57 @@
 <img src="assets/icon-512.png" width="96" height="96" alt="Moonset icon">
 
 Moonset（月落）是 DeepSeek Harness（下称 DSH）Web GUI 的浅色 / 深色主题插件。
-当前版本 **0.1.8**，许可证 MIT。
+当前版本 **0.1.10**，许可证 MIT。
+
+## 预览
+
+截图来自真机（Windows 桌面壳，Moonset 浅色 / 深色）。成对的图都是同一处界面在两种方案下的样子。
+
+| 浅色 | 深色 |
+|---|---|
+| ![浅色主题](assets/previews/01-light.png) | ![深色主题](assets/previews/02-dark.png) |
+
+浅色是靛蓝月晕加右下角一点琥珀；深色是同一支夜空蓝的三层地面——月核、月晕、底部反光。
+
+### 代码框
+
+![代码框](assets/previews/07-code.png)
+
+代码框的头部与代码体同样走表面锚点；语法高亮沿用既有 token，没有为高亮另造色。
+
+### 工作步骤行配色
+
+![步骤行配色](assets/previews/04-steps.png)
+
+运行命令=绿、读取 / 写入 / 编辑=蓝紫、搜索=琥珀、思考=紫、代码与未知工具=强调色；
+最后一条是失败行（错误色、不加粗）。工具名与参数各取同族混色，等宽字体只用于这两格。
+
+### 表面色
+
+![编辑卡表面色](assets/previews/05-surfaces.png)
+
+编辑卡、代码框、交付文件卡共用一套表面锚点，标题层与内容层分两层：
+浅 `#FDFDFE` / `#F7F8FC`，深 `#121420` / `#0D0F17`。
+
+### 玻璃材质
+
+![输入卡玻璃](assets/previews/03-glass.png)
+
+输入卡的半透明与背景模糊（左浅右深）。会话 header 与 Windows 标题条共用同一份配方；
+header 悬浮在正文之上，滚动消息从它背后经过并被糊住。
+
+### 回合导航轨
+
+![导航轨](assets/previews/06-rail.png)
+
+保留宿主刻度的形状与宽度阶梯（未加载更短更淡、悬停略长），只换颜色：
+当前项琥珀加光晕，前后各两项按 55% / 28% 过渡，悬停预览用同一套。
+
+### 选中态
+
+![会话选中态](assets/previews/08-session.png)
+
+选中的会话行是淡紫底加紫字（左浅右深）；文本选区用同一组色。
 
 ## 简介
 
@@ -22,56 +72,6 @@ Moonset 向官方主题系统注册 `moonset-light` 与 `moonset-dark` 两个主
 根上摘挂两个布尔属性、`<html>` 上写两个自定义属性（玻璃模糊半径、以及运行时实测的
 会话 header 高度）、head 里增删一张自己的样式表。选择存进插件自己的表单，不写官方偏好文档
 （`follow` 语义需要的 `system` 除外）。
-
-## 预览
-
-截图来自真机（Windows 桌面壳，Moonset 浅色 / 深色）。成对的图都是同一处界面在两种方案下的样子。
-
-| 浅色 | 深色 |
-|---|---|
-| ![浅色主题](assets/previews/01-light.png) | ![深色主题](assets/previews/02-dark.png) |
-
-浅色是靛蓝月晕加右下角一点琥珀；深色是同一支夜空蓝的三层地面——月核、月晕、底部反光。
-
-### 玻璃材质
-
-![输入卡玻璃](assets/previews/03-glass.png)
-
-输入卡的半透明与背景模糊（左浅右深）。会话 header 与 Windows 标题条共用同一份配方；
-header 悬浮在正文之上，滚动消息从它背后经过并被糊住。
-
-### 工作步骤行配色
-
-![步骤行配色](assets/previews/04-steps.png)
-
-运行命令=绿、读取 / 写入 / 编辑=蓝紫、搜索=琥珀、思考=紫、代码与未知工具=强调色；
-最后一条是失败行（错误色、不加粗）。工具名与参数各取同族混色，等宽字体只用于这两格。
-
-### 表面色
-
-![编辑卡表面色](assets/previews/05-surfaces.png)
-
-编辑卡、代码框、交付文件卡共用一套表面锚点，标题层与内容层分两层：
-浅 `#FDFDFE` / `#F7F8FC`，深 `#121420` / `#0D0F17`。
-
-### 代码框
-
-![代码框](assets/previews/07-code.png)
-
-代码框的头部与代码体同样走表面锚点；语法高亮沿用既有 token，没有为高亮另造色。
-
-### 回合导航轨
-
-![导航轨](assets/previews/06-rail.png)
-
-保留宿主刻度的形状与宽度阶梯（未加载更短更淡、悬停略长），只换颜色：
-当前项琥珀加光晕，前后各两项按 55% / 28% 过渡，悬停预览用同一套。
-
-### 选中态
-
-![会话选中态](assets/previews/08-session.png)
-
-选中的会话行是淡紫底加紫字（左浅右深）；文本选区用同一组色。
 
 ## 特性
 
@@ -141,7 +141,7 @@ header 悬浮在正文之上，滚动消息从它背后经过并被糊住。
 `@aurasuisui/dsh-moonset-theme` 已发布到 npm
 （[npm](https://www.npmjs.com/package/@aurasuisui/dsh-moonset-theme) ·
 [GitHub](https://github.com/aurasuisui/dsh-moonset-theme) ·
-[tag `v0.1.8`](https://github.com/aurasuisui/dsh-moonset-theme/releases/tag/v0.1.8)）。
+[tag `v0.1.10`](https://github.com/aurasuisui/dsh-moonset-theme/releases/tag/v0.1.10)）。
 产物（`lib/`、`cordis.patch.yml`、sourcemap、截图）都在包里，安装时不需要构建：
 
 ```powershell
