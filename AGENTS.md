@@ -26,7 +26,7 @@ Moonset（月落）是 DeepSeek Harness（DSH）Web GUI 的浅色 / 深色主题
 
 1. [docs/architecture.md](docs/architecture.md) —— **机制**：两半区职责与数据流（§1）、228 个 token 从哪来（§3）、`theme.register`（§4）、`overrideTokens` 跟随层（§5）、自带持久化（§6）、首帧注入（§7）、**adopt() 回声与再断言（§8，必读）**、CSS 注入白名单（§11：§11.3 允许的十类、§11.4 禁止什么、§11.5 新增门槛）。
 2. [docs/palette.md](docs/palette.md) —— **配色的数字**：16 个源色锚点（§1）、A / B1 / B2 / B3 分类规则（§2，含 §2.1 的七处 token 覆盖）、22 条对比度契约的实测值（§3）、生成器用法（§5）。
-3. [docs/plans/v0.1.x.md](docs/plans/v0.1.x.md) —— **版本脉络**：0.1.x 路线图与跨版本约定（§一 的 P1–P5 五条硬规则）。要查某一版的契约，去 `docs/plans/` 下该版本的计划文件（当前版是 [docs/plans/v0.1.10.md](docs/plans/v0.1.10.md)）。
+3. [docs/plans/v0.1.x.md](docs/plans/v0.1.x.md) —— **版本脉络**：0.1.x 路线图与跨版本约定（§一 的 P1–P5 五条硬规则）。要查某一版的契约，去 `docs/plans/` 下该版本的计划文件（当前版是 [docs/plans/v0.1.11.md](docs/plans/v0.1.11.md)）。
 
 ## 常用命令
 
@@ -134,7 +134,8 @@ Moonset（月落）是 DeepSeek Harness（DSH）Web GUI 的浅色 / 深色主题
 | [docs/plans/v0.1.7.md](docs/plans/v0.1.7.md) | 0.1.7 契约：README 八节重写与上架提报材料 | 追溯 README 结构 |
 | [docs/plans/v0.1.8.md](docs/plans/v0.1.8.md) | 0.1.8 契约：预览图重拍与配色署名 | 追溯预览图 / NOTICE |
 | [docs/plans/v0.1.9-listing.md](docs/plans/v0.1.9-listing.md) | 上架计划：awesome-dsh-plugin 收录（不新发版本） | 查上架流程 |
-| [docs/plans/v0.1.10.md](docs/plans/v0.1.10.md) | **当前版本契约**：AI 友好文档（M1）、市场截图（M2）、设置页署名（M3）、发布（M4） | 做 0.1.10 时 |
+| [docs/plans/v0.1.10.md](docs/plans/v0.1.10.md) | 0.1.10 契约：AI 友好文档、市场截图、设置页署名 | 追溯 AGENTS.md 与市场截图 |
+| [docs/plans/v0.1.11.md](docs/plans/v0.1.11.md) | **当前版本契约**：文档体系清扫（去腐烂数字、修死链、路线图对齐、发布纪律） | 做 0.1.11 时 |
 | [docs/plans/v0.1.x.md](docs/plans/v0.1.x.md) | 0.1.x 路线图：P1–P5 五条硬规则与实际排期 | 判断设计取舍时 |
 
 真机探针（粘进 DevTools console 的整段脚本）：
