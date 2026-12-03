@@ -859,60 +859,51 @@ function visibilityRules(scope: GlowScope): readonly string[] {
  * @returns the rule lines (five rules: the planes, the header edge, the strip,
  *   the faces, the float pair + the banner offset).
  */
-function glassRules(): readonly string[] {
+function glassRules(scope: GlowScope = DEFAULT_GLOW_SCOPE): readonly string[] {
   /** The input card (M1): the host's own stable attribute. */
   const card = `${SKIN_GATE} ${CARD_HOOK}`
   /** The conversation header (M3): the header slot anchor's only child. */
   const header = `${SKIN_GATE} #root ${HEADER_HOOK}`
   /** The Windows caption strip (M2): the frame's existing ::before. */
   const strip = `${WINDOWS_GATE} ${STRIP_HOOK}`
-  /** The material itself — the SAME three declarations on every plane. */
-  const material = [
-    '  background: color-mix(in srgb, var(--dsw-alias-bg-base) 62%, transparent);',
-    '  backdrop-filter: blur(var(--dsh-moonset-glass-blur)) saturate(1.15);',
-    '  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--dsw-static-neutral-bluish-00) 10%, transparent);',
-  ]
-  /**
-   * The caption strip's OWN base — the host caption fill, not the canvas (R2).
-   *
-   * 0.1.6 real-machine report: the Windows min/max/close controls looked grey.
-   * They are the OS caption overlay, and the desktop shell feeds
-   * `setTitleBarOverlay` the colour of a probe styled
-   * `background-color: var(--dsw-specific-sidebar-fill)`
-   * (`lib/preload-app.cjs:1796` → `:1823` → `lib/main.js:21450`); the host's own
-   * strip paints that same token (`AppFrame.module.css:40-47`). Feeding the
-   * material the CANVAS base therefore made our strip 3.72/255 lighter than the
-   * native control band in light (4.96/255 darker in dark), and the band read as
-   * a grey block. Painted as 62% of the SAME token over the frame's own
-   * sidebar-fill, the compositing result is exactly that token: strip and OS band
-   * agree to 0/255 in BOTH schemes. The blur and the top highlight stay the
-   * shared recipe, byte for byte.
-   */
-  const stripMaterial = [
-    '  background: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 62%, transparent);',
-    material[1],
-    material[2],
-  ]
+  const sidebarLines = scope === 'all'
+    ? [
+        '/* 0.1.12: sidebar right hairline (scope `all` keeps transparent fill). */',
+        `${SKIN_GATE} #root [data-slot='sidebar'] > div {`,
+        '  box-shadow: inset -1px 0 0 var(--dsw-alias-border-l1);',
+        '}',
+      ]
+    : [
+        '/* 0.1.12: sidebar shell integration (paint-only, no backdrop-filter). */',
+        `${SKIN_GATE} #root [data-slot='sidebar'] > div {`,
+        '  background-color: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 88%, transparent);',
+        '  box-shadow: inset -1px 0 0 var(--dsw-alias-border-l1);',
+        '}',
+      ]
   return [
-    '/* 0.1.4 glass (M1 card, M2 top bar, M3 header; the sidebar left in M6): ONE',
-    '   material on three planes. P6: the face paints nothing and the material sits',
-    '   on its ::before, so the blur samples what is BEHIND the face; z-index -1',
-    '   plus isolation keeps it behind the face content. The top bar is the Windows',
-    '   caption strip, which is already the frame ::before. */',
+    '/* 0.1.4 glass (0.1.12 unified shell): shared blur plane on card + header,',
+    '   input-major card fill, mist gradient header without a top seam, 94%',
+    '   titlebar matching the OS band, and paint-only sidebar integration. */',
     `${card}::before,`,
     `${header}::before {`,
     "  content: ''; position: absolute; inset: 0; z-index: -1;",
     '  border-radius: inherit; pointer-events: none;',
-    ...material,
+    '  backdrop-filter: blur(var(--dsh-moonset-glass-blur)) saturate(1.15);',
     '}',
-    '/* M3: the header keeps the host 0.5px border-bottom and adds the material',
-    '   edge on the plane (a line under a 62% plane would be muted away). */',
+    `${card}::before {`,
+    '  background: color-mix(in srgb, var(--dsw-specific-input-major) 76%, transparent);',
+    '  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--dsw-static-neutral-bluish-00) 14%, transparent), 0 0 0 1px var(--dsw-alias-border-l2);',
+    '}',
+    '/* M3/0.1.12: header mist gradient without a top seam, plus a soft bottom edge. */',
     `${header}::before {`,
-    '  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--dsw-static-neutral-bluish-00) 10%, transparent), inset 0 -1px 0 var(--dsw-alias-border-l3);',
+    '  background: linear-gradient(180deg, color-mix(in srgb, var(--dsw-alias-bg-base) 82%, transparent) 0%, color-mix(in srgb, var(--dsw-alias-bg-base) 58%, transparent) 100%);',
+    '  box-shadow: inset 0 -1px 0 var(--dsw-alias-border-l2);',
     '}',
     `${strip} {`,
-    ...stripMaterial,
+    '  background: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 94%, transparent);',
+    '  backdrop-filter: blur(var(--dsh-moonset-glass-blur)) saturate(1.15);',
     '}',
+    ...sidebarLines,
     `${card},`,
     `${header} {`,
     '  position: relative; isolation: isolate; background: transparent;',
@@ -931,6 +922,7 @@ function glassRules(): readonly string[] {
     '  position: relative; z-index: 0;',
     `  margin-top: calc(-1 * var(${HEADER_HEIGHT_TOKEN}, ${DEFAULT_HEADER_HEIGHT}px));`,
     `  padding-top: calc(var(${HEADER_HEIGHT_TOKEN}, ${DEFAULT_HEADER_HEIGHT}px) + 12px);`,
+    '  mask-image: linear-gradient(180deg, transparent 0px, var(--dsw-static-neutral-1000) 28px, var(--dsw-static-neutral-1000) calc(100% - 44px), transparent calc(100% - 8px));',
     '}',
     '/* M5/0.1.5 G1: the banner pins below the header. Chromium resolves a sticky',
     '   offset against the scroller\'s CONTENT box, so the float\'s padding (header-h',
@@ -1472,7 +1464,7 @@ export function skinCss(options: SkinOptions = {}): string {
   }
   // 0.1.4 M1: the material is its OWN switch (GLASS_ATTR), not part of the
   // ground segment — "glow off, glass on" is a legal state (the plan's §一).
-  if (options.glass !== false) rules.push(...glassRules())
+  if (options.glass !== false) rules.push(...glassRules(options.scope ?? DEFAULT_GLOW_SCOPE))
   // 0.1.5: three colour-only entries. Always emitted — they belong to no switch
   // (the failure-red property rides the same base half as the rule that reads it).
   rules.push(...colourRules())

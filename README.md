@@ -3,7 +3,7 @@
 <img src="assets/icon-512.png" width="96" height="96" alt="Moonset icon">
 
 Moonset（月落）是 DeepSeek Harness（下称 DSH）Web GUI 的浅色 / 深色主题插件。
-当前版本 **0.1.11**，许可证 MIT。
+当前版本 **0.1.12**，许可证 MIT。
 
 ## 预览
 
@@ -111,12 +111,8 @@ Moonset 向官方主题系统注册 `moonset-light` 与 `moonset-dark` 两个主
 - **工作步骤行按类型分色**：运行命令=绿、读取 / 写入 / 编辑=蓝紫、搜索=琥珀、思考=紫、
   代码与未知工具=强调色兜底、失败=错误色；工具名与参数格子各自取同族混色（65% / 25%），
   失败行只上色不加粗。
-- **玻璃材质三面**：输入卡、会话 header、Windows 标题条共用一份配方（画布 62%，顶栏改用
-  侧栏色 62%，加背景模糊与 1 px 顶部内高光）；材质画在 `::before` 平面上、
-  `z-index: -1` + `isolation: isolate`，容器本体不绘制，所以模糊采样到的是面**之后**的内容。
-- **header 悬浮**：header 抬到正文之上（`z-index: 8`），滚动体上移一个 header 高、
-  正文起点再用 padding 推回 header 下沿 12 px 处，于是消息从 header 背后滚过去并被糊住；
-  header 高度是运行时实测的（有限次重试），实测失败回落宿主最小高度 76 px。
+- **一体外壳与玻璃材质三面**：Windows 标题条（`94% sidebar-fill`，与原生窗控带无缝一致）和左侧栏（`88% sidebar-fill` 微透 + 1 px 右缘细线，不加 `backdrop-filter`，`全透` 档仍保持透明）连成一体外壳；输入卡改用 `--dsw-specific-input-major` 76% + 14% 顶部高光 + `border-l2` 外环兼顾通透与可读性；会话 header 去掉顶边刀痕，改为自上而下 `82% → 58%` 云雾渐变 + `border-l2` 柔和底边。材质画在 `::before` 平面上、`z-index: -1` + `isolation: isolate`，容器本体不绘制，所以模糊采样到的是面**之后**的内容。
+- **header 悬浮与滚动区柔边**：header 抬到正文之上（`z-index: 8`），滚动体上移一个 header 高、正文起点再用 padding 推回 header 下沿 12 px 处，于是消息从 header 背后滚过去并被糊住；滚动体上下附带 `mask-image` alpha 柔边，消除底部统计条与正文撞字并柔化进入 header 的边缘文字。header 高度是运行时实测的（有限次重试），实测失败回落宿主最小高度 76 px。
 - **回合导航轨染色**：保留宿主自己的 20×2 刻度与 `scaleX` 状态阶梯，只换颜色——当前项
   琥珀 + 4 px 光晕，前后各一项 55%、各两项 28% 过渡，悬停预览（`aria-describedby`）用同一套；
   宿主那 140 ms 过渡是**扩写**（保留 `transform` 与 `background-color`，只加 `box-shadow`）。
@@ -143,7 +139,7 @@ Moonset 向官方主题系统注册 `moonset-light` 与 `moonset-dark` 两个主
 `@aurasuisui/dsh-moonset-theme` 已发布到 npm
 （[npm](https://www.npmjs.com/package/@aurasuisui/dsh-moonset-theme) ·
 [GitHub](https://github.com/aurasuisui/dsh-moonset-theme) ·
-[tag `v0.1.10`](https://github.com/aurasuisui/dsh-moonset-theme/releases/tag/v0.1.11)）。
+[tag `v0.1.12`](https://github.com/aurasuisui/dsh-moonset-theme/releases/tag/v0.1.12)）。
 产物（`lib/`、`cordis.patch.yml`、sourcemap、截图）都在包里，安装时不需要构建：
 
 ```powershell
@@ -277,8 +273,7 @@ Push-Location $profile; pnpm install; Pop-Location
 
 以下每条都能在仓库文档里找到出处；没有真机证据的一律按原文标注。
 
-- **侧栏不做玻璃材质。** 侧栏保持宿主的侧栏色内层，材质段完全不碰它；这是有意的取舍，
-  不是漏做。
+- **侧栏不做 `backdrop-filter` 玻璃材质。** 侧栏默认仅保留与标题条同源的 88% `sidebar-fill` 微透融合 + 1 px 右缘细线，不叠高斯模糊；这是为了性能与一体感的有意取舍，不是漏做（切到「全透」地面档时仍会完全透明）。
 - **标题条「应用 / 编辑」的下拉菜单不可主题化。** 按钮本身是 HTML（已随调色板），
   但下拉是 Electron / OS 原生菜单（`Menu.buildFromTemplate().popup()`），不吃 CSS；
   且它的明暗只跟 `nativeTheme.themeSource`，不随第三方主题的 `data-ds-theme-source` 变化。

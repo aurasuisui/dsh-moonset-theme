@@ -4,6 +4,17 @@
 完整契约（里程碑、出口条件、已决、已知债）见
 [docs/plans/v0.1.0.md](docs/plans/v0.1.0.md)；文档索引见 [docs/README.md](docs/README.md)。
 
+## 0.1.12 — 2026-12-03
+
+**一体外壳过渡与玻璃边界优化**：消除左侧栏、会话 Header、Windows 标题条之间的拼接割裂，压实输入卡可读性，并解决滚动区底部统计条与正文撞字。
+
+### 优化
+
+- **一体外壳（标题条 + 侧栏）**：Windows 标题条改用 `--dsw-specific-sidebar-fill` 94%（与右上角原生窗控按钮 0 色差，去掉顶线）；左侧栏改为 `sidebar-fill` 88% 微透融合加 1 px `border-l1` 右缘细线（无 `backdrop-filter`，零性能负担；`scope: 'all'` 全透档保持透明）。
+- **云雾 Header**：去掉 `header::before` 与标题条之间的 `inset 0 1px 0` 顶边刀痕，改为由上至下 `82% → 58%` 渐变 + `border-l2` 柔和底边。
+- **输入卡防脏**：输入卡基底由画布色 `--dsw-alias-bg-base 62%` 改为宿主输入底色 `--dsw-specific-input-major 76%` + 14% 顶部内高光 + `border-l2` 1 px 外环，压住背后加粗正文的糊影同时拉开深色轮廓。
+- **滚动区上下柔边**：`[data-conversation-scroll]` 增加上下 `mask-image` alpha 淡出（端点读 `--dsw-static-neutral-1000`，零字面色），解决底部统计条与圆角外侧正文文字撞车并柔化进入 Header 背后的边缘文字。
+
 ## 0.1.11 — 2026-11-30
 
 **纯文档版本**：运行时代码与皮肤表零改动，`lib/` 与 0.1.10 逐字节相同。这一版只做一件事——把文档体系收拾干净。
