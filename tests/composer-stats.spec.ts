@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import {
+  contextRingColorVar,
   deriveInlineStatsModel,
   formatCacheHitPercent,
   formatDuration,
@@ -20,7 +21,7 @@ const LABELS: ComposerStatsLabels = {
   turnsUnit: '轮',
   stepsUnit: '步',
   cacheHit: '缓存命中',
-  cachedShort: '缓存命中',
+  cachedShort: '缓存',
   activityTitle: '会话统计',
   llmTime: '模型耗时',
   toolTime: '工具耗时',
@@ -125,7 +126,7 @@ describe('deriveInlineStatsModel', () => {
       labels: LABELS,
     })
 
-    expect(model?.activity?.summary).toBe('73轮556步 · 238 tok/s')
+    expect(model?.activity?.summary).toBe('73 轮 556 步 · 238 tok/s')
     expect(model?.activity?.detail?.rows.map((r) => `${r.label}:${r.value}`)).toEqual([
       '模型耗时:2m0s',
       '工具耗时:45.2s',
@@ -133,15 +134,35 @@ describe('deriveInlineStatsModel', () => {
       '生成速度:238 tok/s',
     ])
 
-    expect(model?.usage?.summary).toBe('241M tok · 95% 缓存命中')
+    expect(model?.usage?.summary).toBe('241M · 缓存 95%')
     expect(model?.usage?.detail.rows).toHaveLength(5)
 
     expect(model?.context?.summary).toBe('56%')
+    expect(model?.context?.colorVar).toBe('--dsw-static-deepseek-500')
     expect(model?.context?.detail.segments).toHaveLength(3)
     expect(model?.context?.detail.rows.map((r) => `${r.label}:${r.value}`)).toEqual([
       '系统提示:~8K',
       '工具:~4K',
       '对话:~44K',
     ])
+  })
+
+  it('uses ASCII/English compact spacing and semantic context ring colors', () => {
+    expect(contextRingColorVar(50)).toBe('--dsw-static-deepseek-500')
+    expect(contextRingColorVar(75)).toBe('--dsw-static-amber-500')
+    expect(contextRingColorVar(90)).toBe('--dsw-alias-state-error-primary')
+
+    const enModel = deriveInlineStatsModel({
+      active: true,
+      stats: { turns: 73, steps: 556, llmMs: 1000, toolMs: 0, ttftMs: 0, ttftSteps: 0, decodeMs: 10_000, decodeTokens: 2_380 },
+      usage: { uncachedInputTokens: 10_000_000, cacheReadTokens: 229_000_000, cacheWriteTokens: 1_000_000, outputTokens: 1_000_000 },
+      pressure: { projectedTokens: 82_000, contextWindow: 100_000 },
+      breakdown: undefined,
+      labels: { ...LABELS, turnsUnit: 't', stepsUnit: 's', cachedShort: 'cache' },
+    })
+
+    expect(enModel?.activity?.summary).toBe('73t 556s · 238 tok/s')
+    expect(enModel?.usage?.summary).toBe('241M · 95% cache')
+    expect(enModel?.context?.colorVar).toBe('--dsw-static-amber-500')
   })
 })

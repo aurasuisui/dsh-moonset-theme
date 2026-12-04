@@ -152,6 +152,7 @@ export {
   MOONSET_COMPOSER_STATS_ID,
   MOONSET_COMPOSER_STATS_SLOT,
   MoonsetComposerStats,
+  contextRingColorVar,
   deriveInlineStatsModel,
   formatCacheHitPercent,
   formatDuration,

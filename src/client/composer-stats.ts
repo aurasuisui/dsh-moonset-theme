@@ -95,6 +95,8 @@ export interface StatDetailRow {
 /** Derived display model for the inline stats cluster. */
 export interface InlineStatsModel {
   readonly activity?: {
+    readonly primary: string
+    readonly secondary?: string
     readonly summary: string
     readonly detail?: {
       readonly title: string
@@ -103,6 +105,8 @@ export interface InlineStatsModel {
     }
   }
   readonly usage?: {
+    readonly primary: string
+    readonly secondary?: string
     readonly summary: string
     readonly detail: {
       readonly title: string
@@ -112,6 +116,7 @@ export interface InlineStatsModel {
   }
   readonly context?: {
     readonly percent: number
+    readonly colorVar: string
     readonly summary: string
     readonly detail: {
       readonly title: string
@@ -222,6 +227,13 @@ export function resolveContextOccupancy(
   }
 }
 
+/** Semantic color token for the context ring by occupancy tier. */
+export function contextRingColorVar(percent: number): string {
+  if (percent >= 90) return '--dsw-alias-state-error-primary'
+  if (percent >= 75) return '--dsw-static-amber-500'
+  return '--dsw-static-deepseek-500'
+}
+
 /**
  * Derive the display model for all three inline stats pills from live DSH
  * projections. Returns `null` when inactive or when there is nothing to show.
@@ -236,10 +248,13 @@ export function deriveInlineStatsModel(input: {
 }): InlineStatsModel | null {
   if (!input.active) return null
   const { stats, usage, pressure, breakdown, labels } = input
+  const hasCjk = /[^\x00-\x7F]/.test(labels.turnsUnit)
 
   let activity: InlineStatsModel['activity']
   if (stats !== undefined && stats.steps > 0) {
-    const counts = `${stats.turns}${labels.turnsUnit}${stats.steps}${labels.stepsUnit}`
+    const counts = hasCjk
+      ? `${stats.turns} ${labels.turnsUnit} ${stats.steps} ${labels.stepsUnit}`
+      : `${stats.turns}${labels.turnsUnit} ${stats.steps}${labels.stepsUnit}`
     const speedText = stats.decodeMs > 0 && stats.decodeTokens > 0
       ? `${formatTokensPerSecond(stats.decodeTokens / (stats.decodeMs / 1_000))} tok/s`
       : null
@@ -251,6 +266,8 @@ export function deriveInlineStatsModel(input: {
     }
     if (speedText !== null) rows.push({ label: labels.speed, value: speedText })
     activity = {
+      primary: counts,
+      ...(speedText === null ? {} : { secondary: speedText }),
       summary: speedText === null ? counts : `${counts} · ${speedText}`,
       ...(rows.length > 0
         ? {
@@ -270,7 +287,13 @@ export function deriveInlineStatsModel(input: {
     if (billedInput > 0 || usage.outputTokens > 0) {
       const total = billedInput + usage.outputTokens
       const cacheHit = formatCacheHitPercent(usage.cacheReadTokens, billedInput)
-      const totalCompact = `${formatTokens(total)} tok`
+      const totalCompact = formatTokens(total)
+      const cacheShort = cacheHit === null
+        ? undefined
+        : /[^\x00-\x7F]/.test(labels.cachedShort)
+          ? `${labels.cachedShort} ${cacheHit}%`
+          : `${cacheHit}% ${labels.cachedShort}`
+      const primary = cacheShort === undefined ? `${totalCompact} tok` : totalCompact
       const rows: StatDetailRow[] = []
       if (cacheHit !== null) rows.push({ label: labels.cacheHit, value: `${cacheHit}%` })
       rows.push({ label: labels.input, value: `${formatExactTokens(usage.uncachedInputTokens)} tok` })
@@ -280,7 +303,9 @@ export function deriveInlineStatsModel(input: {
       }
       rows.push({ label: labels.output, value: `${formatExactTokens(usage.outputTokens)} tok` })
       usageModel = {
-        summary: cacheHit === null ? totalCompact : `${totalCompact} · ${cacheHit}% ${labels.cachedShort}`,
+        primary,
+        ...(cacheShort === undefined ? {} : { secondary: cacheShort }),
+        summary: cacheShort === undefined ? primary : `${primary} · ${cacheShort}`,
         detail: {
           title: labels.usageTitle,
           badge: `${formatExactTokens(total)} tok`,
@@ -313,6 +338,7 @@ export function deriveInlineStatsModel(input: {
         ]
     contextModel = {
       percent: occupancy.percent,
+      colorVar: contextRingColorVar(occupancy.percent),
       summary: `${occupancy.percent}%`,
       detail: {
         title: labels.contextTitle,
@@ -383,10 +409,17 @@ const CLUSTER_STYLE: Record<string, string | number> = {
   position: 'relative',
   display: 'inline-flex',
   alignItems: 'center',
-  gap: 2,
+  gap: 1,
+  flex: 'none',
+  height: 26,
+  padding: '0 3px',
+  marginInline: 'auto',
+  borderRadius: 999,
+  background: 'color-mix(in srgb, var(--dsw-alias-label-primary) 3.5%, transparent)',
+  boxShadow: 'inset 0 0 0 1px var(--dsw-alias-border-l1)',
   minWidth: 0,
   maxWidth: '100%',
-  fontSize: 12,
+  fontSize: 11.5,
   lineHeight: '20px',
   fontVariantNumeric: 'tabular-nums',
   color: 'var(--dsw-alias-label-tertiary)',
@@ -396,22 +429,29 @@ const PILL_BUTTON_STYLE: Record<string, string | number> = {
   display: 'inline-flex',
   alignItems: 'center',
   gap: 5,
-  height: 24,
+  height: 20,
   padding: '0 7px',
   border: 'none',
-  borderRadius: 'var(--dsw-radius-sm)',
+  borderRadius: 999,
   background: 'transparent',
   color: 'inherit',
   font: 'inherit',
   lineHeight: 'inherit',
   whiteSpace: 'nowrap',
   cursor: 'pointer',
+  transition: 'background-color 120ms ease, color 120ms ease',
+}
+
+const PILL_HOVER_STYLE: Record<string, string | number> = {
+  ...PILL_BUTTON_STYLE,
+  background: 'var(--dsw-alias-interactive-bg-hover)',
+  color: 'var(--dsw-alias-label-primary)',
 }
 
 const PILL_ACTIVE_STYLE: Record<string, string | number> = {
   ...PILL_BUTTON_STYLE,
   background: 'var(--dsw-alias-interactive-bg-hover)',
-  color: 'var(--dsw-alias-label-secondary)',
+  color: 'var(--dsw-static-deepseek-500)',
 }
 
 const PILL_STATIC_STYLE: Record<string, string | number> = {
@@ -419,19 +459,19 @@ const PILL_STATIC_STYLE: Record<string, string | number> = {
   cursor: 'default',
 }
 
-const DIVIDER_STYLE: Record<string, string | number> = {
+const MICRO_SEP_STYLE: Record<string, string | number> = {
   flex: 'none',
   width: 1,
-  height: 14,
-  marginLeft: 4,
-  marginRight: 2,
-  background: 'var(--dsw-alias-border-l2)',
+  height: 10,
+  margin: '0 1px',
+  background: 'var(--dsw-alias-border-l1)',
 }
 
 const POPOVER_STYLE: Record<string, string | number> = {
   position: 'absolute',
   bottom: 'calc(100% + 10px)',
-  right: 0,
+  left: '50%',
+  transform: 'translateX(-50%)',
   zIndex: 1100,
   boxSizing: 'border-box',
   minWidth: 224,
@@ -473,7 +513,7 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS
 function gaugeIcon(r: ReactSurface): unknown {
   return r.createElement(
     'svg',
-    { viewBox: '0 0 16 16', width: 13, height: 13, fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+    { viewBox: '0 0 16 16', width: 12, height: 12, fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round', strokeLinejoin: 'round', style: { opacity: 0.78, flex: 'none' }, 'aria-hidden': true },
     r.createElement('path', { d: 'M3.1 12.2A6 6 0 1 1 12.9 12.2' }),
     r.createElement('path', { d: 'M8 8.5l2.6-2.6' }),
   )
@@ -482,23 +522,23 @@ function gaugeIcon(r: ReactSurface): unknown {
 function databaseIcon(r: ReactSurface): unknown {
   return r.createElement(
     'svg',
-    { viewBox: '0 0 16 16', width: 13, height: 13, fill: 'none', stroke: 'currentColor', strokeWidth: 1.3, 'aria-hidden': true },
+    { viewBox: '0 0 16 16', width: 12, height: 12, fill: 'none', stroke: 'currentColor', strokeWidth: 1.3, style: { opacity: 0.78, flex: 'none' }, 'aria-hidden': true },
     r.createElement('ellipse', { cx: 8, cy: 4, rx: 4.8, ry: 1.8 }),
     r.createElement('path', { d: 'M3.2 4v8c0 1 2.15 1.8 4.8 1.8s4.8-.8 4.8-1.8V4' }),
     r.createElement('path', { d: 'M3.2 8c0 1 2.15 1.8 4.8 1.8s4.8-.8 4.8-1.8' }),
   )
 }
 
-function ringIcon(r: ReactSurface, percent: number): unknown {
+function ringIcon(r: ReactSurface, percent: number, colorVar: string): unknown {
   return r.createElement(
     'svg',
-    { viewBox: '0 0 14 14', width: 13, height: 13, 'aria-hidden': true },
+    { viewBox: '0 0 14 14', width: 12, height: 12, style: { flex: 'none' }, 'aria-hidden': true },
     r.createElement('circle', {
       cx: 7,
       cy: 7,
       r: RING_RADIUS,
       fill: 'none',
-      stroke: 'var(--dsw-alias-border-l3)',
+      stroke: 'var(--dsw-alias-border-l2)',
       strokeWidth: 2,
     }),
     r.createElement('circle', {
@@ -506,12 +546,23 @@ function ringIcon(r: ReactSurface, percent: number): unknown {
       cy: 7,
       r: RING_RADIUS,
       fill: 'none',
-      stroke: 'var(--dsw-alias-label-tertiary)',
+      stroke: `var(${colorVar})`,
       strokeWidth: 2,
       strokeLinecap: 'round',
       strokeDasharray: `${(RING_CIRCUMFERENCE * percent) / 100} ${RING_CIRCUMFERENCE}`,
       transform: 'rotate(-90 7 7)',
     }),
+  )
+}
+
+function pillLabel(r: ReactSurface, primary: string, secondary?: string): unknown {
+  if (secondary === undefined) return r.createElement('span', null, primary)
+  return r.createElement(
+    'span',
+    null,
+    primary,
+    r.createElement('span', { style: { opacity: 0.45, margin: '0 3px' }, 'aria-hidden': true }, '·'),
+    secondary,
   )
 }
 
@@ -605,6 +656,7 @@ export function MoonsetComposerStats(props: MoonsetComposerStatsProps): unknown 
   const r = react()
   const [active, setActive] = r.useState<boolean>(props.isActive())
   const [open, setOpen] = r.useState<StatKind | null>(null)
+  const [hovered, setHovered] = r.useState<StatKind | null>(null)
   const rootRef = r.useRef<HTMLElement | null>(null)
 
   // Unconditional hook calls before any early return (Rules of Hooks).
@@ -622,7 +674,8 @@ export function MoonsetComposerStats(props: MoonsetComposerStatsProps): unknown 
 
   r.useEffect(() => {
     if (!active && open !== null) setOpen(null)
-  }, [active, open])
+    if (!active && hovered !== null) setHovered(null)
+  }, [active, open, hovered])
 
   // Dismiss popover on Escape or outside pointerdown; zero listeners while closed.
   r.useEffect(() => {
@@ -660,65 +713,100 @@ export function MoonsetComposerStats(props: MoonsetComposerStatsProps): unknown 
     setOpen(open === kind ? null : kind)
   }
 
-  return r.createElement(
-    'span',
-    { ref: rootRef, 'data-moonset-inline-stats': '', style: CLUSTER_STYLE },
-    model.activity === undefined
-      ? null
-      : model.activity.detail === undefined
+  const pillStyle = (kind: StatKind): Record<string, string | number> =>
+    open === kind ? PILL_ACTIVE_STYLE : hovered === kind ? PILL_HOVER_STYLE : PILL_BUTTON_STYLE
+
+  const items: unknown[] = []
+  const pushPill = (key: string, node: unknown): void => {
+    if (items.length > 0) {
+      items.push(r.createElement('span', { key: `sep-${key}`, 'aria-hidden': true, style: MICRO_SEP_STYLE }))
+    }
+    items.push(node)
+  }
+
+  if (model.activity !== undefined) {
+    const act = model.activity
+    pushPill(
+      'activity',
+      act.detail === undefined
         ? r.createElement(
             'span',
-            { 'data-moonset-stat': 'activity', style: PILL_STATIC_STYLE },
+            { key: 'activity', 'data-moonset-stat': 'activity', style: PILL_STATIC_STYLE },
             gaugeIcon(r),
-            r.createElement('span', null, model.activity.summary),
+            pillLabel(r, act.primary, act.secondary),
           )
         : r.createElement(
             'button',
             {
+              key: 'activity',
               type: 'button',
               'data-moonset-stat': 'activity',
               'aria-haspopup': 'dialog',
               'aria-expanded': open === 'activity',
-              'aria-label': `${model.activity.detail.title}: ${model.activity.summary}`,
-              style: open === 'activity' ? PILL_ACTIVE_STYLE : PILL_BUTTON_STYLE,
+              'aria-label': `${act.detail.title}: ${act.summary}`,
+              style: pillStyle('activity'),
+              onMouseEnter: () => { setHovered('activity') },
+              onMouseLeave: () => { if (hovered === 'activity') setHovered(null) },
               onClick: () => { toggle('activity') },
             },
             gaugeIcon(r),
-            r.createElement('span', null, model.activity.summary),
+            pillLabel(r, act.primary, act.secondary),
           ),
-    model.usage === undefined
-      ? null
-      : r.createElement(
-          'button',
-          {
-            type: 'button',
-            'data-moonset-stat': 'usage',
-            'aria-haspopup': 'dialog',
-            'aria-expanded': open === 'usage',
-            'aria-label': `${model.usage.detail.title}: ${model.usage.summary}`,
-            style: open === 'usage' ? PILL_ACTIVE_STYLE : PILL_BUTTON_STYLE,
-            onClick: () => { toggle('usage') },
-          },
-          databaseIcon(r),
-          r.createElement('span', null, model.usage.summary),
-        ),
-    model.context === undefined
-      ? null
-      : r.createElement(
-          'button',
-          {
-            type: 'button',
-            'data-moonset-stat': 'context',
-            'aria-haspopup': 'dialog',
-            'aria-expanded': open === 'context',
-            'aria-label': `${model.context.detail.title}: ${model.context.summary}`,
-            style: open === 'context' ? PILL_ACTIVE_STYLE : PILL_BUTTON_STYLE,
-            onClick: () => { toggle('context') },
-          },
-          ringIcon(r, model.context.percent),
-          r.createElement('span', null, model.context.summary),
-        ),
-    r.createElement('span', { 'aria-hidden': true, style: DIVIDER_STYLE }),
+    )
+  }
+
+  if (model.usage !== undefined) {
+    const usg = model.usage
+    pushPill(
+      'usage',
+      r.createElement(
+        'button',
+        {
+          key: 'usage',
+          type: 'button',
+          'data-moonset-stat': 'usage',
+          'aria-haspopup': 'dialog',
+          'aria-expanded': open === 'usage',
+          'aria-label': `${usg.detail.title}: ${usg.summary}`,
+          style: pillStyle('usage'),
+          onMouseEnter: () => { setHovered('usage') },
+          onMouseLeave: () => { if (hovered === 'usage') setHovered(null) },
+          onClick: () => { toggle('usage') },
+        },
+        databaseIcon(r),
+        pillLabel(r, usg.primary, usg.secondary),
+      ),
+    )
+  }
+
+  if (model.context !== undefined) {
+    const ctxModel = model.context
+    pushPill(
+      'context',
+      r.createElement(
+        'button',
+        {
+          key: 'context',
+          type: 'button',
+          'data-moonset-stat': 'context',
+          'aria-haspopup': 'dialog',
+          'aria-expanded': open === 'context',
+          'aria-label': `${ctxModel.detail.title}: ${ctxModel.summary}`,
+          style: pillStyle('context'),
+          onMouseEnter: () => { setHovered('context') },
+          onMouseLeave: () => { if (hovered === 'context') setHovered(null) },
+          onClick: () => { toggle('context') },
+        },
+        ringIcon(r, ctxModel.percent, ctxModel.colorVar),
+        pillLabel(r, ctxModel.summary),
+      ),
+    )
+  }
+
+  return r.createElement(
+    'span',
+    { ref: rootRef, 'data-moonset-inline-stats': '', style: CLUSTER_STYLE },
+    ...items,
     open === 'activity' && model.activity?.detail !== undefined
       ? renderPopover(
           r,

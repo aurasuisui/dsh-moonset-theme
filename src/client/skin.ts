@@ -939,6 +939,14 @@ function glassRules(scope: GlowScope = DEFAULT_GLOW_SCOPE): readonly string[] {
     `${SKIN_GATE} [data-phase='active'] [data-composer-dock] {`,
     '  display: none;',
     '}',
+    '/* 0.1.12: center the inline stats capsule in the toolbar gap; 1px right',
+    '   margin keeps observeControlRow() below available so model text stays open. */',
+    `${SKIN_GATE} [data-phase='active'] ${CARD_HOOK} :has(> div > [data-slot='conversation.input.right'] [data-moonset-inline-stats]) {`,
+    '  flex-grow: 1; margin-left: 0; margin-right: 1px;',
+    '}',
+    `${SKIN_GATE} [data-phase='active'] ${CARD_HOOK} :has(> [data-slot='conversation.input.right'] [data-moonset-inline-stats]) {`,
+    '  flex-grow: 1;',
+    '}',
   ]
 }
 

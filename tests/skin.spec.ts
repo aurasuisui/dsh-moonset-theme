@@ -125,17 +125,17 @@ const CANVAS = '--dsw-alias-bg-base'
  * material declarations (measured 104 → 114, i.e. +10 lines for the sidebar and
  * the Windows caption strip). The architecture doc §11.5 carries the same number.
  */
-const SHEET_BUDGET = 222
+const SHEET_BUDGET = 228
 
 /**
  * Rule blocks in the default sheet: nine through 0.1.2, sixteen since 0.1.3 M2b
  * (two cell rules, four class blocks and the failed-step rule on top of the
  * nine the 0.1.2 sheet shipped), twenty-one since 0.1.4 M3, twenty-six since
  * 0.1.5, thirty-five in the final 0.1.5 sheet, forty with 0.1.6 R4, and
- * forty-four since 0.1.12 (unified shell + single-row inline composer stats
+ * forty-six since 0.1.12 (unified shell + centered inline composer stats
  * hiding the redundant host dock).
  */
-const SHEET_RULES = 44
+const SHEET_RULES = 46
 
 /**
  * The 0.1.1 + 0.1.3 half of the sheet, restated verbatim.
@@ -320,6 +320,14 @@ const EXPECTED_GLASS_CSS = [
   '}',
   "html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-composer-dock] {",
   '  display: none;',
+  '}',
+  '/* 0.1.12: center the inline stats capsule in the toolbar gap; 1px right',
+  '   margin keeps observeControlRow() below available so model text stays open. */',
+  "html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-composer-card] :has(> div > [data-slot='conversation.input.right'] [data-moonset-inline-stats]) {",
+  '  flex-grow: 1; margin-left: 0; margin-right: 1px;',
+  '}',
+  "html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-composer-card] :has(> [data-slot='conversation.input.right'] [data-moonset-inline-stats]) {",
+  '  flex-grow: 1;',
   '}',
 ].join('\n')
 
@@ -772,7 +780,7 @@ describe('skinCss — the whitelisted rules', () => {
     // Three faces + the float + the banner offset: 49 lines measured (planes + the
     // header edge + the strip + the faces + the float pair + the banner rule; the
     // sidebar face and its scheme-split base left with M6).
-    expect(css.slice(glassStart, colourStart).split('\n').length).toBeLessThanOrEqual(68)
+    expect(css.slice(glassStart, colourStart).split('\n').length).toBeLessThanOrEqual(76)
     // 0.1.5's colour segment: three entries, 13 lines measured (0.1.5 shipped 11;
     // R1 gave the card a surface + an inset ring, one line more) — still inside a
     // 14-line ceiling for this three-entry block. 0.1.6 only re-points the card's
@@ -811,16 +819,18 @@ describe('skinCss — the whitelisted rules', () => {
     // shifted scroll body's `margin-top`/`padding-top`), the banner offset, and
     // the 0.1.12 inline-stats card air + dock hide. Anything else — a width,
     // height, grid, flex, or overflow — still fails the assertion above.
-    expect(material.match(/\b(?:display|position|inset|z-index|margin-top|margin-bottom|padding-top|top)\s*:/g) ?? []).toEqual([
+    expect(material.match(/\b(?:display|position|inset|z-index|margin-top|margin-bottom|margin-left|margin-right|padding-top|top|flex-grow)\s*:/g) ?? []).toEqual([
       // the planes rule, then the faces rule, then the float pair, then the banner
       'position:', 'inset:', 'z-index:',
       'position:',
       'z-index:',
       'position:', 'z-index:', 'margin-top:', 'padding-top:',
       'top:',
-      // 0.1.12 card air + dock hide (inline stats moved inside conversation.input.right)
+      // 0.1.12 card air + dock hide + centered toolbar gap
       'margin-bottom:',
       'display:',
+      'flex-grow:', 'margin-left:', 'margin-right:',
+      'flex-grow:',
     ])
     // The float's two lengths are ONE formula: the padding cancels the margin and
     // leaves 12px of breathing, so a wrong measured height can only change how
@@ -3753,14 +3763,17 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     expect(allCss).not.toContain('mask-image: linear-gradient(180deg, transparent 0px, var(--dsw-static-neutral-1000) 28px, var(--dsw-static-neutral-1000) calc(100%')
   })
 
-  it('0.1.12 hides redundant bottom dock when glass inline stats are active and avoids nested :has()', () => {
+  it('0.1.12 hides redundant bottom dock when glass inline stats are active and centers capsule without nested :has()', () => {
     const css = skinCss()
     // Regression guard: CSS Selectors Level 4 forbids nested :has(... :has(...)).
     expect(css).not.toMatch(/:has\([^)]*:has\(/)
     expect(css).toContain("[data-phase='active'] [data-composer-card] {\n  margin-bottom: 6px;\n}")
     expect(css).toContain("[data-phase='active'] [data-composer-dock] {\n  display: none;\n}")
+    expect(css).toContain(":has(> div > [data-slot='conversation.input.right'] [data-moonset-inline-stats]) {\n  flex-grow: 1; margin-left: 0; margin-right: 1px;\n}")
+    expect(css).toContain(":has(> [data-slot='conversation.input.right'] [data-moonset-inline-stats]) {\n  flex-grow: 1;\n}")
 
     const noGlass = skinCss({ glass: false })
     expect(noGlass).not.toContain('[data-composer-dock]')
+    expect(noGlass).not.toContain('[data-moonset-inline-stats]')
   })
 })

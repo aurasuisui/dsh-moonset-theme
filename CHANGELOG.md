@@ -13,7 +13,7 @@
 - **一体外壳（标题条 + 侧栏）**：Windows 标题条改用 `--dsw-specific-sidebar-fill` 94%（与右上角原生窗控按钮 0 色差，去掉顶线）；左侧栏改为 `sidebar-fill` 88% 微透融合加 1 px `border-l1` 右缘细线（无 `backdrop-filter`，零性能负担；`scope: 'all'` 全透档保持透明）。
 - **云雾 Header**：去掉 `header::before` 与标题条之间的 `inset 0 1px 0` 顶边刀痕，改为由上至下 `82% → 58%` 渐变 + `border-l2` 柔和底边。
 - **输入卡防脏**：输入卡基底由画布色 `--dsw-alias-bg-base 62%` 改为宿主输入底色 `--dsw-specific-input-major 76%` + 14% 顶部内高光 + `border-l2` 1 px 外环，压住背后加粗正文的糊影同时拉开深色轮廓。
-- **单行内联统计药丸 + 顶部柔边**：`[data-conversation-scroll]` 仅保留顶部 `28px` `mask-image` 柔边；新增 `MoonsetComposerStats` 并注册到宿主官方 `conversation.input.right` 插槽，将会话统计（轮/步/速率）、Token 用量（总量/缓存命中）与上下文占比直接并入输入卡底部的**同一行按钮栏**内（保留三份点击详情弹层，零额外依赖 `react`），并在玻璃态下隐藏底部重复 `[data-composer-dock]`，保持整张输入卡单段完整圆角、零遮挡、不撞字。
+- **居中微胶囊内联统计 + 顶部柔边**：`[data-conversation-scroll]` 仅保留顶部 `28px` `mask-image` 柔边；新增 `MoonsetComposerStats` 并注册到宿主官方 `conversation.input.right` 插槽，将精简排版的会话统计（轮/步/速率）、Token 用量（总量/缓存）与上下文分级圆环收进一条居中的微圆角胶囊槽内，并入输入卡底部**同一行按钮栏**（悬停轻高亮、点击展开居中详情弹层，零额外依赖 `react`），同时在玻璃态下隐藏底部重复 `[data-composer-dock]`，保持整张输入卡单段完整圆角、零遮挡、不撞字。
 - **浅色月晕与结构分层**：`soft` 色相系数从 `0.56` 微提至 `0.68`（默认值仍为 `柔和 90%`，琥珀保持 3% 点缀），提升浅色第一眼月落氛围；浅色 `border-l1`（0.04 → 0.07）与 `border-l2`（0.10 → 0.11）略提清晰度。
 - **行内代码微靛蓝调**：`--dsw-alias-markdown-inline-code` 进生成器 `TOKEN_OVERRIDES`（`color-mix` 9% 强调色混画布，第 8 条 override），零皮肤 CSS 成本让命令与路径贴合月落气质。
 - **暗色描边 α 提升（关闭 backlog B13）**：`BORDER_ALPHA_OVERRIDES` 将暗色 `border-l1..l4` 上调一档（0.10 / 0.17 / 0.22 / 0.28，`border-l1` 仍满足 ≤ 1.5 发丝线契约），卡片与输入区轮廓更清晰。
