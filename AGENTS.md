@@ -137,7 +137,7 @@ Moonset（月落）是 DeepSeek Harness（DSH）Web GUI 的浅色 / 深色主题
 | [docs/plans/v0.1.10.md](docs/plans/v0.1.10.md) | 0.1.10 契约：AI 友好文档、市场截图、设置页署名 | 追溯 AGENTS.md 与市场截图 |
 | [docs/plans/v0.1.11.md](docs/plans/v0.1.11.md) | 0.1.11 契约：文档体系清扫（去腐烂数字、修死链、路线图对齐、发布纪律） | 追溯 0.1.11 |
 | [docs/plans/v0.1.12.md](docs/plans/v0.1.12.md) | 0.1.12 契约：一体外壳过渡、云雾 header、输入卡防脏与滚动区柔边 | 追溯 0.1.12 |
-| [docs/plans/v0.1.13.md](docs/plans/v0.1.13.md) | **当前版本契约**：紧凑标题栏融合（单行胶囊 Tab + Windows 标题条融入）与三项视觉小修 | 做 0.1.13 时 |
+| [docs/plans/v0.1.13.md](docs/plans/v0.1.13.md) | **当前版本契约**：双行无缝外壳、紧凑胶囊 Header 与双圆角工作区卡片 + 三项视觉小修 | 做 0.1.13 时 |
 | [docs/plans/v0.1.x.md](docs/plans/v0.1.x.md) | 0.1.x 路线图：P1–P5 五条硬规则与实际排期 | 判断设计取舍时 |
 
 真机探针（粘进 DevTools console 的整段脚本）：

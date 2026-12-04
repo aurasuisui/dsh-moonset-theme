@@ -6,11 +6,11 @@
 
 ## 0.1.13 — 2026-12-04
 
-**紧凑标题栏融合与低风险视觉小修**：将对话视图标签直接与会话标题合并到同一行胶囊栏，并在 Windows 桌面壳下嵌入顶部 40 px 标题条；同时顺带补齐滚动条、深色新会话按钮与上下文圆环的三处细节打磨。
+**双行无缝外壳、紧凑胶囊 Header 与圆角工作区卡片**：第一行保持极简的 Windows 原生标题栏（`40 px`）并保留唯一窗口拖拽区，第二行原 `<header>` 留在文档流压成 `51 px` 单行胶囊栏、与侧栏品牌行齐平并无缝融合为同一外壳，第三行主区收束为 `12 px 12 px 0 0` 双圆角内嵌工作区卡片；同时顺带补齐滚动条、深色新会话按钮与上下文圆环的三处细节打磨。
 
 ### 新增与优化
 
-- **紧凑标题栏（默认开启，设置页可独立关闭）**：设置区新增 `紧凑标题栏 开/关` 开关（持久化字段 `compactHeader`，全局属性门控 `data-moonset-compact-header`）。启用后，`ConversationSessionHeader` 的标题/模式徽章、视图 Tab（对话 / 上下文 / 编队 / 统计 / `…`）与右侧工具/角标按钮合并为单行 26 px 胶囊标签栏；在 Windows 桌面壳下，整行自动嵌入顶部 40 px 原生标题条左侧菜单与右侧原生窗控按钮之间（`z-index: 15`，保留标题栏空白拖拽、控件与标签隔离可点击），省去顶部独立 Header 高度并将滚动区与代码块 banner 偏移归零。
+- **紧凑标题栏（默认开启，设置页可独立关闭）**：设置区新增 `紧凑标题栏 开/关` 开关（持久化字段 `compactHeader`，全局属性门控 `data-moonset-compact-header`）。启用后形成 Antigravity 式双行无缝外壳：第一行保持极简的 Windows 原生标题栏（`40 px`）并保留唯一拖拽区；第二行原 `<header>` 留在文档流压成 `51 px` 单行 26 px 胶囊栏（`ConversationSessionHeader` 标题/模式徽章收束为 `13.5 px / 500`，与视图 Tab 及右侧工具/角标合并一行，叠加卡片 `1 px` 顶外边距合计 `52 px`，对齐侧栏 `DeepSeek HARNESS` 品牌行与 `[ + 新会话 ]` 顶边）；第三行主区直属会话（`[data-slot='main'] > [data-phase] > [data-conversation-content]`）与全局面板（`[data-global-panel] [data-slot='main'] > div`）收束为 `12 px 12 px 0 0`（`corner-shape: round`）双圆角工作区卡片（右留 `8 px`，侧栏折叠态左也留 `8 px`）。`scope !== 'all'` 下将顶条、Header 与侧栏统一至 `--dsw-specific-sidebar-fill`（侧栏以 `box-shadow: inset 0 0 0 0 transparent` 消除 `y = 40px` 竖线），并用 `1 px` `border-l1` 描边与 `16 px` `sidebar-fill` 外廓承接圆角且保留 `body` 为唯一月落光晕源（`scope === 'all'` 仅留 `1 px` 描边、全透出光晕）；滚动区恢复 `padding-top: 12px; mask-image: none;` 与 `banner top: 0`。关闭开关后完整回退 `0.1.12` 的独立两行 Header 与云雾悬浮。
 - **滚动条月落配色**：在 `#root` 重指宿主 `--dsh-scrollbar-thumb` 与 `--dsh-scrollbar-thumb-hover`（`deepseek-500` 14% / 36% 混 `border-l2`），保留宿主 5 px 圆角细条形态的同时消除浅色下过深的默认滚动条质感。
 - **深色「新会话」按钮轻量描边**：深色展开态侧栏「新会话」按钮改用 `4% label-primary` 半透明底配 `border-l2` 描边（悬停走 `interactive-bg-hover`），与浅色轻量描边样式一致。
 - **上下文环平滑过渡与胶囊真圆角**：上下文占比圆环增加 `stroke-dasharray` / `stroke` 平滑过渡；统计胶囊及其按钮同步加上 `cornerShape: 'round'`，避免部分浏览器用超椭圆把端头压方。
