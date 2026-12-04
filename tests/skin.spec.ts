@@ -128,13 +128,13 @@ const CANVAS = '--dsw-alias-bg-base'
  * material declarations (measured 104 → 114, i.e. +10 lines for the sidebar and
  * the Windows caption strip). The architecture doc §11.5 carries the same number.
  */
-const SHEET_BUDGET = 313
+const SHEET_BUDGET = 316
 
 /**
- * Rule blocks in the default sheet: 46 in 0.1.12, plus 24 compact-header rules
- * and 3 colour-only polish rules in 0.1.13 = 73.
+ * Rule blocks in the default sheet: 46 in 0.1.12, plus 25 compact-header rules
+ * and 3 colour-only polish rules in 0.1.13 = 74.
  */
-const SHEET_RULES = 73
+const SHEET_RULES = 74
 
 /**
  * The 0.1.1 + 0.1.3 half of the sheet, restated verbatim.
@@ -343,12 +343,15 @@ const EXPECTED_GLASS_CSS = [
  * docs/architecture.md §11.10/§11.11.
  */
 const EXPECTED_COMPACT_HEADER_CSS = [
-  '/* 0.1.13 compact header: two-row seamless shell, 44px/30px in-flow capsule bar, and rounded workspace card. */',
+  '/* 0.1.13 compact header: two-row seamless shell, 44px/35px in-flow capsule bar, and rounded workspace card. */',
+  'html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] body {',
+  '  --dsh-windows-titlebar-height: 35px;',
+  '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header {",
   '  display: flex; align-items: center; gap: 10px; height: 44px; min-height: 44px; padding: 6px 20px; border-bottom-color: transparent; container-type: inline-size; position: relative; z-index: 1; background: var(--dsw-specific-sidebar-fill);',
   '}',
   "html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header {",
-  '  height: 30px; min-height: 30px; padding: 0 20px 2px;',
+  '  height: 35px; min-height: 35px; padding: 4px 20px 1px;',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header::before {",
   '  display: none;',
@@ -393,10 +396,10 @@ const EXPECTED_COMPACT_HEADER_CSS = [
   '  padding-top: 0;',
   '}',
   "html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > [data-window-drag] {",
-  '  height: 28px;',
+  '  height: 32px;',
   '}',
   "html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > :has([data-slot='sidebar.session.action']) {",
-  '  margin-top: 3px;',
+  '  margin-top: 4px;',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div > div:has([data-slot='main']) {",
   '  border-radius: 0;',
@@ -867,8 +870,8 @@ describe('skinCss — the whitelisted rules', () => {
     expect(css.slice(bandStart, glassStart).split('\n').length).toBeLessThanOrEqual(12)
     // Material segment (glassRules): remains inside 76-line ceiling.
     expect(css.slice(glassStart, compactStart).split('\n').length).toBeLessThanOrEqual(76)
-    // 0.1.13 compact header segment: 75 lines measured, ceiling 78.
-    expect(css.slice(compactStart, colourStart).split('\n').length).toBeLessThanOrEqual(78)
+    // 0.1.13 compact header segment: 78 lines measured, ceiling 81.
+    expect(css.slice(compactStart, colourStart).split('\n').length).toBeLessThanOrEqual(81)
     // 0.1.5 + 0.1.13 colour-only polish entries: 22 lines measured, ceiling 26.
     expect(css.slice(colourStart, surfaceStart).split('\n').length).toBeLessThanOrEqual(26)
     // 0.1.6's surface segment: five rules (light pair, dark pair, code banner,
@@ -2821,7 +2824,7 @@ describe('0.1.4 玻璃材质 — 三面共用一份材质', () => {
     // IS the frame's ::before (AppFrame.module.css:40-47). The gate is what keeps
     // macOS honest: no strip exists there, so an ungated ::before would paint a
     // band across the whole frame instead of decorating one.
-    expect(css.match(/\[data-windows-titlebar\]/g) ?? []).toHaveLength(6)
+    expect(css.match(/\[data-windows-titlebar\]/g) ?? []).toHaveLength(7)
     expect(materialSegment(css).match(/\[data-windows-titlebar\]/g) ?? []).toHaveLength(1)
     expect(css).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-glass] #root [data-slot='root'] > div::before")
     // The strip rule carries the MATERIAL ONLY: geometry (`inset`, `height`, the
@@ -3871,7 +3874,7 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     expect(noGlass).not.toContain('[data-moonset-inline-stats]')
   })
 
-  it('0.1.13 compact header builds a two-row seamless shell, 44px/30px in-flow capsule bar, rounded workspace card (D1-D5), and cleanly unmounts when off', () => {
+  it('0.1.13 compact header builds a two-row seamless shell, 44px/35px in-flow capsule bar, rounded workspace card (D1-D5), and cleanly unmounts when off', () => {
     const css = skinCss()
     expect(css).toContain(EXPECTED_COMPACT_HEADER_CSS)
     expect(css).toContain('corner-shape: round')
@@ -3880,20 +3883,21 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     expect(css).toContain("[data-slot='sidebar.session.action'] button")
     expect(css).not.toContain('scrollbar-color')
 
-    // D2 & D5: no position: fixed, z-index: 15, or -webkit-app-region; header stays in-flow at 44px (30px on Windows -> 70px two-row total).
+    // D2 & D5: no position: fixed, z-index: 15, or -webkit-app-region; Windows titlebar and header stay balanced at 35+35=70px (44px non-Windows).
     const compact = css.slice(css.indexOf('/* 0.1.13 compact header'), css.indexOf('/* 0.1.5 G2/G3/G4'))
     expect(compact).not.toContain('position: fixed')
     expect(compact).not.toContain('z-index: 15')
     expect(compact).not.toContain('-webkit-app-region')
+    expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] body {\n  --dsh-windows-titlebar-height: 35px;\n}")
     expect(compact).toContain('height: 44px; min-height: 44px; padding: 6px 20px;')
-    expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header {\n  height: 30px; min-height: 30px; padding: 0 20px 2px;\n}")
+    expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header {\n  height: 35px; min-height: 35px; padding: 4px 20px 1px;\n}")
     expect(compact).toContain('z-index: 1; background: var(--dsw-specific-sidebar-fill);')
     expect(compact).toContain('font-size: 13px; font-weight: 500;')
     expect(compact).toContain('min-height: 24px; padding: 2px;')
     expect(compact).toContain('min-height: 20px; height: 20px; margin: 0; padding: 0 8px; border-radius: 999px; corner-shape: round; font-size: 12px; line-height: 20px;')
     expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='sidebar'] > div {\n  padding-top: 0;\n}")
-    expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > [data-window-drag] {\n  height: 28px;\n}")
-    expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > :has([data-slot='sidebar.session.action']) {\n  margin-top: 3px;\n}")
+    expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > [data-window-drag] {\n  height: 32px;\n}")
+    expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > :has([data-slot='sidebar.session.action']) {\n  margin-top: 4px;\n}")
     expect(compact).toContain("[data-phase='active'] [data-conversation-scroll] {\n  margin-top: 0; padding-top: 12px; mask-image: none;\n}")
     expect(compact).toContain("[data-phase='active'] [data-conversation-scroll] :has(> [data-code-block-banner]) {\n  top: 0;\n}")
 
@@ -3910,7 +3914,7 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     expect(compact).toContain("#root [data-sidebar-collapsed='true'] [data-slot='main'] > [data-phase] > [data-conversation-content],\nhtml[data-moonset-skin][data-moonset-compact-header] #root [data-sidebar-collapsed='true'] [data-global-panel] [data-slot='main'] > div {\n  margin-left: 8px;\n}")
 
     // scope: 'all' keeps header and outer shell transparent with 1px card border only (no 16px sidebar-fill contour),
-    // while preserving Windows 30px header and expanded sidebar brand alignment (D5).
+    // while preserving Windows 35+35px balanced titlebar/header and expanded sidebar brand alignment (D5).
     const allCss = skinCss({ scope: 'all' })
     const allCompact = allCss.slice(allCss.indexOf('/* 0.1.13 compact header'), allCss.indexOf('/* 0.1.5 G2/G3/G4'))
     expect(allCompact).toContain('z-index: 1; background: transparent;')
@@ -3918,11 +3922,12 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     expect(allCompact).toContain('box-shadow: 0 0 0 1px var(--dsw-alias-border-l1);')
     expect(allCompact).not.toContain('0 0 0 16px var(--dsw-specific-sidebar-fill)')
     expect(allCompact).not.toContain("div::before {\n  background: var(--dsw-specific-sidebar-fill);")
-    expect(allCompact.match(/\[data-windows-titlebar\]/g) ?? []).toHaveLength(4)
-    expect(allCompact).toContain('height: 30px; min-height: 30px; padding: 0 20px 2px;')
+    expect(allCompact.match(/\[data-windows-titlebar\]/g) ?? []).toHaveLength(5)
+    expect(allCompact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] body {\n  --dsh-windows-titlebar-height: 35px;\n}")
+    expect(allCompact).toContain('height: 35px; min-height: 35px; padding: 4px 20px 1px;')
     expect(allCompact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='sidebar'] > div {\n  padding-top: 0;\n}")
-    expect(allCompact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > [data-window-drag] {\n  height: 28px;\n}")
-    expect(allCompact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > :has([data-slot='sidebar.session.action']) {\n  margin-top: 3px;\n}")
+    expect(allCompact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > [data-window-drag] {\n  height: 32px;\n}")
+    expect(allCompact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > :has([data-slot='sidebar.session.action']) {\n  margin-top: 4px;\n}")
 
     // Independent of glow / hues / strengths.
     expect(
