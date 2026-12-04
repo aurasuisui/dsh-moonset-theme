@@ -125,16 +125,17 @@ const CANVAS = '--dsw-alias-bg-base'
  * material declarations (measured 104 → 114, i.e. +10 lines for the sidebar and
  * the Windows caption strip). The architecture doc §11.5 carries the same number.
  */
-const SHEET_BUDGET = 236
+const SHEET_BUDGET = 222
 
 /**
  * Rule blocks in the default sheet: nine through 0.1.2, sixteen since 0.1.3 M2b
  * (two cell rules, four class blocks and the failed-step rule on top of the
  * nine the 0.1.2 sheet shipped), twenty-one since 0.1.4 M3, twenty-six since
  * 0.1.5, thirty-five in the final 0.1.5 sheet, forty with 0.1.6 R4, and
- * forty-six since 0.1.12 (unified shell + normal-flow fused stats dock).
+ * forty-four since 0.1.12 (unified shell + single-row inline composer stats
+ * hiding the redundant host dock).
  */
-const SHEET_RULES = 46
+const SHEET_RULES = 44
 
 /**
  * The 0.1.1 + 0.1.3 half of the sheet, restated verbatim.
@@ -262,8 +263,7 @@ const EXPECTED_GLASS_CSS = [
   '   input-major card fill, mist gradient header without a top seam, 94%',
   '   titlebar matching the OS band, and paint-only sidebar integration. */',
   'html[data-moonset-skin][data-moonset-glass] [data-composer-card]::before,',
-  "html[data-moonset-skin][data-moonset-glass] #root [data-slot='conversation.header'] > header::before,",
-  "html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-composer-dock]:has(svg)::before {",
+  "html[data-moonset-skin][data-moonset-glass] #root [data-slot='conversation.header'] > header::before {",
   "  content: ''; position: absolute; inset: 0; z-index: -1;",
   '  border-radius: inherit; pointer-events: none;',
   '  backdrop-filter: blur(var(--dsh-moonset-glass-blur)) saturate(1.15);',
@@ -313,26 +313,13 @@ const EXPECTED_GLASS_CSS = [
   "html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-conversation-scroll] :has(> [data-code-block-banner]) {",
   '  top: -12px;',
   '}',
-  '/* 0.1.12: fuse the active stats dock directly under the glass composer card',
-  '   in normal flow (no negative margin, so buttons can never be covered). */',
-  "html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-composer-card]:has(+ [data-composer-dock] svg) {",
-  '  border-bottom-left-radius: 0; border-bottom-right-radius: 0;',
-  '  --dsw-elevation-stroke-color: transparent;',
-  '}',
-  "html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-composer-card]:has(+ [data-composer-dock] svg)::before {",
-  '  clip-path: inset(-2px -2px 0 -2px);',
-  '}',
-  "html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-composer-dock]:has(svg) {",
-  '  position: relative; isolation: isolate; box-sizing: border-box;',
-  '  width: 100%; max-width: var(--dsh-composer-card-max-width);',
+  '/* 0.1.12: inline stats render inside conversation.input.right; hide the',
+  '   redundant host dock below the card and give the floating card 6px air. */',
+  "html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-composer-card] {",
   '  margin-bottom: 6px;',
-  '  padding-top: 5px; padding-bottom: 6px; padding-inline: 20px;',
-  '  border-bottom-left-radius: var(--dsw-radius-panel); border-bottom-right-radius: var(--dsw-radius-panel);',
   '}',
-  "html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-composer-dock]:has(svg)::before {",
-  '  background: color-mix(in srgb, var(--dsw-specific-input-major) 82%, transparent);',
-  '  box-shadow: inset 0 1px 0 var(--dsw-alias-border-l1), 0 0 0 1px var(--dsw-alias-border-l2);',
-  '  clip-path: inset(0 -2px -2px -2px);',
+  "html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-composer-dock] {",
+  '  display: none;',
   '}',
 ].join('\n')
 
@@ -785,7 +772,7 @@ describe('skinCss — the whitelisted rules', () => {
     // Three faces + the float + the banner offset: 49 lines measured (planes + the
     // header edge + the strip + the faces + the float pair + the banner rule; the
     // sidebar face and its scheme-split base left with M6).
-    expect(css.slice(glassStart, colourStart).split('\n').length).toBeLessThanOrEqual(82)
+    expect(css.slice(glassStart, colourStart).split('\n').length).toBeLessThanOrEqual(68)
     // 0.1.5's colour segment: three entries, 13 lines measured (0.1.5 shipped 11;
     // R1 gave the card a surface + an inset ring, one line more) — still inside a
     // 14-line ceiling for this three-entry block. 0.1.6 only re-points the card's
@@ -817,22 +804,23 @@ describe('skinCss — the whitelisted rules', () => {
     // Comments are stripped first: the G1 note SPELLS the bug (it quotes `top: H`),
     // and the order list below counts declarations, not prose.
     const material = css.slice(glassStart, colourStart).replace(/\/\*[\s\S]*?\*\//g, '')
-    expect(material.match(/\b(?:display|grid|flex|height|margin|padding|overflow)\s*:/g) ?? []).toEqual([])
+    expect(material.match(/\b(?:grid|flex|width|height|margin|padding|overflow)\s*:/g) ?? []).toEqual([])
     // Order is the segment's own, declaration by declaration: the planes rule
     // (`position: absolute; inset: 0; z-index: -1`), the faces rule
     // (`position: relative`), the M4 float (`z-index: 8` on the header, the
     // shifted scroll body's `margin-top`/`padding-top`), the banner offset, and
-    // the 0.1.12 dock-in-card pair. Anything else — a display, height, or
-    // overflow — still fails the assertion above.
-    expect(material.match(/\b(?:position|inset|z-index|margin-top|margin-bottom|padding-top|padding-bottom|padding-inline|top|width|max-width|box-sizing)\s*:/g) ?? []).toEqual([
+    // the 0.1.12 inline-stats card air + dock hide. Anything else — a width,
+    // height, grid, flex, or overflow — still fails the assertion above.
+    expect(material.match(/\b(?:display|position|inset|z-index|margin-top|margin-bottom|padding-top|top)\s*:/g) ?? []).toEqual([
       // the planes rule, then the faces rule, then the float pair, then the banner
       'position:', 'inset:', 'z-index:',
       'position:',
       'z-index:',
       'position:', 'z-index:', 'margin-top:', 'padding-top:',
       'top:',
-      // 0.1.12 normal-flow fused stats dock (no negative margin-top, no card padding-bottom)
-      'position:', 'box-sizing:', 'width:', 'max-width:', 'margin-bottom:', 'padding-top:', 'padding-bottom:', 'padding-inline:',
+      // 0.1.12 card air + dock hide (inline stats moved inside conversation.input.right)
+      'margin-bottom:',
+      'display:',
     ])
     // The float's two lengths are ONE formula: the padding cancels the margin and
     // leaves 12px of breathing, so a wrong measured height can only change how
@@ -873,11 +861,10 @@ describe('skinCss — the whitelisted rules', () => {
       // (#FAFAFC light / #EEF0F7 dark), not the plan's rgba(255,255,255,.10)
       // literal: same pixel, and P5's "no literal colour" rule survives.
       'var(--dsw-static-neutral-bluish-00)',
-      // 0.1.12 unified shell + fused dock: sidebar hairline, input-major card fill,
-      // panel corner radius, and static neutral-1000 mask endpoint (zero hex literals).
+      // 0.1.12 unified shell: sidebar hairline, input-major card fill, and
+      // static neutral-1000 mask endpoint (zero hex literals).
       'var(--dsw-alias-border-l1)',
       'var(--dsw-alias-border-l2)',
-      'var(--dsw-radius-panel)',
       'var(--dsw-specific-input-major)',
       'var(--dsw-static-neutral-1000)',
       // 0.1.6 R3: the card's hover re-point — the SAME accent wash the file rows
@@ -887,8 +874,8 @@ describe('skinCss — the whitelisted rules', () => {
       // the native `setTitleBarOverlay` (and the host's own strip paints).
       'var(--dsw-specific-sidebar-fill)',
     ]))
-    // 0.1.12 adds 9 tokens over the 0.1.6 55-token baseline -> 64 total.
-    expect(tokens).toHaveLength(64)
+    // 0.1.12 adds 4 tokens over the 0.1.6 55-token baseline -> 59 total.
+    expect(tokens).toHaveLength(59)
     // The mono face is the theme layer's code stack — the ONE non-`--dsw-`
     // token the sheet reads (a font, not a colour, so P5's colour rule is moot).
     expect(new Set(css.match(/var\(--ds-[a-z0-9-]+\)/g) ?? [])).toEqual(new Set(['var(--ds-font-family-code)']))
@@ -2578,7 +2565,7 @@ describe('0.1.4 玻璃材质 — 三面共用一份材质', () => {
     // IS the host's own ::before), plus the 0.1.5 M2 rail's SIX ::before selectors
     // (accent, amber, and the 2+2 neighbour steps — the only ::before entries
     // outside the material), and no ::after of ours (the host owns the outline).
-    expect(rules.match(/::before/g)).toHaveLength(19)
+    expect(rules.match(/::before/g)).toHaveLength(16)
     expect(rules.match(/::after/g)).toHaveLength(1)
   })
 
@@ -2799,11 +2786,9 @@ describe('0.1.4 玻璃材质 — 三面共用一份材质', () => {
     const hosts = css.slice(css.indexOf(header + ' {'), css.indexOf('}', css.indexOf(header + ' {')) + 1)
     expect(hosts).toContain('background: transparent')
     // The host's 0.5px border-bottom is NOT touched: nothing here writes a
-    // border (and nothing writes height/margin/padding/overflow either; faces
-    // rule stays completely layout-free).
+    // border (and nothing writes width/height/margin/padding/overflow either).
     expect(css).not.toMatch(/\bborder(?:-bottom)?\s*:/)
-    expect(hosts).not.toMatch(/\b(?:width|height|margin|padding|overflow)\s*:/)
-    expect(css).not.toMatch(/\b(?:height|margin|padding|overflow)\s*:/)
+    expect(css).not.toMatch(/\b(?:width|height|margin|padding|overflow)\s*:/)
   })
 
   it('draws the header\'s own bottom edge on the PLANE without a top seam', () => {
@@ -3768,25 +3753,12 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     expect(allCss).not.toContain('mask-image: linear-gradient(180deg, transparent 0px, var(--dsw-static-neutral-1000) 28px, var(--dsw-static-neutral-1000) calc(100%')
   })
 
-  it('0.1.12 fuses the stats dock under the glass composer card in normal flow without nested :has()', () => {
+  it('0.1.12 hides redundant bottom dock when glass inline stats are active and avoids nested :has()', () => {
     const css = skinCss()
-    // Regression guard: CSS Selectors Level 4 forbids nested :has(... :has(...));
-    // Chromium drops the whole rule if nested.
+    // Regression guard: CSS Selectors Level 4 forbids nested :has(... :has(...)).
     expect(css).not.toMatch(/:has\([^)]*:has\(/)
-    expect(css).toContain("[data-phase='active'] [data-composer-card]:has(+ [data-composer-dock] svg) {")
-    expect(css).toContain('border-bottom-left-radius: 0; border-bottom-right-radius: 0;')
-    expect(css).toContain('clip-path: inset(-2px -2px 0 -2px);')
-    expect(css).toContain("[data-phase='active'] [data-composer-dock]:has(svg) {")
-    expect(css).toContain('position: relative; isolation: isolate; box-sizing: border-box;')
-    expect(css).toContain('border-bottom-left-radius: var(--dsw-radius-panel); border-bottom-right-radius: var(--dsw-radius-panel);')
-    expect(css).toContain('clip-path: inset(0 -2px -2px -2px);')
-    expect(css).toContain('box-shadow: inset 0 1px 0 var(--dsw-alias-border-l1), 0 0 0 1px var(--dsw-alias-border-l2);')
-    expect(css).not.toContain('border-top:')
-
-    // Normal flow: dock must NEVER carry margin-top (so it can never overlap card buttons).
-    const dockAt = css.indexOf("[data-phase='active'] [data-composer-dock]:has(svg) {")
-    const dockBody = css.slice(css.indexOf('{', dockAt) + 1, css.indexOf('}', dockAt))
-    expect(dockBody).not.toContain('margin-top:')
+    expect(css).toContain("[data-phase='active'] [data-composer-card] {\n  margin-bottom: 6px;\n}")
+    expect(css).toContain("[data-phase='active'] [data-composer-dock] {\n  display: none;\n}")
 
     const noGlass = skinCss({ glass: false })
     expect(noGlass).not.toContain('[data-composer-dock]')

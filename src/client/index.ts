@@ -95,6 +95,12 @@ import {
 import type { DurableGlow } from './durable.ts'
 import { MOONSET_LOCALE_NS, en, zh, type MoonsetLocaleKey } from './locales.ts'
 import {
+  MOONSET_COMPOSER_STATS_ID,
+  MOONSET_COMPOSER_STATS_SLOT,
+  MoonsetComposerStats,
+  type ComposerStatsLabels,
+} from './composer-stats.ts'
+import {
   MoonsetSection,
   type MoonsetSectionFace,
   type MoonsetSectionLabels,
@@ -142,6 +148,28 @@ export { MOONSET_ENTRY_ID, createDurableChoice, createDurableGlow } from './dura
 export type { DurableChoice, DurableGlow, MoonsetGlow, MoonsetSettingsSection } from './durable.ts'
 export { MOONSET_LOCALE_NS, en, zh } from './locales.ts'
 export type { MoonsetLocaleKey } from './locales.ts'
+export {
+  MOONSET_COMPOSER_STATS_ID,
+  MOONSET_COMPOSER_STATS_SLOT,
+  MoonsetComposerStats,
+  deriveInlineStatsModel,
+  formatCacheHitPercent,
+  formatDuration,
+  formatExactTokens,
+  formatTokens,
+  formatTokensPerSecond,
+  resolveContextOccupancy,
+} from './composer-stats.ts'
+export type {
+  ComposerStatsLabels,
+  ContextBreakdownReading,
+  ContextPressureReading,
+  InlineStatsModel,
+  MoonsetComposerStatsProps,
+  SessionStatsReading,
+  StatDetailRow,
+  TokenUsageReading,
+} from './composer-stats.ts'
 export { MoonsetSection } from './settings-section.tsx'
 export type {
   MoonsetHueLabel,
@@ -292,6 +320,29 @@ function sectionLabels(t: SectionTranslate): MoonsetSectionLabels {
       github: t('section.links.github'),
       issues: t('section.links.issues'),
     },
+  }
+}
+
+function composerStatsLabels(t: SectionTranslate): ComposerStatsLabels {
+  return {
+    turnsUnit: t('stats.turns'),
+    stepsUnit: t('stats.steps'),
+    cacheHit: t('stats.cacheHit'),
+    cachedShort: t('stats.cachedShort'),
+    activityTitle: t('stats.activity.title'),
+    llmTime: t('stats.activity.llm'),
+    toolTime: t('stats.activity.tool'),
+    ttft: t('stats.activity.ttft'),
+    speed: t('stats.activity.speed'),
+    usageTitle: t('stats.usage.title'),
+    input: t('stats.usage.input'),
+    cacheRead: t('stats.usage.cacheRead'),
+    cacheWrite: t('stats.usage.cacheWrite'),
+    output: t('stats.usage.output'),
+    contextTitle: t('stats.context.title'),
+    system: t('stats.context.system'),
+    tools: t('stats.context.tools'),
+    messages: t('stats.context.messages'),
   }
 }
 
@@ -993,5 +1044,27 @@ function wireSettings(ctx: ClientContext): void {
       inject: injected,
     }, MoonsetSection))),
     'moonset: settings section',
+  )
+
+  // 0.1.12: native inline session/token/context stats inside InputBar's toolbar
+  // row (`conversation.input.right`). `slots` is structurally narrowed so we do
+  // not require a value/type import of `@deepseek-ai/dsh-client-ui-conversation`.
+  const wideSlots = slots as unknown as {
+    inject(name: string, register: () => () => void): () => void
+    register(entry: Record<string, unknown>, component: unknown): () => void
+  }
+  ctx.effect(
+    () => wideSlots.inject(MOONSET_COMPOSER_STATS_SLOT, () => tolerantRegistration(() => wideSlots.register({
+      name: MOONSET_COMPOSER_STATS_SLOT,
+      id: MOONSET_COMPOSER_STATS_ID,
+      order: 10,
+      locale: LOCALE_NS,
+      inject: () => ({
+        isActive: () => durable.read() !== 'off' && glow.read().glass,
+        subscribe,
+        getLabels: () => composerStatsLabels(t),
+      }),
+    }, MoonsetComposerStats))),
+    'moonset: composer inline stats',
   )
 }
