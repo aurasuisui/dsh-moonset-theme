@@ -1,7 +1,7 @@
 {
   "name": "@aurasuisui/dsh-moonset-theme",
   "description": "Moonset (月落) — light/dark themes plus a thin skin layer (glow, glass, step colours) for the DeepSeek Harness web GUI. Palette by Wyatex.",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "type": "module",
   "engines": {
     "node": ">=20",

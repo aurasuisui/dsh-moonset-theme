@@ -122,6 +122,8 @@ export const Config = Schema.object({
   // schemastery).
   glass: maybeVolatile(Schema.boolean().default(true)),
   glassBlur: maybeVolatile(Schema.number().min(0).max(30).default(12)),
+  // ── 0.1.13: compact single-row header lifted into the Windows titlebar ───
+  compactHeader: maybeVolatile(Schema.boolean().default(true)),
 })
 
 /**

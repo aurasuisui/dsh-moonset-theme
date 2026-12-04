@@ -7,6 +7,7 @@ import { apply } from '../src/client/index'
 import { en, zh, type MoonsetLocaleKey } from '../src/client/locales'
 import { MOONSET_DARK, MOONSET_LIGHT } from '../src/client/palettes'
 import {
+  DEFAULT_COMPACT_HEADER,
   DEFAULT_GLASS,
   DEFAULT_GLASS_BLUR,
   GLASS_BLUR_MAX,
@@ -558,6 +559,11 @@ const LABELS: MoonsetSectionProps['labels'] = {
   glassOff: zh['glass.off'],
   glassBlurTitle: zh['glass.blur'],
   glassHint: zh['glass.hint'],
+  // 0.1.13: compact titlebar header fusion copy.
+  compactHeaderTitle: zh['compactHeader.title'],
+  compactHeaderOn: zh['compactHeader.on'],
+  compactHeaderOff: zh['compactHeader.off'],
+  compactHeaderHint: zh['compactHeader.hint'],
   // 0.1.10 M3/M4: the credit line and its two link labels.
   credit: zh['section.credit'],
   links: {
@@ -582,6 +588,7 @@ const GLOW_FIELDS: Pick<
   | 'glowStrengthDark'
   | 'glass'
   | 'glassBlur'
+  | 'compactHeader'
 > = {
   glowScope: 'main',
   glow: true,
@@ -591,6 +598,7 @@ const GLOW_FIELDS: Pick<
   glowStrengthDark: 100,
   glass: DEFAULT_GLASS,
   glassBlur: DEFAULT_GLASS_BLUR,
+  compactHeader: DEFAULT_COMPACT_HEADER,
 }
 
 /**
@@ -609,6 +617,7 @@ function mountSection(spec: {
   readonly onStrengthDark?: (next: number) => void
   readonly onToggleGlass?: (next: boolean) => void
   readonly onGlassBlur?: (next: number) => void
+  readonly onToggleCompactHeader?: (next: boolean) => void
 }): { mount: HookMount; listeners: Set<() => void> } {
   const listeners = new Set<() => void>()
   const props: MoonsetSectionProps = {
@@ -621,6 +630,7 @@ function mountSection(spec: {
     onStrengthDark: spec.onStrengthDark ?? (() => {}),
     onToggleGlass: spec.onToggleGlass ?? (() => {}),
     onGlassBlur: spec.onGlassBlur ?? (() => {}),
+    onToggleCompactHeader: spec.onToggleCompactHeader ?? (() => {}),
     labels: LABELS,
     subscribe: (listener: () => void) => {
       listeners.add(listener)
@@ -1250,6 +1260,7 @@ describe('M1 设置区 — 选中按钮可读性（G1）', () => {
         zh['glow.hue.soft'],
         zh['glow.hue.night'],
         zh['glass.title'] + ' ' + zh['glass.on'],
+        zh['compactHeader.title'] + ' ' + zh['compactHeader.on'],
       ].sort())
       for (const button of pressedButtons(tree)) {
         expect(styleOf(button)).toMatchObject({
@@ -1289,6 +1300,34 @@ describe('M1 设置区 — 选中按钮可读性（G1）', () => {
           color: 'var(--dsw-alias-label-secondary)',
         })
       }
+    } finally {
+      mount.unmount()
+    }
+  })
+
+  it('toggles the compact titlebar switch optimistically and calls onToggleCompactHeader (0.1.13)', () => {
+    let live: MoonsetSectionView = { ...VIEW }
+    const calls: boolean[] = []
+    const { mount } = mountSection({
+      view: () => live,
+      onToggleCompactHeader: (next) => {
+        calls.push(next)
+        live = { ...live, compactHeader: next }
+      },
+    })
+    const tree = mount.mount()
+    try {
+      const btn = elementsUnder(tree).find(
+        (node) => node.type === 'button' && textOf(node) === `${LABELS.compactHeaderTitle} ${LABELS.compactHeaderOn}`,
+      )
+      expect(btn).toBeDefined()
+      expect(btn?.props['aria-pressed']).toBe(true)
+      ;(btn?.props.onClick as () => void)()
+      expect(calls).toEqual([false])
+      const updated = elementsUnder(mount.update()).find(
+        (node) => node.type === 'button' && textOf(node) === `${LABELS.compactHeaderTitle} ${LABELS.compactHeaderOff}`,
+      )
+      expect(updated?.props['aria-pressed']).toBe(false)
     } finally {
       mount.unmount()
     }
@@ -1493,9 +1532,9 @@ describe('0.1.10 M3/M4 设置区 — 署名与链接', () => {
         expect(style.textDecoration).toBe('underline')
         expect(JSON.stringify(style)).not.toContain('#')
       }
-      // Links, not buttons: the coexist probe still finds exactly 14 buttons,
+      // Links, not buttons: the coexist probe sees 15 buttons in 0.1.13,
       // and this row adds no control at all.
-      expect(all.filter((node) => node.type === 'button')).toHaveLength(14)
+      expect(all.filter((node) => node.type === 'button')).toHaveLength(15)
       expect(all.filter((node) => node.type === 'input' && node.props.type === 'range')).toHaveLength(3)
     } finally {
       mount.unmount()

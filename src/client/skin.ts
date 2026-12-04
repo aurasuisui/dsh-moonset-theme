@@ -119,6 +119,18 @@ export const DEFAULT_GLASS_BLUR = 12
 export const DEFAULT_GLASS = true
 
 /**
+ * 0.1.13: whether the compact header / Windows-titlebar integration is enabled.
+ *
+ * Mirrors {@link GLASS_ATTR}: a third boolean-style attribute on `<html>` that
+ * merges the title + mode badge + view tabs into one capsule row and lifts it
+ * into the 40px Windows titlebar strip when `[data-windows-titlebar]` is live.
+ */
+export const COMPACT_HEADER_ATTR = 'data-moonset-compact-header'
+
+/** Whether the compact titlebar header is on for a profile that never touched the switch. */
+export const DEFAULT_COMPACT_HEADER = true
+
+/**
  * The inline custom property carrying the MEASURED conversation-header height.
  *
  * Written to `<html>`'s style by {@link syncHeaderHeight} — the second inline
@@ -152,6 +164,8 @@ export const DEFAULT_HEADER_HEIGHT = 76
  */
 const SKIN_GATE = 'html[data-moonset-skin][data-moonset-glass]'
 const WINDOWS_GATE = 'html[data-windows-titlebar][data-moonset-skin][data-moonset-glass]'
+const COMPACT_HEADER_GATE = 'html[data-moonset-skin][data-moonset-compact-header]'
+const WINDOWS_COMPACT_HEADER_GATE = 'html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header]'
 
 /**
  * The four faces' stable hooks, WITHOUT the gates — one place, so the sheet and
@@ -398,6 +412,15 @@ export function resolveGlass(raw: unknown): boolean {
 }
 
 /**
+ * Narrow one raw compact-header switch to a boolean (0.1.13).
+ * @param raw - the stored `compactHeader` field.
+ * @returns whether compact titlebar header fusion is on.
+ */
+export function resolveCompactHeader(raw: unknown): boolean {
+  return typeof raw === 'boolean' ? raw : DEFAULT_COMPACT_HEADER
+}
+
+/**
  * Narrow one raw blur radius into the slider's integer range.
  *
  * Forgiving on purpose (a numeric string is accepted, NaN or an out-of-range
@@ -532,6 +555,11 @@ export interface SkinOptions {
    * re-parsing it — and what makes the verbatim assertion radius-independent).
    */
   glassBlur?: number
+  /**
+   * 0.1.13: compact single-row header lifted into the Windows titlebar.
+   * Defaults ON. `false` drops the segment and removes {@link COMPACT_HEADER_ATTR}.
+   */
+  compactHeader?: boolean
 }
 
 /**
@@ -1021,10 +1049,75 @@ function glassRules(scope: GlowScope = DEFAULT_GLOW_SCOPE): readonly string[] {
  *    byte-for-byte.
  * @returns the rule lines (three rules).
  */
+/**
+ * 0.1.13 compact header: flatten the title row and tab row into one compact
+ * capsule header, and on Windows lift it into the 40px caption bar.
+ *
+ * Uses only stable host hooks (`[data-slot]`, `[data-conversation-tabs]`,
+ * `[role='tab']`, `[data-conversation-header-corner]`, `[data-windows-titlebar]`)
+ * and zero `!important`, zero wildcard `*`, zero nested `:has()`.
+ */
+function compactHeaderRules(): readonly string[] {
+  const header = `${COMPACT_HEADER_GATE} #root ${HEADER_HOOK}`
+  const winHeader = `${WINDOWS_COMPACT_HEADER_GATE} #root ${HEADER_HOOK}`
+  const session = `${header} [data-slot='conversation.session.header']`
+  return [
+    '/* 0.1.13 compact header: single-row title + capsule tabs, lifted into Windows titlebar. */',
+    `${header} {`,
+    '  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 20px; container-type: inline-size;',
+    '}',
+    `${session} > div:has(> [data-conversation-header-corner]) {`,
+    '  display: contents; container-type: normal;',
+    '}',
+    `${session} div:has(> div > [data-slot='conversation.session.header.actions']) {`,
+    '  order: 1; flex: 0 1 auto; max-width: 34%; margin: 0; padding: 0; mask-image: none; overflow: hidden;',
+    '}',
+    `${session} > div:has(> [data-conversation-tabs]) {`,
+    '  order: 2; flex: 1 1 auto; width: auto; min-width: 0; margin-top: 0; padding-left: 4px; align-items: center; flex-wrap: nowrap; gap: 4px;',
+    '}',
+    `${session} div:has(> [data-slot='conversation.session.header.utilities']) {`,
+    '  order: 3; margin-left: auto;',
+    '}',
+    `${session} [data-conversation-header-corner] {`,
+    '  order: 4; margin-right: 0;',
+    '}',
+    `${COMPACT_HEADER_GATE} #root [data-conversation-tabs] {`,
+    '  display: inline-flex; align-items: center; flex-wrap: nowrap; gap: 2px; min-height: 26px; padding: 2px; border-radius: 999px; corner-shape: round; background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent); box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l1);',
+    '}',
+    `${COMPACT_HEADER_GATE} #root [data-conversation-tabs] [role='tab'] {`,
+    '  min-height: 22px; height: 22px; margin: 0; padding: 0 9px; border-radius: 999px; corner-shape: round; font-size: 12px; line-height: 22px;',
+    '}',
+    `${COMPACT_HEADER_GATE} #root [data-conversation-tabs] [role='tab']::after {`,
+    '  display: none;',
+    '}',
+    `${COMPACT_HEADER_GATE} #root [data-conversation-tabs] [role='tab'][aria-selected='true'] {`,
+    '  background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-static-deepseek-500);',
+    '}',
+    `${COMPACT_HEADER_GATE} #root [data-conversation-tabs] + div button {`,
+    '  margin-top: 0;',
+    '}',
+    `${winHeader} {`,
+    '  position: fixed; top: 0; right: 142px; left: max(var(--dsh-windows-sidebar-width, 0px), calc(var(--dsh-windows-menu-start, 48px) + 148px)); z-index: 15; height: var(--dsh-windows-titlebar-height, 40px); min-height: 0; padding: 0 12px 0 16px; border-bottom-color: transparent; -webkit-app-region: drag;',
+    '}',
+    `${winHeader}::before {`,
+    '  display: none;',
+    '}',
+    `${winHeader} :is(button, a, [role='tab'], [role='button'], [tabindex]) {`,
+    '  -webkit-app-region: no-drag;',
+    '}',
+    `${WINDOWS_COMPACT_HEADER_GATE} [data-phase='active'] [data-conversation-scroll] {`,
+    '  margin-top: 0; padding-top: 0;',
+    '}',
+    `${WINDOWS_COMPACT_HEADER_GATE} [data-phase='active'] [data-conversation-scroll] :has(> [data-code-block-banner]) {`,
+    '  top: 0;',
+    '}',
+  ]
+}
+
 function colourRules(): readonly string[] {
   return [
-    '/* 0.1.5 G2/G3/G4: three colour-only entries — the turn-changes card, the',
-    '   context-injection row and the LIGHT failure red. No layout property. */',
+    '/* 0.1.5 G2/G3/G4 + 0.1.13 polish: turn-changes card, context-injection row,',
+    '   LIGHT failure red, Moonset scrollbar tint, and dark New Session fill. No layout property. */',
     'html[data-moonset-skin] body [data-changed-files] {',
     `  background-color: var(${SURFACE_BODY_TOKEN}); border-color: var(--dsw-alias-border-l2); box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l2); --changes-fill: var(${SURFACE_HEAD_TOKEN}); --changes-hover: var(--dsw-alias-interactive-bg-hover);`,
     '}',
@@ -1033,6 +1126,16 @@ function colourRules(): readonly string[] {
     '}',
     'html[data-moonset-skin] body:not([data-ds-dark-theme]) {',
     '  --dsh-moonset-error: color-mix(in srgb, var(--dsw-alias-state-error-primary) 70%, var(--dsw-alias-label-primary));',
+    '}',
+    'html[data-moonset-skin] #root {',
+    '  --dsh-scrollbar-thumb: color-mix(in srgb, var(--dsw-static-deepseek-500) 14%, var(--dsw-alias-border-l2));',
+    '  --dsh-scrollbar-thumb-hover: color-mix(in srgb, var(--dsw-static-deepseek-500) 36%, var(--dsw-alias-border-l2));',
+    '}',
+    "html[data-moonset-skin] body[data-ds-dark-theme] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar.session.action'] button {",
+    '  background-color: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent); border-color: var(--dsw-alias-border-l2);',
+    '}',
+    "html[data-moonset-skin] body[data-ds-dark-theme] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar.session.action'] button:hover {",
+    '  background-color: var(--dsw-alias-interactive-bg-hover);',
     '}',
   ]
 }
@@ -1481,6 +1584,8 @@ export function skinCss(options: SkinOptions = {}): string {
   // 0.1.4 M1: the material is its OWN switch (GLASS_ATTR), not part of the
   // ground segment — "glow off, glass on" is a legal state (the plan's §一).
   if (options.glass !== false) rules.push(...glassRules(options.scope ?? DEFAULT_GLOW_SCOPE))
+  // 0.1.13: compact header fusion (independent of glass; gated on COMPACT_HEADER_ATTR).
+  if (options.compactHeader !== false) rules.push(...compactHeaderRules())
   // 0.1.5: three colour-only entries. Always emitted — they belong to no switch
   // (the failure-red property rides the same base half as the rule that reads it).
   rules.push(...colourRules())
@@ -1695,6 +1800,14 @@ export function scheduleHeaderMeasure(root?: SkinRoot): () => void {
  * @param root - document surface.
  * @param options - the emit switches (`glass`, `glassBlur`).
  */
+function applyCompactHeader(root: SkinRoot, options: SkinOptions): void {
+  if (options.compactHeader === false) {
+    root.documentElement.removeAttribute(COMPACT_HEADER_ATTR)
+    return
+  }
+  root.documentElement.setAttribute(COMPACT_HEADER_ATTR, '')
+}
+
 function applyGlass(root: SkinRoot, options: SkinOptions): void {
   if (options.glass === false) {
     root.documentElement.removeAttribute(GLASS_ATTR)
@@ -1736,6 +1849,7 @@ export function mountSkin(root?: SkinRoot, options: SkinOptions = {}): boolean {
     // the material's switch and radius (a re-mount is a state correction, not
     // only a first paint).
     applyGlass(target, options)
+    applyCompactHeader(target, options)
     if (target.querySelector(SKIN_SHEET_SELECTOR) !== null) return true
     const sheet = target.createElement('style')
     sheet.setAttribute(SKIN_SHEET_ATTR, '')
@@ -1773,6 +1887,7 @@ export function updateSkin(options: SkinOptions = {}, root?: SkinRoot): boolean 
     // sheet only names them. Order matters for the radius — the property exists
     // before the text that reads it can be parsed.
     applyGlass(target, options)
+    applyCompactHeader(target, options)
     sheet.textContent = skinCss(options)
     return true
   } catch (error) {
@@ -1798,9 +1913,10 @@ export function unmountSkin(root?: SkinRoot): boolean {
   let removed = false
   try {
     target.documentElement.removeAttribute(SKIN_ATTR)
-    // Zero residue: the material's gate, the inline radius and the measured
+    // Zero residue: the material's gate, compact-header gate, inline radius and measured
     // header height go with the sheet.
     target.documentElement.removeAttribute(GLASS_ATTR)
+    target.documentElement.removeAttribute(COMPACT_HEADER_ATTR)
     target.documentElement.style.removeProperty(GLASS_BLUR_TOKEN)
     target.documentElement.style.removeProperty(HEADER_HEIGHT_TOKEN)
     let sheet = target.querySelector(SKIN_SHEET_SELECTOR)

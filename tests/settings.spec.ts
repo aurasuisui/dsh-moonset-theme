@@ -15,6 +15,7 @@ import {
   type MoonsetSettingsSection,
 } from '../src/client/durable'
 import {
+  DEFAULT_COMPACT_HEADER,
   DEFAULT_GLASS,
   DEFAULT_GLASS_BLUR,
   DEFAULT_GLOW_HUE_DARK,
@@ -697,6 +698,7 @@ describe('host settings contract — the Config the form is projected from', () 
       default: DEFAULT_GLASS_BLUR,
       volatile: true,
     })
+    expect(dict.compactHeader.meta).toMatchObject({ default: DEFAULT_COMPACT_HEADER, volatile: true })
 
     // The unions are the client's lists, in the same order: a document value
     // the client cannot read is exactly what this check prevents.
@@ -730,6 +732,7 @@ describe('createDurableGlow — the glow store (地面范围 / 开关 / 深浅�
     strengthDark: DEFAULT_GLOW_STRENGTH_DARK,
     glass: DEFAULT_GLASS,
     glassBlur: DEFAULT_GLASS_BLUR,
+    compactHeader: DEFAULT_COMPACT_HEADER,
   }
 
   it('answers the shipped defaults before any form has spoken', () => {
@@ -764,6 +767,7 @@ describe('createDurableGlow — the glow store (地面范围 / 开关 / 深浅�
       // 0.1.4 M1: the material's own pair, read from the same document.
       glass: false,
       glassBlur: 4,
+      compactHeader: false,
     })
     const harness = makeContext({ forms: form })
     const glow = createDurableGlow(harness.ctx)
@@ -777,6 +781,7 @@ describe('createDurableGlow — the glow store (地面范围 / 开关 / 深浅�
         strengthDark: 150,
         glass: false,
         glassBlur: 4,
+        compactHeader: false,
       })
     } finally {
       glow.dispose()
@@ -834,6 +839,7 @@ describe('createDurableGlow — the glow store (地面范围 / 开关 / 深浅�
         strengthDark: 200,
         glass: DEFAULT_GLASS,
         glassBlur: DEFAULT_GLASS_BLUR,
+        compactHeader: DEFAULT_COMPACT_HEADER,
       })
     } finally {
       vi.useRealTimers()
@@ -922,9 +928,11 @@ describe('createDurableGlow — the glow store (地面范围 / 开关 / 深浅�
       glow.write({ glass: false })
       glow.write({ glassBlur: 6 })
       glow.write({ glassBlur: 26 })
+      glow.write({ compactHeader: false })
       // Optimistic: the read answers the last value before anything lands.
       expect(glow.read().glass).toBe(false)
       expect(glow.read().glassBlur).toBe(26)
+      expect(glow.read().compactHeader).toBe(false)
       expect(form.sets).toEqual([])
       await vi.advanceTimersByTimeAsync(WRITE_DEBOUNCE_MS)
       // One write per FIELD, in panel order, and no ground field is touched:
@@ -932,8 +940,9 @@ describe('createDurableGlow — the glow store (地面范围 / 开关 / 深浅�
       expect(form.sets).toEqual([
         { field: 'glass', value: false },
         { field: 'glassBlur', value: 26 },
+        { field: 'compactHeader', value: false },
       ])
-      expect(glow.writes).toBe(2)
+      expect(glow.writes).toBe(3)
     } finally {
       vi.useRealTimers()
     }
@@ -955,7 +964,9 @@ describe('createDurableGlow — the glow store (地面范围 / 开关 / 深浅�
     try {
       expect(empty.read().glass).toBe(true)
       expect(empty.read().glassBlur).toBe(12)
+      expect(empty.read().compactHeader).toBe(true)
       expect(DEFAULT_GLASS_BLUR).toBe(12)
+      expect(DEFAULT_COMPACT_HEADER).toBe(true)
     } finally {
       empty.dispose()
     }

@@ -415,6 +415,7 @@ const CLUSTER_STYLE: Record<string, string | number> = {
   padding: '0 3px',
   marginInline: 'auto',
   borderRadius: 999,
+  cornerShape: 'round',
   background: 'color-mix(in srgb, var(--dsw-alias-label-primary) 4%, var(--dsw-specific-input-major))',
   boxShadow: 'inset 0 0 0 1px var(--dsw-alias-border-l1)',
   minWidth: 0,
@@ -433,6 +434,7 @@ const PILL_BUTTON_STYLE: Record<string, string | number> = {
   padding: '0 7px',
   border: 'none',
   borderRadius: 999,
+  cornerShape: 'round',
   background: 'transparent',
   color: 'inherit',
   font: 'inherit',
@@ -551,6 +553,7 @@ function ringIcon(r: ReactSurface, percent: number, colorVar: string): unknown {
       strokeLinecap: 'round',
       strokeDasharray: `${(RING_CIRCUMFERENCE * percent) / 100} ${RING_CIRCUMFERENCE}`,
       transform: 'rotate(-90 7 7)',
+      style: { transition: 'stroke-dasharray 240ms ease, stroke 180ms ease' },
     }),
   )
 }

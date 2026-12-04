@@ -79,6 +79,11 @@ export const zh = {
   'stats.context.system': '系统提示',
   'stats.context.tools': '工具',
   'stats.context.messages': '对话',
+  // ── 0.1.13: 紧凑标题栏 ─────────────────────────────────────────────────
+  'compactHeader.title': '紧凑标题栏',
+  'compactHeader.on': '开',
+  'compactHeader.off': '关',
+  'compactHeader.hint': '将会话标题、模式徽章与视图标签（对话/上下文/编队/统计）合并为一行紧凑胶囊；在 Windows 桌面壳下进一步融入顶部 40px 标题条，省出顶部阅读高度并保留空白处拖拽窗口。',
 } as const
 
 /** English dictionary — every `zh` key, no extras (checked at registration). */
@@ -139,6 +144,11 @@ export const en = {
   'stats.context.system': 'System',
   'stats.context.tools': 'Tools',
   'stats.context.messages': 'Messages',
+  // ── 0.1.13: compact titlebar-integrated header ──────────────────────────
+  'compactHeader.title': 'Compact titlebar',
+  'compactHeader.on': 'On',
+  'compactHeader.off': 'Off',
+  'compactHeader.hint': 'Merges the session title, mode badge, and view tabs into one compact capsule row; on Windows desktop, lifts the merged row into the 40px window titlebar to reclaim vertical reading space while keeping empty space draggable.',
 } as const
 
 /** Every key the section renders (the namespace's dictionary union). */
