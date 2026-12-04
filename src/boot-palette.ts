@@ -58,10 +58,10 @@
  *    not the settings document, so injecting from it would paint the wrong
  *    palette — such hosts get no rows at all.
  *
- * What this module deliberately does NOT emit: `:root{color-scheme:…}`. The
- * reference implementation sets it (its `bootPaletteStyle`), but the corrected
- * M6 row shape does not, so `color-scheme` stays the official boot row's
- * business — see the milestone report for the consequence.
+ * First-paint `color-scheme` (0.1.12, closes backlog B11): each boot sheet
+ * prefixes `:root{color-scheme:light|dark}` so UA controls and scrollbars agree
+ * with the Moonset scheme even when the official preference has the opposite
+ * polarity.
  */
 import type {} from '@deepseek-ai/cordis'
 import { MOONSET_DARK, MOONSET_LIGHT, type MoonsetTokenTable } from './client/palettes.ts'
@@ -225,8 +225,9 @@ function declarationBlock(tokens: MoonsetTokenTable): string {
  * @param tokens - the table of the persisted choice.
  * @returns a complete `<style>…</style>` fragment for a `kind: 'html'` row.
  */
-export function bootSheet(tokens: MoonsetTokenTable): string {
-  return `<style ${BOOT_SHEET_ATTR}>${FIXED_SELECTORS}{${declarationBlock(tokens)}}</style>`
+export function bootSheet(tokens: MoonsetTokenTable, scheme?: 'light' | 'dark'): string {
+  const colorScheme = scheme === undefined ? '' : `:root{color-scheme:${scheme}}`
+  return `<style ${BOOT_SHEET_ATTR}>${colorScheme}${FIXED_SELECTORS}{${declarationBlock(tokens)}}</style>`
 }
 
 /**
@@ -244,8 +245,8 @@ export function bootSheet(tokens: MoonsetTokenTable): string {
  */
 export function followSheet(light: MoonsetTokenTable, dark: MoonsetTokenTable): string {
   return `<style ${BOOT_SHEET_ATTR}>`
-    + `${FOLLOW_LIGHT_SELECTORS}{${declarationBlock(light)}}`
-    + `@media (prefers-color-scheme: dark){${FOLLOW_DARK_SELECTORS}{${declarationBlock(dark)}}}`
+    + `:root{color-scheme:light}${FOLLOW_LIGHT_SELECTORS}{${declarationBlock(light)}}`
+    + `@media (prefers-color-scheme: dark){:root{color-scheme:dark}${FOLLOW_DARK_SELECTORS}{${declarationBlock(dark)}}}`
     + '</style>'
 }
 
@@ -296,7 +297,7 @@ export function bootPaletteRows(config: BootPaletteConfig | undefined): BootPale
   if (choice === 'light' || choice === 'dark') {
     const tokens = choice === 'light' ? MOONSET_LIGHT : MOONSET_DARK
     return [
-      { kind: 'html', placement: 'head', html: bootSheet(tokens) },
+      { kind: 'html', placement: 'head', html: bootSheet(tokens, choice) },
       { kind: 'script', placement: 'body', text: bootPaletteScript(choice) },
     ]
   }

@@ -295,9 +295,9 @@ export const SURFACE_BODY_DARK = '#0D0F17'
 /**
  * One hue option: the token each scheme mixes from, and the alpha multiplier.
  *
- * `accent` is the palette's own anchor rung; `soft` is the SAME tokens at 0.56
- * of the alpha (16% → 8.96%); `night` is the skin's own anchor (above) — the
- * 228-key table has no usable blue.
+ * `accent` is the palette's own anchor rung; `soft` is the SAME tokens at 0.68
+ * of the alpha (16% → 10.88%, at 90% default 9.79%); `night` is the skin's own
+ * anchor (above) — the 228-key table has no usable blue.
  *
  * The multiplier is applied to the HUE layers only (light moon + wash, dark
  * core / halo / bottom reflection / wash). The amber glint is a different role
@@ -305,7 +305,7 @@ export const SURFACE_BODY_DARK = '#0D0F17'
  */
 export const GLOW_HUE_AT_FULL: Readonly<Record<GlowHue, { light: string; dark: string; factor: number }>> = {
   accent: { light: '--dsw-static-deepseek-500', dark: '--dsw-static-deepseek-400', factor: 1 },
-  soft: { light: '--dsw-static-deepseek-500', dark: '--dsw-static-deepseek-400', factor: 0.56 },
+  soft: { light: '--dsw-static-deepseek-500', dark: '--dsw-static-deepseek-400', factor: 0.68 },
   night: { light: NIGHT_BLUE_TOKEN, dark: NIGHT_BLUE_TOKEN, factor: 1 },
 }
 

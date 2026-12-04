@@ -49,7 +49,7 @@
 `transparent` 混出。**M3 起琥珀只是点缀**（16% : 3%，且椭圆收到右下角 46%），
 **暗色则只用一种靛蓝**：三层同色 `--dsw-static-deepseek-400`（深一档）加一条更薄的 wash，
 不再引入紫罗兰或琥珀——层次靠半径/位置/α 做，不靠加色相。**M6 起浅色与深色各有一套色相 +
-强度**（三档色相：`accent` 强调 / `soft` 柔和 ×0.56 / `night` 夜空蓝；默认浅色 `soft` @90、
+强度**（三档色相：`accent` 强调 / `soft` 柔和 ×0.68 / `night` 夜空蓝；默认浅色 `soft` @90、
 深色 `night` @100）：浅色换月晕与 wash、深色换三层 + wash，**琥珀只出现在浅色且恒 3%**、不跟着
 色相变。**`night` 是唯一带字面色的一项**：本表里没有能当夜空蓝用的键（blue-500/600 全是靛、
 `sky`/`cyan` 家族不存在），所以皮肤层自带 `--dsh-moonset-night`（浅 `#2563EB` / 暗 `#60A5FA`），
@@ -68,7 +68,7 @@
 |---|---|---|---|---|
 | **A** | 键名以 `--dsw-static-` 开头（82 个原语） | 按家族阶梯重建：step 500 = 家族锚点，低于 500 靠浅端、高于 500 靠深端；浅色 00=canvas / 1000=ink，暗色端点对调（00=ink / 1000=canvas），方向恒定，所以官方 alias 层照旧生效 | 82 | 82 |
 | **B1** | `var(--dsw-…)` 或 `color-mix(in srgb, …)` 表达式 | **逐字照抄**；被引用的 static 在同一张表里，所以它随 A 类一起变。0.1.1 起有七个显式覆盖（B1/B2/B3 键都可能有，见 [§2.1](#21-011-的七处-token-覆盖选中与激活座位)） | 109 | 110 |
-| **B2** | 纯中性字面量：`rgba(0,0,0,a)`、`rgba(255,255,255,a)`、`#000`、`#fff`、`transparent` | α 保留，颜色换成**本方案自己的**端点（浅：黑→ink、白→canvas；暗：黑→canvas、白→ink）；暗色端点对调是有意的，照字面会把描边画成 canvas 叠 canvas | 14 | 16 |
+| **B2** | 纯中性字面量：`rgba(0,0,0,a)`、`rgba(255,255,255,a)`、`#000`、`#fff`、`transparent` | α 保留，颜色换成**本方案自己的**端点（浅：黑→ink、白→canvas；暗：黑→canvas、白→ink）；0.1.12 起通过 `BORDER_ALPHA_OVERRIDES` 适度上调 `border-l1..l4` 的 α（见 §5 与 backlog B13） | 14 | 16 |
 | **B3** | 其它颜色字面量 | 逐条查 `CHROMA_LITERALS` 显式表（含 7 个 `--dsw-alias-json-tree-*`，keyword 与 number 分开列）；表里没有条目就拒绝生成 | 23 | 20 |
 | **B4** | 兜底 | **不存在**：生成器打印该键并 exit 1，不写文件 | 0 | 0 |
 | 合计 | | | **228** | **228** |
@@ -85,11 +85,12 @@ B1 被定义为「引用同表内 token 的表达式照抄」，不是「保留�
 `src/client/palettes.ts` 的 `MOONSET_CLASSES`；`tests/palettes.spec.ts` 用**独立重写**的分类器
 重算 82/109/14/23/0 与 82/110/16/20/0 并与文件比对。
 
-### 2.1 0.1.1 的七处 token 覆盖（选中与激活座位）
+### 2.1 0.1.1+ 的 token 覆盖（选中座位与行内代码）
 
 0.1.1 起生成器里多了一张**显式覆盖表** `TOKEN_OVERRIDES`：官方值走中性阶梯、但月落
-要求「淡紫底 + 紫字」的 token，在那里逐条列出。它的键可以是 **B1 / B2 / B3** 三类
-（`interactive-bg-hover` / `-active` 官方在浅色是 rgba 字面量、暗色是纯中性字面量），
+要求「淡紫底 + 紫字」的选中座位，以及 0.1.12 新增的行内代码微靛蓝调，在那里逐条列出（共 8 条；
+其余 7 条为 0.1.1 选中与激活座位，第 8 条 `--dsw-alias-markdown-inline-code` 为 0.1.12 新增 `9%` 强调色混画布）。
+它的键可以是 **B1 / B2 / B3** 三类（`interactive-bg-hover` / `-active` 官方在浅色是 rgba 字面量、暗色是纯中性字面量），
 但**不改变分类计数**——计数按官方值所属的类统计，所以仍是 109/110、14/16、23/20。
 
 覆盖值与命中分布（命中数来自安装态 app.asar 反查，见
@@ -129,7 +130,7 @@ B1 被定义为「引用同表内 token 的表达式照抄」，不是「保留�
 引用表外 token / 与官方值相同」任一情形 exit 1，`buildPalettes()` 还拒绝未被消费的条目；
 被覆盖的字面量必须从 `CHROMA_LITERALS` 里**移除**（一个 token 只能有一个所有者）。
 覆盖过的名字导出为 `MOONSET_TOKEN_OVERRIDES`；测试侧 `tests/palettes.spec.ts` 断言
-`OVERRIDDEN.size === 7`、七条覆盖各自的份额与形状、以及「值 ≠ 官方值」（其余 B1 表达式
+`OVERRIDDEN.size === 8`、八条覆盖各自的份额与形状、以及「值 ≠ 官方值」（其余 B1 表达式
 照旧逐字比对、其余 B3 字面量照旧是字面量）；`tests/skin.spec.ts` 断言这些座位与选区
 规则取自同一个 accent。
 
@@ -225,8 +226,6 @@ pnpm test -- tests/palettes.spec.ts
   「纯数据」约束（无 import、无 `console`/`document`/`window`/`globalThis`）。
 - 本机 `core.autocrlf=true`：`palettes.ts` 与 `themes/` 可能出现「内容相同、行尾不同」
   的幻影 M；测试已做行尾归一化，根治要等 `.gitattributes`。
-- 暗色**描边 / 悬停 / 骨架**那档 α（`border-l1..l4`、`interactive-bg-*`、`bg-skeleton`，
-  实测 0.06–0.24）沿用官方值，没按暗色观感调大；真机若觉得描边偏弱，调的是这档 α
-  而不是锚点色（遮罩档 0.2–0.88 另算）。
+- 描边 α（`BORDER_ALPHA_OVERRIDES`）：0.1.12 已将暗色 `border-l1..l4` 上调至 `0.10 / 0.17 / 0.22 / 0.28`（浅色 `border-l1/l2` 调至 `0.07 / 0.11`），关闭 backlog B13；其余暗色 `interactive-bg-*` / `bg-skeleton` 与遮罩档保持原 α。
 - 浅色 `--dsw-menu-surface-fill` 是 `rgba(255,255,255,.7)`（源板 `elevated` 就是纯白），
   与官方 `rgba(252,253,254,.7)` 有 2–3 级差，属源板语义，不修。

@@ -483,6 +483,35 @@ export const TOKEN_OVERRIDES = {
     'color-mix(in srgb, var(--dsw-static-deepseek-500) 10%, var(--dsw-alias-bg-base))',
   '--dsw-specific-sidebar-nav-item-active-accent':
     'var(--dsw-static-deepseek-500)',
+  /* ── markdown inline code (0.1.12) ────────────────────────────────────────
+   *
+   * Upstream uses a plain neutral rung (`neutral-50` / `neutral-800`). Mixing
+   * 9% accent over the canvas gives inline code chips a subtle Moonset indigo
+   * tint in both schemes while keeping label-primary contrast well above AAA.
+   */
+  '--dsw-alias-markdown-inline-code':
+    'color-mix(in srgb, var(--dsw-static-deepseek-500) 9%, var(--dsw-alias-bg-base))',
+}
+
+/**
+ * 0.1.12 border alpha overrides (closes backlog B13 and sharpens light borders).
+ *
+ * Keeps the scheme's own NEUTRAL_ENDPOINTS tint while lifting hairlines and
+ * borders one stop so cards, inputs, and headers read cleanly without breaking
+ * the `border-l1 <= 1.5` contrast ceiling.
+ */
+export const BORDER_ALPHA_OVERRIDES = {
+  light: {
+    '--dsw-alias-border-l1': 0.07,
+    '--dsw-alias-border-l2': 0.11,
+  },
+  dark: {
+    '--dsw-alias-border-l1': 0.1,
+    '--dsw-alias-border-l2': 0.17,
+    '--dsw-alias-border-l2-darkmode-thin': 0.1,
+    '--dsw-alias-border-l3': 0.22,
+    '--dsw-alias-border-l4': 0.28,
+  },
 }
 
 /** The shape an override value may take: one var() reference or one color-mix(). */
@@ -547,7 +576,7 @@ export function classify(token, value) {
   return 'unmapped'
 }
 
-function neutralLiteralValue(scheme, value, palette) {
+function neutralLiteralValue(scheme, token, value, palette, usedBorderAlphas) {
   if (value === 'transparent') return 'rgba(0, 0, 0, 0)'
   const rgb = /^rgba?\(\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9]+)\s*(?:,\s*([0-9.]+)\s*)?\)$/.exec(value)
   let isBlack
@@ -561,6 +590,11 @@ function neutralLiteralValue(scheme, value, palette) {
     isBlack = false
   } else {
     throw new Error('not a neutral literal: ' + value)
+  }
+  const schemeBorders = BORDER_ALPHA_OVERRIDES[scheme]
+  if (schemeBorders !== undefined && Object.prototype.hasOwnProperty.call(schemeBorders, token)) {
+    alpha = schemeBorders[token]
+    usedBorderAlphas.add(scheme + ':' + token)
   }
   const role = NEUTRAL_ENDPOINTS[scheme][isBlack ? 'black' : 'white']
   return rgbaOf(palette[role], alpha)
@@ -597,6 +631,7 @@ export function buildPalettes() {
   }
   const unmapped = []
   const usedOverrides = new Set()
+  const usedBorderAlphas = new Set()
 
   for (const scheme of SCHEMES) {
     for (const token of official.keys) {
@@ -623,7 +658,7 @@ export function buildPalettes() {
       } else if (kind === 'expression') {
         tables[scheme][token] = value
       } else if (kind === 'neutralLiteral') {
-        tables[scheme][token] = neutralLiteralValue(scheme, value, palette[scheme])
+        tables[scheme][token] = neutralLiteralValue(scheme, token, value, palette[scheme], usedBorderAlphas)
       } else if (kind === 'chromaLiteral') {
         const entry = CHROMA_LITERALS[token]
         const replacement = entry === undefined ? undefined : entry[scheme]
@@ -656,6 +691,16 @@ export function buildPalettes() {
   const unusedOverrides = Object.keys(TOKEN_OVERRIDES).filter(function (token) { return usedOverrides.has(token) === false })
   if (unusedOverrides.length > 0) {
     throw new Error('TOKEN_OVERRIDES has entries no scheme consumed: ' + unusedOverrides.join(', '))
+  }
+
+  const unusedBorderAlphas = []
+  for (const scheme of SCHEMES) {
+    for (const token of Object.keys(BORDER_ALPHA_OVERRIDES[scheme] ?? {})) {
+      if (!usedBorderAlphas.has(scheme + ':' + token)) unusedBorderAlphas.push(scheme + ':' + token)
+    }
+  }
+  if (unusedBorderAlphas.length > 0) {
+    throw new Error('BORDER_ALPHA_OVERRIDES has entries not consumed: ' + unusedBorderAlphas.join(', '))
   }
 
   for (const scheme of SCHEMES) {

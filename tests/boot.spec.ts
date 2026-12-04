@@ -152,6 +152,21 @@ describe('bootPaletteRows — fixed choices', () => {
     // The script switches with the flavour — a fixed `true` would pin dark.
     expect(bootPaletteScript('light')).not.toBe(bootPaletteScript('dark'))
   })
+
+  it('emits :root{color-scheme:light|dark} in fixed and follow boot sheets (B11)', () => {
+    const lightHtml = htmlOf(bootPaletteRows({ choice: ref('light') })[0])
+    const darkHtml = htmlOf(bootPaletteRows({ choice: ref('dark') })[0])
+    const followHtml = htmlOf(bootPaletteRows({ choice: ref('follow') })[0])
+    const mediaAt = followHtml.indexOf(FOLLOW_MEDIA)
+
+    expect(lightHtml).toContain(':root{color-scheme:light}')
+    expect(lightHtml).not.toContain(':root{color-scheme:dark}')
+    expect(darkHtml).toContain(':root{color-scheme:dark}')
+    expect(darkHtml).not.toContain(':root{color-scheme:light}')
+
+    expect(followHtml.slice(0, mediaAt)).toContain(':root{color-scheme:light}')
+    expect(followHtml.slice(mediaAt)).toContain(':root{color-scheme:dark}')
+  })
 })
 
 describe('bootPaletteRows — everything that must NOT paint', () => {

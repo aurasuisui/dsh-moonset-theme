@@ -14,6 +14,10 @@
 - **云雾 Header**：去掉 `header::before` 与标题条之间的 `inset 0 1px 0` 顶边刀痕，改为由上至下 `82% → 58%` 渐变 + `border-l2` 柔和底边。
 - **输入卡防脏**：输入卡基底由画布色 `--dsw-alias-bg-base 62%` 改为宿主输入底色 `--dsw-specific-input-major 76%` + 14% 顶部内高光 + `border-l2` 1 px 外环，压住背后加粗正文的糊影同时拉开深色轮廓。
 - **滚动区上下柔边**：`[data-conversation-scroll]` 增加上下 `mask-image` alpha 淡出（端点读 `--dsw-static-neutral-1000`，零字面色），解决底部统计条与圆角外侧正文文字撞车并柔化进入 Header 背后的边缘文字。
+- **浅色月晕与结构分层**：`soft` 色相系数从 `0.56` 微提至 `0.68`（默认值仍为 `柔和 90%`，琥珀保持 3% 点缀），提升浅色第一眼月落氛围；浅色 `border-l1`（0.04 → 0.07）与 `border-l2`（0.10 → 0.11）略提清晰度。
+- **行内代码微靛蓝调**：`--dsw-alias-markdown-inline-code` 进生成器 `TOKEN_OVERRIDES`（`color-mix` 9% 强调色混画布，第 8 条 override），零皮肤 CSS 成本让命令与路径贴合月落气质。
+- **暗色描边 α 提升（关闭 backlog B13）**：`BORDER_ALPHA_OVERRIDES` 将暗色 `border-l1..l4` 上调一档（0.10 / 0.17 / 0.22 / 0.28，`border-l1` 仍满足 ≤ 1.5 发丝线契约），卡片与输入区轮廓更清晰。
+- **首帧补发 `:root{color-scheme}`（关闭 backlog B11）**：固定与跟随首帧表分别前缀 `:root{color-scheme:light|dark}`，消除官方偏好与 Moonset 明暗相反时 UA 控件与滚动条的首帧反色。
 
 ## 0.1.11 — 2026-11-30
 

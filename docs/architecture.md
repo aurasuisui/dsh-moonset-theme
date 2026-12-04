@@ -234,7 +234,7 @@ Client 只能在其脚本加载**之后**才 `register`/`setTheme`，因此官�
 
 | 行 | 位置 | 内容 |
 |---|---|---|
-| `html` | head | `<style data-dsh-moonset-boot>`：228 条声明 + 结尾 `background-color:var(--dsw-alias-bg-base)` |
+| `html` | head | `<style data-dsh-moonset-boot>`：前缀 `:root{color-scheme:light\|dark}`（跟随模式暗半置于 `@media` 内）+ 228 条声明 + 结尾 `background-color:var(--dsw-alias-bg-base)` |
 | `script` | body | `document.body.toggleAttribute('data-ds-dark-theme', …)` 对齐属性 |
 
 两个细节决定「首帧真的是月落色」，缺一个就退回官方观感：
@@ -510,9 +510,9 @@ html[data-moonset-skin] body[data-ds-dark-theme] {
    strength is resolved in JS, so every alpha below is a LITERAL percentage. */
 html[data-moonset-skin] body {
   background:
-    radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--dsw-static-deepseek-500) 8.06%, transparent) 0%, transparent 62%),
+    radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--dsw-static-deepseek-500) 9.79%, transparent) 0%, transparent 62%),
     radial-gradient(ellipse at 97% 97%, color-mix(in srgb, var(--dsw-static-amber-500) 2.7%, transparent) 0%, transparent 46%),
-    linear-gradient(165deg, color-mix(in srgb, var(--dsw-static-deepseek-500) 0.76%, transparent) 0%, transparent 70%) var(--dsw-alias-bg-base);
+    linear-gradient(165deg, color-mix(in srgb, var(--dsw-static-deepseek-500) 0.92%, transparent) 0%, transparent 70%) var(--dsw-alias-bg-base);
 }
 /* 0.1.2 ground (dark): ONE indigo hue at three footprints (core, halo,
    bottom reflection) plus a thinner wash — depth without a second colour. */

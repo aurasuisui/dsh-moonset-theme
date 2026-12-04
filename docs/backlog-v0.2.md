@@ -18,9 +18,9 @@
 | [B8](#b8-镜像路径在-themechange-派发栈内撤层) | 镜像路径在 `theme/change` 派发栈内撤层 | M5.1 债 2 | P2 |
 | [B9](#b9-themechange-只在设置区装配后才订阅) | `theme/change` 只在设置区装配后才订阅 | M5.1 债 3 | P2 |
 | [B10](#b10-启动期会写一次官方设置) | 启动期会写一次官方设置 | M5 债 2 | P2 |
-| [B11](#b11-rootcolor-scheme-没有发) | `:root{color-scheme}` 没有发 | M6 债 1 | P2 |
+| [B11](#b11-rootcolor-scheme-没有发) | `:root{color-scheme}` 没有发 | M6 债 1 | ✅ 已于 0.1.12 关闭 |
 | [B12](#b12-macos-振动层) | macOS 振动层 | M2 债 1 / M6 债 2 | P2 |
-| [B13](#b13-暗色-overlay-的-α-沿用官方值) | 暗色 overlay 的 α 沿用官方值 | M3 债 1 | P2 |
+| [B13](#b13-暗色-overlay-的-α-沿用官方值) | 暗色 overlay 的 α 沿用官方值 | M3 债 1 | ✅ 已于 0.1.12 关闭（描边部分） |
 | [B14](#b14-浅色-menu-surface-fill-的色差) | 浅色 `menu-surface-fill` 的色差 | M3 债 2 | P3 |
 | [B15](#b15-首帧块体积) | 首帧块体积 | M6 债 3 | P3 |
 | [B16](#b16-dshclientinject-缺两条) | `dsh.client.inject` 缺两条 | M1 债 1 / M5 债 4 | P1 |
@@ -170,6 +170,8 @@
 
 ## B11 `:root{color-scheme}` 没有发
 
+> **状态（2026-12-04）**：✅ **已在 0.1.12 解决**。`src/boot-palette.ts` 已为固定方案与跟随模式（`@media (prefers-color-scheme: dark)`）的首帧表前缀 `:root{color-scheme:light|dark}`，由 `tests/boot.spec.ts` 回归锁定。
+
 **问题**：官方唯一的 `color-scheme` 设置点是 boot 行的 `:root{color-scheme:light|dark}`
 （`design-platform.css` 里 `color-scheme` 命中 0）；我们的首帧样式行没有它，所以
 "选 moonset-dark 而官方偏好是 light"时，UA 控件/滚动条会短暂按 light 画（M6 债 1）。
@@ -193,6 +195,8 @@
 名字要单独补值（当前刻意不进双方案表）。
 
 ## B13 暗色 overlay 的 α 沿用官方值
+
+> **状态（2026-12-04）**：✅ **描边部分已在 0.1.12 解决**。`scripts/generate-palettes.mjs` 新增 `BORDER_ALPHA_OVERRIDES`，将暗色 `border-l1..l4` 上调至 `0.10 / 0.17 / 0.22 / 0.28`（浅色 `l1/l2` 调至 `0.07 / 0.11`），22 条对比度契约及单调性由 `tests/palettes.spec.ts` 回归锁定；悬停与骨架 α 维持原状。
 
 **问题**：暗色**描边 / 悬停 / 骨架**那一档的 α（`border-inverted`、`border-l1..l4`、
 `interactive-bg-*`、`bg-skeleton`，实测 0.06–0.24）沿用官方值，没按月落暗色的观感调大；

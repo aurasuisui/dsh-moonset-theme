@@ -220,9 +220,9 @@ const EXPECTED_GLOW_CSS = [
   '   strength is resolved in JS, so every alpha below is a LITERAL percentage. */',
   'html[data-moonset-skin] body {',
   '  background:',
-  '    radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--dsw-static-deepseek-500) 8.06%, transparent) 0%, transparent 62%),',
+  '    radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--dsw-static-deepseek-500) 9.79%, transparent) 0%, transparent 62%),',
   '    radial-gradient(ellipse at 97% 97%, color-mix(in srgb, var(--dsw-static-amber-500) 2.7%, transparent) 0%, transparent 46%),',
-  '    linear-gradient(165deg, color-mix(in srgb, var(--dsw-static-deepseek-500) 0.76%, transparent) 0%, transparent 70%) var(--dsw-alias-bg-base);',
+  '    linear-gradient(165deg, color-mix(in srgb, var(--dsw-static-deepseek-500) 0.92%, transparent) 0%, transparent 70%) var(--dsw-alias-bg-base);',
   '}',
   '/* 0.1.2 ground (dark): ONE indigo hue at three footprints (core, halo,',
   '   bottom reflection) plus a thinner wash — depth without a second colour. */',
@@ -936,6 +936,7 @@ describe('skinCss — the whitelisted rules', () => {
       '--dsw-alias-border-selected',
       '--dsw-specific-sidebar-nav-item-active',
       '--dsw-specific-sidebar-nav-item-active-accent',
+      '--dsw-alias-markdown-inline-code',
     ]
     expect(MOONSET_TOKEN_OVERRIDES).toHaveLength(seats.length)
     for (const token of seats) {
@@ -1631,8 +1632,8 @@ describe('skinCss — M6 深/浅两套光晕', () => {
     expect(DEFAULT_GLOW_HUE_DARK).toBe('night')
     expect(DEFAULT_GLOW_STRENGTH_DARK).toBe(100)
     const css = skinCss()
-    // light: soft @ 90% → 16 × 0.9 × 0.56 = 8.064 → 8.06%; amber 3 × 0.9 = 2.7%.
-    expect(lightGroundRule(css)).toContain('var(--dsw-static-deepseek-500) 8.06%')
+    // light: soft @ 90% → 16 × 0.9 × 0.68 = 9.792 → 9.79%; amber 3 × 0.9 = 2.7%.
+    expect(lightGroundRule(css)).toContain('var(--dsw-static-deepseek-500) 9.79%')
     expect(lightGroundRule(css)).toContain('var(--dsw-static-amber-500) 2.7%')
     // dark: night @ 100% → the anchor at its full alphas.
     expect(darkGroundRule(css)).toContain('var(--dsh-moonset-night) 20%')
@@ -1651,10 +1652,10 @@ describe('skinCss — M6 深/浅两套光晕', () => {
       expect(light).toContain('var(--dsw-static-amber-500) 3%')
       expect(dark).not.toContain('amber')
     }
-    // `soft` is the SAME tokens at 0.56; `night` is the skin anchor.
+    // `soft` is the SAME tokens at 0.68; `night` is the skin anchor.
     expect(GLOW_HUE_AT_FULL.soft.light).toBe(GLOW_HUE_AT_FULL.accent.light)
     expect(GLOW_HUE_AT_FULL.soft.dark).toBe(GLOW_HUE_AT_FULL.accent.dark)
-    expect(GLOW_HUE_AT_FULL.soft.factor).toBe(0.56)
+    expect(GLOW_HUE_AT_FULL.soft.factor).toBe(0.68)
     expect(GLOW_HUE_AT_FULL.night.light).toBe(NIGHT_BLUE_TOKEN)
     expect(GLOW_HUE_AT_FULL.night.dark).toBe(NIGHT_BLUE_TOKEN)
   })
@@ -1681,13 +1682,13 @@ describe('skinCss — M6 深/浅两套光晕', () => {
       }
     }
     // The named cells the user will actually see at the defaults.
-    expect(glowAlphas(90, 'soft')).toEqual({ moon: '8.06%', warm: '2.7%', wash: '0.76%' })
+    expect(glowAlphas(90, 'soft')).toEqual({ moon: '9.79%', warm: '2.7%', wash: '0.92%' })
     expect(darkGlowAlphas(100, 'night')).toEqual({ moon: '20%', core: '12%', floor: '4%', wash: '1%' })
-    expect(glowAlphas(200, 'soft').moon).toBe('17.92%')
+    expect(glowAlphas(200, 'soft').moon).toBe('21.76%')
     // ...and the emitted sheets carry those literals, never a calc().
     const sheet = skinCss({ hueLight: 'soft', strengthLight: 200, hueDark: 'soft', strengthDark: 200 })
-    expect(lightGroundRule(sheet)).toContain('deepseek-500) 17.92%')
-    expect(darkGroundRule(sheet)).toContain('deepseek-400) 22.4%')
+    expect(lightGroundRule(sheet)).toContain('deepseek-500) 21.76%')
+    expect(darkGroundRule(sheet)).toContain('deepseek-400) 27.2%')
     // Same split as above: the hue matrix moves the GROUND only.
     const groundHalf = sheet.slice(0, sheet.indexOf('/* 0.1.4 glass'))
     expect(groundHalf.replace(/\/\*[\s\S]*?\*\//g, '')).not.toContain('calc(')
@@ -2475,10 +2476,10 @@ describe('apply — the skin follows the stored choice', () => {
       expect(sheetText()).toContain('scope: main)')
       await vi.advanceTimersByTimeAsync(SKIN_REBUILD_MS)
       expect(sheetText()).toContain('scope: conversation)')
-      // M6: the LIGHT pair moves its own rule — a literal alpha from 16 × 2 × 0.56.
+      // M6: the LIGHT pair moves its own rule — a literal alpha from 16 × 2 × 0.68.
       face.onStrengthLight(200)
       await vi.advanceTimersByTimeAsync(SKIN_REBUILD_MS)
-      expect(sheetText()).toContain('deepseek-500) 17.92%, transparent')
+      expect(sheetText()).toContain('deepseek-500) 21.76%, transparent')
       // ...and the DARK pair its own, independently.
       face.onHueDark('accent')
       await vi.advanceTimersByTimeAsync(SKIN_REBUILD_MS)

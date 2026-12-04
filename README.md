@@ -291,8 +291,7 @@ Push-Location $profile; pnpm install; Pop-Location
 - **与其它主题插件互斥掌权。** 可以同装（注册表、层、卸载互不影响），但对方会回弹第三方
   主题 id，同一时刻只让一方掌权；切到另一方前先把这一方关掉。事实与源码位置见
   [docs/compatibility.md](docs/compatibility.md)。
-- 其余真实存在的限制：**:root{color-scheme} 没发**（官方偏好与所选主题明暗相反时，UA 控件 /
-  滚动条可能短暂按官方方案画，见 backlog B11）；**macOS 未验证**（样式表里有 9 个名字只
+- 其余真实存在的限制：**macOS 未验证**（样式表里有 9 个名字只
   出现在 `html[data-platform='darwin'] body` 层，特异性高过我们的选择器，本机是 Windows）；
   **多窗口不同步**（一个窗口改了设置，另一个窗口的按钮要等下次读取才采纳）；
   **1500 ms 窗口**（写完设置后 1.5 秒内去官方 Appearance 点 light/dark/system，会被当成回声
