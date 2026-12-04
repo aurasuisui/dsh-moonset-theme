@@ -106,7 +106,15 @@ import {
   type MoonsetSectionLabels,
   type MoonsetSectionView,
 } from './settings-section.tsx'
-import { GLOW_HUES, GLOW_SCOPES, mountSkin, scheduleHeaderMeasure, syncSkin, unmountSkin, updateSkin } from './skin.ts'
+import {
+  GLOW_HUES,
+  GLOW_SCOPES,
+  mountSkin,
+  scheduleHeaderMeasure,
+  syncSkin,
+  unmountSkin,
+  updateSkin,
+} from './skin.ts'
 import type { GlowHue, GlowScope, SkinOptions } from './skin.ts'
 import { createFollowLayer, registerMoonsetThemes } from './themes.ts'
 import { tolerantRegistration } from './registration-tolerance.ts'
@@ -183,6 +191,8 @@ export type {
 } from './settings-section.tsx'
 export {
   CARD_HOOK,
+  COMPACT_HEADER_ATTR,
+  DEFAULT_COMPACT_HEADER,
   DEFAULT_GLASS,
   DEFAULT_GLASS_BLUR,
   DEFAULT_HEADER_HEIGHT,
@@ -211,6 +221,7 @@ export {
   darkGlowAlphas,
   glowAlphas,
   mountSkin,
+  resolveCompactHeader,
   resolveGlass,
   resolveGlassBlur,
   resolveGlowHue,
@@ -314,6 +325,11 @@ function sectionLabels(t: SectionTranslate): MoonsetSectionLabels {
     glassOff: t('glass.off'),
     glassBlurTitle: t('glass.blur'),
     glassHint: t('glass.hint'),
+    // 0.1.13: compact titlebar header fusion copy.
+    compactHeaderTitle: t('compactHeader.title'),
+    compactHeaderOn: t('compactHeader.on'),
+    compactHeaderOff: t('compactHeader.off'),
+    compactHeaderHint: t('compactHeader.hint'),
     // 0.1.10 M3/M4: the credit line plus the two link labels. The HREFS do not
     // ride the dictionaries — a repository lives at one URL in every language.
     credit: t('section.credit'),
@@ -425,6 +441,8 @@ function wireSettings(ctx: ClientContext): void {
       // together (they are three facts of ONE switch).
       glass: current.glass,
       glassBlur: current.glassBlur,
+      // 0.1.13: compact single-row / Windows-titlebar merged header.
+      compactHeader: current.compactHeader,
     }
   }
   /** The pending sheet rebuild (cleared by the teardown). */
@@ -509,6 +527,13 @@ function wireSettings(ctx: ClientContext): void {
 
   const setGlassBlur = (next: number): void => {
     glow.write({ glassBlur: next })
+    scheduleSkinRebuild()
+    notifyView()
+  }
+
+  /** 0.1.13: flip compact single-row / Windows-titlebar merged header. */
+  const setCompactHeaderOn = (next: boolean): void => {
+    glow.write({ compactHeader: next })
     scheduleSkinRebuild()
     notifyView()
   }
@@ -953,6 +978,8 @@ function wireSettings(ctx: ClientContext): void {
       // 0.1.4 M1: the material's own two facts (same read, no second source).
       glass: current.glass,
       glassBlur: current.glassBlur,
+      // 0.1.13: compact header fusion.
+      compactHeader: current.compactHeader,
     }
   }
 
@@ -969,6 +996,7 @@ function wireSettings(ctx: ClientContext): void {
     onStrengthDark: setStrengthDark,
     onToggleGlass: setGlassOn,
     onGlassBlur: setGlassBlur,
+    onToggleCompactHeader: setCompactHeaderOn,
     labels: sectionLabels(t),
     subscribe,
     read,

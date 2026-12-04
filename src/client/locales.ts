@@ -79,6 +79,11 @@ export const zh = {
   'stats.context.system': '系统提示',
   'stats.context.tools': '工具',
   'stats.context.messages': '对话',
+  // ── 0.1.13: 紧凑标题栏 ─────────────────────────────────────────────────
+  'compactHeader.title': '紧凑标题栏',
+  'compactHeader.on': '开',
+  'compactHeader.off': '关',
+  'compactHeader.hint': '将会话标题、模式徽章与视图标签（对话/上下文/编队/统计）收拢为单行紧凑胶囊栏（Windows 下合并双行均衡压缩至 35+35=70px 并与侧栏品牌区齐平，非 Windows 为 44px），并把工作区收束为双圆角内嵌卡片、融入双行无缝外壳；Windows 下顶部原生标题条缩至 35px 且作为唯一拖拽区。',
 } as const
 
 /** English dictionary — every `zh` key, no extras (checked at registration). */
@@ -139,6 +144,11 @@ export const en = {
   'stats.context.system': 'System',
   'stats.context.tools': 'Tools',
   'stats.context.messages': 'Messages',
+  // ── 0.1.13: compact titlebar-integrated header ──────────────────────────
+  'compactHeader.title': 'Compact titlebar',
+  'compactHeader.on': 'On',
+  'compactHeader.off': 'Off',
+  'compactHeader.hint': 'Merges the session title, mode badge, and view tabs into a compact single-row capsule bar (44px, or a balanced 35+35=70px two-row header on Windows aligned with the sidebar brand row), framing the workspace in a top-rounded inset card inside a seamless two-row shell; on Windows, the native titlebar shrinks to 35px and remains the sole drag region.',
 } as const
 
 /** Every key the section renders (the namespace's dictionary union). */

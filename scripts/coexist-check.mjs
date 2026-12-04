@@ -83,6 +83,7 @@ const RECOGNISED_GROUP_TITLES = [
   ['浅色光晕', 'Light ground'],
   ['深色光晕', 'Dark ground'],
   ['玻璃材质', 'Glass material'],
+  ['紧凑标题栏', 'Compact titlebar'],
 ]
 const MIN_RECOGNISED_GROUPS = 3
 /** Where check 1 found the strings; read back by the summary line further down. */

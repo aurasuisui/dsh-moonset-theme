@@ -53,6 +53,7 @@ import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type { ConfigForm, ConfigFormSnapshot } from '@deepseek-ai/dsh-client-ui-settings/client'
 import { resolveChoice, type MoonsetChoice } from './choice.ts'
 import {
+  DEFAULT_COMPACT_HEADER,
   DEFAULT_GLASS,
   DEFAULT_GLASS_BLUR,
   DEFAULT_GLOW_HUE_DARK,
@@ -60,6 +61,7 @@ import {
   DEFAULT_GLOW_SCOPE,
   DEFAULT_GLOW_STRENGTH_DARK,
   DEFAULT_GLOW_STRENGTH_LIGHT,
+  resolveCompactHeader,
   resolveGlass,
   resolveGlassBlur,
   resolveGlowHue,
@@ -124,6 +126,8 @@ export interface MoonsetSettingsSection {
   glass?: unknown
   /** 0.1.4 M1: the glass blur radius in px (0-30). */
   glassBlur?: unknown
+  /** 0.1.13: compact single-row header / Windows titlebar integration. */
+  compactHeader?: unknown
 }
 
 /** The small durable surface the settings section and the boot path consume. */
@@ -533,6 +537,8 @@ export interface MoonsetGlow {
   readonly glass: boolean
   /** 0.1.4 M1: the glass blur radius in px (0-30, default 12). */
   readonly glassBlur: number
+  /** 0.1.13: compact single-row header / Windows titlebar integration (default on). */
+  readonly compactHeader: boolean
 }
 
 /** The small durable surface the skin rebuild and the settings section consume. */
@@ -562,6 +568,8 @@ const DEFAULT_GLOW: MoonsetGlow = {
   // 0.1.4 M1: 玻璃默认开、模糊 12px（契约 §八 已决 1）。
   glass: DEFAULT_GLASS,
   glassBlur: DEFAULT_GLASS_BLUR,
+  // 0.1.13: 紧凑标题栏默认开。
+  compactHeader: DEFAULT_COMPACT_HEADER,
 }
 
 /**
@@ -586,6 +594,7 @@ function resolveGlow(section: MoonsetSettingsSection | undefined): MoonsetGlow {
     // 0.1.4 M1: the material's two fields, same forgiving narrowing as the rest.
     glass: resolveGlass(section?.glass),
     glassBlur: resolveGlassBlur(section?.glassBlur),
+    compactHeader: resolveCompactHeader(section?.compactHeader),
   }
 }
 
@@ -604,6 +613,7 @@ function sameGlow(a: MoonsetGlow, b: MoonsetGlow): boolean {
     && a.hueDark === b.hueDark
     && a.glass === b.glass
     && a.glassBlur === b.glassBlur
+    && a.compactHeader === b.compactHeader
 }
 
 /**
@@ -708,6 +718,7 @@ export function createDurableGlow(ctx: ClientContext): DurableGlow {
     // order the panel renders them in).
     if (patch.glass !== undefined) fields.push(['glass', patch.glass])
     if (patch.glassBlur !== undefined) fields.push(['glassBlur', patch.glassBlur])
+    if (patch.compactHeader !== undefined) fields.push(['compactHeader', patch.compactHeader])
     for (const [field, value] of fields) {
       writes += 1
       try {
@@ -779,6 +790,7 @@ export function createDurableGlow(ctx: ClientContext): DurableGlow {
         hueDark?: GlowHue
         glass?: boolean
         glassBlur?: number
+        compactHeader?: boolean
       } = {}
       if (patch.glow !== undefined) next.glow = patch.glow
       if (patch.scope !== undefined) next.scope = resolveGlowScope(patch.scope)
@@ -788,6 +800,7 @@ export function createDurableGlow(ctx: ClientContext): DurableGlow {
       if (patch.hueDark !== undefined) next.hueDark = resolveGlowHue(patch.hueDark, DEFAULT_GLOW_HUE_DARK)
       if (patch.glass !== undefined) next.glass = resolveGlass(patch.glass)
       if (patch.glassBlur !== undefined) next.glassBlur = resolveGlassBlur(patch.glassBlur)
+      if (patch.compactHeader !== undefined) next.compactHeader = resolveCompactHeader(patch.compactHeader)
       if (Object.keys(next).length === 0) return
       pending = { ...pending, ...next }
       if (timer !== undefined) clearTimeout(timer)

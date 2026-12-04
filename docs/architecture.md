@@ -434,8 +434,9 @@ node scripts/coexist-check.mjs           # 与 catppuccin 假宿主共存，6/6 
 | **地面可见性**（M2 起三档可调 + 底部遮罩带） | `#root :has([data-slot='main'], [data-slot='sidebar'], [data-slot='rightbar'])` / `:has([data-composer-seat])` / `:has(> [data-slot='shell.bottom'])` / `[data-slot='main'] > div` / `[data-slot='sidebar'] > div` 上的 `background-color: transparent`；外加 `#root [data-composer-seat] { background-image: none }`（底部遮罩带） | 宿主把 `--dsw-alias-bg-base`（侧栏是 `--dsw-specific-sidebar-fill`）画在外壳链、三列与每个面板页根上，地面在它们**下面**；这些面没有稳定属性（类名按构建哈希，`data-global-panel` 只在面板打开时存在），只能靠结构 + 渲染器锚点。底部那条遮罩带更是 **image**（不是颜色），token 和 `background-color` 都改不到 | 0.1.2 M1.5 / M2 |
 | **色相锚点** | `html[data-moonset-skin] { --dsh-moonset-night: #2563EB }` + 暗色 `body[data-ds-dark-theme]` 覆盖为 `#60A5FA`；只有 `night` 色相读它 | 228 键表里**没有可用的蓝**：`blue-500` = `#4F46E5`/`#818CF8`、`blue-600` = `#413BB9`/`#6B74CE` 全是靛，`deepseek-*` 就是强调色本身，`violet-400` 更紫，`sky`/`cyan` 家族根本不存在 | 0.1.2 M5 |
 | **轨迹步骤行**（按类型分色） | 两条格子规则 `html[data-moonset-skin] body [data-variant][data-state] :has(+ [data-shimmer-decoration])`（工具名）与 `… [data-shimmer-decoration] + *`（参数/路径），读行上发布的两个自定义属性 `--dsh-moonset-step-name/-args`；四条类声明 `… [data-variant='bash' \| 'read' \| 'write' \| 'edit' \| 'search' \| 'think'] { … }`；失败规则 `… [data-state='error']`（两格 + `~ [data-tone]` 胶囊，写在最后） | 步骤行的**工具名**与**参数/路径**两个格子都只有按构建哈希的 CSS Module 类名，没有 `data-*`；但行根有 `[data-variant][data-state]`（工具行还有 `[data-tool]`）、名字与参数之间那颗 `·` 有 `[data-shimmer-decoration]`、退出码胶囊是 `Tag` 的 `[data-tone]`。两格只能**相对那颗点**定位；「每类一个色相」又要**两套方案都成立**，所以色相用 `color-mix(family, label token)` 交给方案自适应，再由行上的自定义属性把「类 → 两格」接起来 | 0.1.3 M2b |
-| **材质面**（0.1.4 M1 输入卡 / M2 顶栏 / M3 header / M4 header 悬浮；0.1.12 一体外壳过渡） | 五块协作、**只在 card / header / strip 上加 `backdrop-filter`**（侧栏零 blur）：① 共享平面 `card::before, header::before` 放 `backdrop-filter: blur(var(--dsh-moonset-glass-blur)) saturate(1.15)`；② `[data-composer-card]::before`（输入卡）：`--dsw-specific-input-major` 纵向渐变（输入区 76% → 工具行 92%，`calc(100% - 60px)` / `calc(100% - 40px)`）+ 14% 顶部内高光 + `border-l2` 1 px 外环 + 轻投影（`0 6px 20px -10px color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent)`）；③ `#root [data-slot='conversation.header'] > header::before`（会话 header）：去掉顶边 `inset 0 1px 0` 刀痕，改为 `82% → 66%` 由上至下渐变 + `inset 0 -1px 0 var(--dsw-alias-border-l2)` 底边；④ `html[data-windows-titlebar] … #root [data-slot='root'] > div::before`（Windows 标题条）：`--dsw-specific-sidebar-fill` 94%（与右上原生按钮带 0 色差）；⑤ 侧栏外壳融合 `#root [data-slot='sidebar'] > div`（纯染色，无 `backdrop-filter`）：`main` / `conversation` 档画 `sidebar-fill` 88% + `border-l1` 1 px 右缘线，`scope: 'all'` 全透档省略底色只留右缘线；⑥ `[data-conversation-scroll]` 只保留顶部 `28px` `mask-image` 柔边（端点读 `--dsw-static-neutral-1000`，零字面色）；⑦ **居中微胶囊内联统计**：原生插槽组件 `MoonsetComposerStats`（注册在宿主 `conversation.input.right`）把精简后的三枚统计药丸收进一条微圆角实底胶囊槽（`4%` 墨色混 `--dsw-specific-input-major`），皮肤表通过两条单层 `:has()` 让右侧工具容器撑开空隙（带 `1px` 右边距避开宿主窄屏折叠阈值），使统计胶囊稳稳居中于左侧工具与右侧模型选择器之间（零嵌套 `:has()`，隐去底部重复 `[data-composer-dock]`）。 | P6：材质必须画在**背靠内容**的平面上——容器本体若也画，`backdrop-filter` 只会糊到自己；而「该有内容的平面却压在内容之下」则只透不糊。**面背后是什么**：输入卡与 header 背后都是正文（header 自 M4 起**悬浮**），顶栏背后是地面。**0.1.12 收口**：标题条与侧栏走同源 `sidebar-fill` 高不透明融合消掉横竖拼缝与原生按钮色差，header 去顶线改成 `82% → 66%` 渐变云雾，输入卡工具行升到 92% 并加轻投影防透字与平面化，滚动区只在顶部加 `mask-image` 柔边，并将统计条以居中实底微胶囊形式原生并入输入卡底部同一行，整张输入卡维持单段完整圆角与单一 `backdrop-filter` 平面。**M5 的教训**：悬浮那条规则一度写成 `[data-phase='active'] #root …`，现由结构守卫测试锁住（任何选择器里 `#root` 必须在相位门之前）。 | 0.1.4 M1…M6 / 0.1.12 |
-| **0.1.5 三处色彩条目**（回合改动卡 / `上下文注入` 行 / 浅色失败红） | ① 卡片（0.1.6 起两个填充值改读表面锚点，见下表第十类）：`html[data-moonset-skin] body [data-changed-files] { background-color: var(--dsw-alias-bg-module-platform); border-color: var(--dsw-alias-border-l2); box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l2); --changes-fill: var(--dsw-alias-bg-module-platform) }`；② 上下文行：`… body [data-disclosure-row]:has([data-context-source], [data-context-summary]) { color: var(--dsh-moonset-step-name, var(--dsw-static-deepseek-500)) }`；③ 浅色失败红：`… body:not([data-ds-dark-theme]) { --dsh-moonset-error: color-mix(… error-primary 70%, label-primary) }` | ① 卡片的底与 header 的底是**两条**宿主规则里的字面 token（`ChangedFiles.module.css:2`：`background: var(--dsw-alias-bg-layer-1)` + `--changes-fill: var(--dsw-alias-card-fill)`），而浅色表里那个 layer 就是画布 token——第一版照它改（`bg-layer-2`）结果卡片/页面 1.000:1 整张消失；现在用 `bg-module-platform`（12% accent 叠画布）+ 1px inset 环，实测 浅 1.214 / 暗 1.169、标题 14.65 / 13.52、文件行 5.04 / 5.84（§11.8）。**曾误判为「皮肤把卡片弄没了」而整体回退，用户澄清后恢复：这张卡是宿主内存里本轮回合的投影，重启后消失是宿主正常行为**；② `上下文注入` 行走的是 `DisclosureRow`（行根无 `[data-variant][data-state]`），唯一稳定钩子是 `data-context-source` / `data-context-summary`，title 是 TextShimmer 的 `color: inherit`；③ 失败色浅色下过艳，`red-400` 与「向画布混」都过不了 D2（胶囊底 3.94:1），只有向墨色混既降彩度又保 AA（9.43 / 7.77），且只在浅色生效 | 0.1.5（G2 曾误回退、已恢复） |
+| **材质面**（0.1.4 M1 输入卡 / M2 顶栏 / M3 header / M4 header 悬浮；0.1.12 一体外壳过渡） | 五块协作、**只在 card / header / strip 上加 `backdrop-filter`**（侧栏零 blur）：① 共享平面 `card::before, header::before` 放 `backdrop-filter: blur(var(--dsh-moonset-glass-blur)) saturate(1.15)`；② `[data-composer-card]::before`（输入卡）：`--dsw-specific-input-major` 纵向渐变（输入区 76% → 工具行 92%，`calc(100% - 60px)` / `calc(100% - 40px)`）+ 14% 顶部内高光 + `border-l2` 1 px 外环 + 轻投影（`0 6px 20px -10px color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent)`）；③ `#root [data-slot='conversation.header'] > header::before`（会话 header）：去掉顶边 `inset 0 1px 0` 刀痕，改为 `82% → 66%` 由上至下渐变 + `inset 0 -1px 0 var(--dsw-alias-border-l2)` 底边；④ `html[data-windows-titlebar] … #root [data-slot='root'] > div::before`（Windows 标题栏）：`--dsw-specific-sidebar-fill` 94%（与右上原生按钮带 0 色差）；⑤ 侧栏外壳融合 `#root [data-slot='sidebar'] > div`（纯染色，无 `backdrop-filter`）：`main` / `conversation` 档画 `sidebar-fill` 88% + `border-l1` 1 px 右缘线，`scope: 'all'` 全透档省略底色只留右缘线；⑥ `[data-conversation-scroll]` 只保留顶部 `28px` `mask-image` 柔边（端点读 `--dsw-static-neutral-1000`，零字面色）；⑦ **居中微胶囊内联统计**：原生插槽组件 `MoonsetComposerStats`（注册在宿主 `conversation.input.right`）把精简后的三枚统计药丸收进一条微圆角实底胶囊槽（`4%` 墨色混 `--dsw-specific-input-major`），皮肤表通过两条单层 `:has()` 让右侧工具容器撑开空隙（带 `1px` 右边距避开宿主窄屏折叠阈值），使统计胶囊稳稳居中于左侧工具与右侧模型选择器之间（零嵌套 `:has()`，隐去底部重复 `[data-composer-dock]`）。 | P6：材质必须画在**背靠内容**的平面上——容器本体若也画，`backdrop-filter` 只会糊到自己；而「该有内容的平面却压在内容之下」则只透不糊。**面背后是什么**：输入卡与 header 背后都是正文（header 自 M4 起**悬浮**），顶栏背后是地面。**0.1.12 收口**：顶栏与侧栏走同源 `sidebar-fill` 高不透明融合消掉横竖拼缝与原生按钮色差，header 去顶线改成 `82% → 66%` 渐变云雾，输入卡工具行升到 92% 并加轻投影防透字与平面化，滚动区只在顶部加 `mask-image` 柔边，并将统计条以居中实底微胶囊形式原生并入输入卡底部同一行，整张输入卡维持单段完整圆角与单一 `backdrop-filter` 平面。**M5 的教训**：悬浮那条规则一度写成 `[data-phase='active'] #root …`，现由结构守卫测试锁住（任何选择器里 `#root` 必须在相位门之前）。 | 0.1.4 M1…M6 / 0.1.12 |
+| **0.1.5 三处色彩条目 + 0.1.13 涂色**（回合改动卡 / `上下文注入` 行 / 浅色失败红 / 滚动条 / 深色新会话按钮） | ① 卡片（0.1.6 起两个填充值改读表面锚点，见下表第十类）：`html[data-moonset-skin] body [data-changed-files] { background-color: var(--dsw-alias-bg-module-platform); border-color: var(--dsw-alias-border-l2); box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l2); --changes-fill: var(--dsw-alias-bg-module-platform) }`；② 上下文行：`… body [data-disclosure-row]:has([data-context-source], [data-context-summary]) { color: var(--dsh-moonset-step-name, var(--dsw-static-deepseek-500)) }`；③ 浅色失败红：`… body:not([data-ds-dark-theme]) { --dsh-moonset-error: color-mix(… error-primary 70%, label-primary) }`；④ 滚动条：`html[data-moonset-skin] #root` 上重指 `--dsh-scrollbar-thumb`（14% `deepseek-500` 混 `border-l2`）与 `--dsh-scrollbar-thumb-hover`（36%）；⑤ 深色新会话：`body[data-ds-dark-theme] #root … :not([data-sidebar-collapsed]) [data-slot='sidebar.session.action'] button` 改 4% `label-primary` + `border-l2` 描边（hover 走 `interactive-bg-hover`） | ①–③ 见 §11.8；④ 宿主 `scrollbar.css` 注释实证：写 `scrollbar-color` 会停用 `::-webkit-scrollbar` 5 px 圆角细条，只能通过 `--dsh-scrollbar-thumb*` 染色（挂 `#root` 避开 `body` 地面规则合并）；⑤ 深色 `--dsw-alias-button-elevated-fill` 为实心灰底，与浅色纯白描边不一致，仅面向展开态大按钮涂色，不碰折叠态小按钮 | 0.1.5 / 0.1.13 |
+| **0.1.13 紧凑标题栏**（双行无缝外壳 + `44px / 35px` 文档流胶囊 Header + 双圆角工作区卡片） | `html[data-moonset-skin][data-moonset-compact-header]` 独立门控（默认开、设置页可关）：① Windows 下先由 `html[data-windows-titlebar]… body { --dsh-windows-titlebar-height: 35px }` 同步压缩第一行原生标题条（联动菜单与侧栏折叠按钮至 `35 px`）；`<header>` 留在文档流内改单行 flex（非 Windows `height: 44px; min-height: 44px; padding: 6px 20px 6px 8px`，Windows `[data-windows-titlebar]` 设为 `height: 35px; min-height: 35px; padding: 4px 20px 1px 8px` 令右侧按钮落于 `y = 40..68px` 避开 `40 px` 原生窗控，折叠态 `[data-sidebar-collapsed='true']` `<header>` 设为 `padding-left: 12px`；`border-bottom-color: transparent; position: relative; z-index: 1`；`scope === 'all'` 透出地面，`scope !== 'all'` 用 `var(--dsw-specific-sidebar-fill)`），隐藏 `header::before`（`display: none`）与空 `[data-conversation-header-leading]:has(> [data-slot='conversation.header.leading']:empty)`，`:has(> [data-conversation-header-corner])` 拆平 `display: contents`；② 标题簇（`div:has(> div > [data-slot='conversation.session.header.actions'])`）`order: 1; font-size: 13.5px; font-weight: 500`（含 `[aria-label] > span > :is(span, button)` 的 `font-size: 13.5px`）、Tab 行 `order: 2; flex: 1 1 auto`、工具 `order: 3`、角标 `order: 4`；③ `[data-conversation-tabs]` 改 `24 px` 胶囊槽，`[role='tab']` 改 `20 px` 圆角胶囊（`padding: 0 8px; line-height: 20px; corner-shape: round`）、隐藏 `::after` 底线、选中态用 `interactive-bg-hover` + `deepseek-500` + `inset 0 0 0 1px color-mix(in srgb, var(--dsw-static-deepseek-500) 24%, transparent)` 细描边；④ 外壳统一与侧栏对齐：`[data-slot='sidebar'] > div` 清零竖线（`box-shadow: inset 0 0 0 0 transparent`），`scope !== 'all'` 下侧栏与 Windows 顶条 `STRIP_HOOK`（`html[data-windows-titlebar] … #root [data-slot='root'] > div::before`）统一覆写为实色 `var(--dsw-specific-sidebar-fill)`，Windows 下（`[data-windows-titlebar]`）侧栏同步收紧 `padding-top: 0` 并在展开态（`:not([data-sidebar-collapsed])`）将品牌行 `[data-window-drag]` 设为 `height: 32px`、新会话入口 `:has([data-slot='sidebar.session.action'])` 设 `margin-top: 4px`（合计 `36 px`），中列 `[data-slot='root'] > div > div:has([data-slot='main'])` 置 `border-radius: 0`；⑤ 第三行工作区卡片：主区直属 `[data-slot='main.conversation'] > [data-phase] > [data-conversation-content]` 与 `[data-global-panel] [data-slot='main'] > div` 设 `border-radius: 12px 12px 0 0; corner-shape: round; overflow: hidden; margin: 1px 8px 0 4px`（全局面板 `margin-top: 12px`，侧栏折叠态 `[data-sidebar-collapsed='true']` 追加 `margin-left: 8px`）；`scope === 'all'` 留 `0 0 0 1px color-mix(in srgb, var(--dsw-alias-border-l2) 72%, transparent)`，`scope !== 'all'` 用 `0 0 0 1px color-mix(in srgb, var(--dsw-alias-border-l2) 72%, transparent), 0 0 0 16px var(--dsw-specific-sidebar-fill)` 外廓承接双圆角并保持 `body` 单光晕源；⑥ 滚动区改为 `margin-top: 0; padding-top: 20px; mask-image: linear-gradient(180deg, transparent 0px, var(--dsw-static-neutral-1000) 20px);`，代码块 banner 复位 `top: 0` | 宿主将标题与 Tab 分为两行（76 px），早先强行嵌入顶部原生标题栏会导致与左侧菜单 / 右侧窗控拥挤、且 28 px 顶部 `mask-image` 削暗首行正文；修订后将 Windows 第一行（通过 `body` 重写 `--dsh-windows-titlebar-height: 35px` 保留极简原生标题栏与唯一拖拽区）与第二行 `<header>`（通过 `display: contents` 留在文档流压成单行胶囊栏，非 Windows `44 px`、Windows `35 px` + `padding: 4px 20px 1px 8px`）均衡设为 `35 px + 35 px = 70 CSS px`（≈ 175% DPI 下 `123 px`），同时 Windows 展开态侧栏同步收紧至 `0 + 32 + 4 = 36 px`（折叠态受 `:not([data-sidebar-collapsed])` 保护不破 `.logoRow` `0` 高），与 `35 px` Header 叠加卡片 `1 px` 顶外边距像素齐平；隐藏空 `[data-conversation-header-leading]` 并取 `<header>` 左内边距 `8 px`（折叠态 `12 px`），令会话标题紧贴圆角卡片左上切点（`16 px` / 折叠态 `20 px`）；再严格以 `[data-slot='main.conversation'] > [data-phase] > [data-conversation-content]` 修复真机渲染器 `display: contents` 槽节点中间层并避开嵌入式 `variant='embedded'` 对话，配合 `border-l2` 72% 描边与 `16 px` `sidebar-fill` 外廓、`.frame` 透明透出 `body` 单光晕源以及滚动区顶缘 `20 px` 柔和渐隐过渡，构成 Antigravity 式双行无缝外壳与双圆角工作区卡片；选 `.titleCluster` 走 `session.header.actions` 而不写 `nav`，避开与右侧导航轨 `nav` 锚点冲突 | 0.1.13 |
 | **0.1.5 M2 回合导航轨**（宿主形态 + 染色 + 悬停预览） | 九条规则，**只上色不上几何**：`… nav[aria-label] { --dsh-moonset-rail-accent: deepseek-500 }` + 暗色覆盖 `deepseek-400`；刻度 `[data-index]::before { background: accent; transition: transform 140ms ease, background-color 140ms ease, box-shadow 140ms ease }`；当前项 `[aria-current='true']::before { background: color-mix(amber 86%, label-primary); box-shadow: 0 0 4px color-mix(amber 55%, transparent) }`；当前项前后各 1 / 2 项 = `color-mix(amber 55% / 28%, accent)`（`+` 与 `:has(+ …)` 成对定位）；**悬停预览**用 `[aria-describedby]` 走同一套（琥珀 + 前后各两项混色） | 宿主那根轨道是**每回合一根 20×2px 横刻度**（`.mark::before`，右对齐、10px 一档），状态完全由 `scaleX` 决定：静止 `.6`、未加载 `.4 + opacity .6`、预览 `.9`、当前 `1`（`TurnNavigator.module.css:106 / :113 / :118 / :127`）；配色全在按构建哈希的类规则里，稳定属性只有 `aria-current` / `aria-busy` / `aria-describedby`，行根是 `<nav aria-label>`（`TurnNavigator.tsx:233-235`）。三次真机反馈：圆点形态被否 → 竖线渐变被否（「亮暗非常割裂」）→ 定稿**只染色**，并针对宿主固定的宽度阶梯（`.4/.6/.9/1`，几何不许动）做两处**纯外观补偿**：当前 / 悬停项加一圈 4px 琥珀光晕（读作「高亮」而不是「变宽」），以及把宿主自己的 140ms 过渡 **扩写**（保留 transform + background-color，只加 box-shadow）。**悬停钩子**：`TurnNavigator.tsx:256` 只给被预览的那根刻度传 `previewId`，:72 把它写进 `aria-describedby`，所以该属性就是悬停态（`.markPreview` 是哈希类，且刻度只有 20×2px，`:hover` 一离开就没了）；宿主的 tooltip 卡（`role=tooltip`）不动。**真·逐 index 沿轨道渐变不行**（`[data-index]` 取值开集） | 0.1.5 M2 |
 | **0.1.6 表面锚点**（文档站两层色：编辑卡 + 代码框 + 交付文件卡） | 两个皮肤自有变量 `--dsh-moonset-surface-head` / `-body`：浅 `#FDFDFE` / `#F7F8FC`（`html[data-moonset-skin]` 一条），暗 `#121420` / `#0D0F17`（`html[data-moonset-skin] body[data-ds-dark-theme]` 一条）。消费端三条：① 编辑卡 `… body [data-changed-files] { background-color: var(--…-body); --changes-fill: var(--…-head); --changes-hover: var(--dsw-alias-interactive-bg-hover) }`（边仍是 `border-l2` + 同 token 1px inset 环；R3 的悬停色见 §11.11）；② 代码框头 `… body [data-code-block-banner] { background-color: var(--…-head) }`；③ 代码框体 `… body :has(> [data-code-block-content]) { --dsl-code-block-background: var(--…-body) }`；④ 交付文件卡 `… body [data-presented-file] { --deliverable-fill: var(--…-body); --deliverable-hover: var(--dsw-alias-interactive-bg-hover); border-color: var(--dsw-alias-border-l2); box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l2) }`（R4，见 §11.12） | 用户按文档站**逐字**给了四个 hex（契约 §一 硬指标），228 键表没有这个精度：宿主卡片底 `--dsw-alias-bg-layer-1` 在浅色表里就是画布（`bluish-00` = `#FAFAFC`），代码框是 `--dsw-alias-markdown-code-block` / `-banner` = `#F9FAFB` / `#1B1B1C`（即 0.1.5 的旧面）。代码框的 banner 与内容体在编译后仍有**稳定属性**（`data-code-block-banner` 两种头共用、`data-code-block-content` 在内容 div 上，见 §11.10），头的两种实现各读不同变量、体只能借宿主的 `--dsl-code-block-background`；卡片的 `--changes-fill` 是宿主自己的座位；交付文件卡的 fill/hover 是宿主在 section 根上声明的两个自定义属性（`--deliverable-fill` / `-hover`），一条规则同时重指。D3 实测四对照 ≥4.5:1（浅 18.25 / 6.01，暗 15.35 / 6.92；代码框 18.25 / 17.48 与 15.35 / 16.03），**不需要改任何文字色** | 0.1.6 M1/M2 + R2–R4 |
 
@@ -604,8 +605,95 @@ html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-composer
 html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-composer-card] :has(> [data-slot='conversation.input.right'] [data-moonset-inline-stats]) {
   flex-grow: 1;
 }
-/* 0.1.5 G2/G3/G4: three colour-only entries — the turn-changes card, the
-   context-injection row and the LIGHT failure red. No layout property. */
+/* 0.1.13 compact header: two-row seamless shell, 44px/35px in-flow capsule bar, and rounded workspace card. */
+html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] body {
+  --dsh-windows-titlebar-height: 35px;
+}
+html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header {
+  display: flex; align-items: center; gap: 10px; height: 44px; min-height: 44px; padding: 6px 20px 6px 8px; border-bottom-color: transparent; container-type: inline-size; position: relative; z-index: 1; background: var(--dsw-specific-sidebar-fill);
+}
+html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header {
+  height: 35px; min-height: 35px; padding: 4px 20px 1px 8px;
+}
+html[data-moonset-skin][data-moonset-compact-header] #root [data-sidebar-collapsed='true'] [data-slot='conversation.header'] > header {
+  padding-left: 12px;
+}
+html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header::before {
+  display: none;
+}
+html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-conversation-header-leading]:has(> [data-slot='conversation.header.leading']:empty) {
+  display: none;
+}
+html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-slot='conversation.session.header'] > div:has(> [data-conversation-header-corner]) {
+  display: contents; container-type: normal;
+}
+html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-slot='conversation.session.header'] div:has(> div > [data-slot='conversation.session.header.actions']) {
+  order: 1; flex: 0 1 auto; max-width: 34%; margin: 0; padding: 0; mask-image: none; overflow: hidden; font-size: 13.5px; font-weight: 500;
+}
+html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-slot='conversation.session.header'] div:has(> div > [data-slot='conversation.session.header.actions']) [aria-label] > span > :is(span, button) {
+  font-size: 13.5px;
+}
+html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-slot='conversation.session.header'] > div:has(> [data-conversation-tabs]) {
+  order: 2; flex: 1 1 auto; width: auto; min-width: 0; margin-top: 0; padding-left: 4px; align-items: center; flex-wrap: nowrap; gap: 4px;
+}
+html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-slot='conversation.session.header'] div:has(> [data-slot='conversation.session.header.utilities']) {
+  order: 3; margin-left: auto;
+}
+html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-slot='conversation.session.header'] [data-conversation-header-corner] {
+  order: 4; margin-right: 0;
+}
+html[data-moonset-skin][data-moonset-compact-header] #root [data-conversation-tabs] {
+  display: inline-flex; align-items: center; flex-wrap: nowrap; gap: 2px; min-height: 24px; padding: 2px; border-radius: 999px; corner-shape: round; background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent); box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l1);
+}
+html[data-moonset-skin][data-moonset-compact-header] #root [data-conversation-tabs] [role='tab'] {
+  min-height: 20px; height: 20px; margin: 0; padding: 0 8px; border-radius: 999px; corner-shape: round; font-size: 12px; line-height: 20px;
+}
+html[data-moonset-skin][data-moonset-compact-header] #root [data-conversation-tabs] [role='tab']::after {
+  display: none;
+}
+html[data-moonset-skin][data-moonset-compact-header] #root [data-conversation-tabs] [role='tab'][aria-selected='true'] {
+  background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-static-deepseek-500); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-static-deepseek-500) 24%, transparent);
+}
+html[data-moonset-skin][data-moonset-compact-header] #root [data-conversation-tabs] + div button {
+  margin-top: 0;
+}
+html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='sidebar'] > div {
+  background-color: var(--dsw-specific-sidebar-fill); box-shadow: inset 0 0 0 0 transparent;
+}
+html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div::before {
+  background: var(--dsw-specific-sidebar-fill);
+}
+html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='sidebar'] > div {
+  padding-top: 0;
+}
+html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > [data-window-drag] {
+  height: 32px;
+}
+html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > :has([data-slot='sidebar.session.action']) {
+  margin-top: 4px;
+}
+html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div > div:has([data-slot='main']) {
+  border-radius: 0;
+}
+html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='main.conversation'] > [data-phase] > [data-conversation-content],
+html[data-moonset-skin][data-moonset-compact-header] #root [data-global-panel] [data-slot='main'] > div {
+  border-radius: 12px 12px 0 0; corner-shape: round; overflow: hidden; margin: 1px 8px 0 4px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-border-l2) 72%, transparent), 0 0 0 16px var(--dsw-specific-sidebar-fill);
+}
+html[data-moonset-skin][data-moonset-compact-header] #root [data-global-panel] [data-slot='main'] > div {
+  margin-top: 12px;
+}
+html[data-moonset-skin][data-moonset-compact-header] #root [data-sidebar-collapsed='true'] [data-slot='main.conversation'] > [data-phase] > [data-conversation-content],
+html[data-moonset-skin][data-moonset-compact-header] #root [data-sidebar-collapsed='true'] [data-global-panel] [data-slot='main'] > div {
+  margin-left: 8px;
+}
+html[data-moonset-skin][data-moonset-compact-header] [data-phase='active'] [data-conversation-scroll] {
+  margin-top: 0; padding-top: 20px; mask-image: linear-gradient(180deg, transparent 0px, var(--dsw-static-neutral-1000) 20px);
+}
+html[data-moonset-skin][data-moonset-compact-header] [data-phase='active'] [data-conversation-scroll] :has(> [data-code-block-banner]) {
+  top: 0;
+}
+/* 0.1.5 G2/G3/G4 + 0.1.13 polish: turn-changes card, context-injection row,
+   LIGHT failure red, Moonset scrollbar tint, and dark New Session fill. No layout property. */
 html[data-moonset-skin] body [data-changed-files] {
   background-color: var(--dsh-moonset-surface-body); border-color: var(--dsw-alias-border-l2); box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l2); --changes-fill: var(--dsh-moonset-surface-head); --changes-hover: var(--dsw-alias-interactive-bg-hover);
 }
@@ -614,6 +702,16 @@ html[data-moonset-skin] body [data-disclosure-row]:has([data-context-source], [d
 }
 html[data-moonset-skin] body:not([data-ds-dark-theme]) {
   --dsh-moonset-error: color-mix(in srgb, var(--dsw-alias-state-error-primary) 70%, var(--dsw-alias-label-primary));
+}
+html[data-moonset-skin] #root {
+  --dsh-scrollbar-thumb: color-mix(in srgb, var(--dsw-static-deepseek-500) 14%, var(--dsw-alias-border-l2));
+  --dsh-scrollbar-thumb-hover: color-mix(in srgb, var(--dsw-static-deepseek-500) 36%, var(--dsw-alias-border-l2));
+}
+html[data-moonset-skin] body[data-ds-dark-theme] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar.session.action'] button {
+  background-color: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent); border-color: var(--dsw-alias-border-l2);
+}
+html[data-moonset-skin] body[data-ds-dark-theme] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar.session.action'] button:hover {
+  background-color: var(--dsw-alias-interactive-bg-hover);
 }
 /* 0.1.6 surface (M1): the doc-site pair, verbatim. The 228-key table has no
    near-white/near-black this exact, so four literals join the night anchor. */
@@ -920,16 +1018,14 @@ token 座位，才落在本白名单的第二条。两者不重叠：token 负�
 ### 11.4 禁止什么（写进来就是回退）
 
 - **改布局**：`display` / `position` / `grid` / `flex` / 尺寸 / `margin` /
-  `padding` / `overflow` 一律不许。**唯一例外**是 §11.3 第七类「材质面」的定位与柔边声明：
-  `position: relative`（`::before` 的定位宿主，宿主自己本来也是 `position: relative`，
-  写它只是不让配方依赖宿主）、`inset: 0`（平面满铺）、悬浮偏移（`margin-top`/`padding-top`/`top`）、
-  滚动区顶部 `mask-image` alpha 柔边、纯染色侧栏外壳融合（零 `backdrop-filter`），
-  以及悬浮输入卡底距、隐去重复底栏与居中空隙伸展（`margin-bottom: 6px`、`display: none`、`flex-grow: 1`、`margin-left: 0`、`margin-right: 1px`，`[data-composer-dock]` 内的统计药丸已通过 `conversation.input.right` 原生居中并入输入卡工具行）。这些都在材质那一段里被逐条列举，
-  `tests/skin.spec.ts` 的预算断言要求材质段之外仍然零布局属性，材质段内也只允许列举的这几条；
+  `padding` / `overflow` 一律不许。**仅有的例外**是 §11.3 第七类「材质面」与第十一类「0.1.13 紧凑标题栏」：
+  材质面允许定位与柔边声明（`position: relative`、`inset: 0`、悬浮偏移、`mask-image`、纯染色侧栏外壳、悬浮输入卡底距、隐去重复底栏与居中空隙伸展）；
+  紧凑标题栏由独立根属性 `data-moonset-compact-header` 门控（设置页可关），作用于双行无缝外壳（Windows `body` 重写 `--dsh-windows-titlebar-height: 35px`、顶条、侧栏、中列圆角清零）、`[data-slot='conversation.header']` 文档流内单行胶囊 Header（非 Windows `44 px` + `padding: 6px 20px 6px 8px`、Windows `35 px` + `padding: 4px 20px 1px 8px`、折叠态 `padding-left: 12px`、隐藏空 `[data-conversation-header-leading]`、标题 `13.5px / 500` 与激活 Tab 细描边）、Windows 展开态侧栏品牌区收紧对齐（`padding-top: 0`、品牌行 `32 px`、新会话顶距 `4 px`，合计 `36 px` 且受 `:not([data-sidebar-collapsed])` 保护）、主区直属 `[data-slot='main.conversation'] > [data-phase] > [data-conversation-content]` 与全局面板 `12px 12px 0 0` 双圆角工作区卡片（`margin: 1px 8px 0 4px`，右留 `8px`，折叠态 `margin-left: 8px`）以及滚动体 `padding-top: 20px` 与 `20px` 顶部渐隐（`mask-image`）和 banner `top: 0` 复位，允许单行 flex/`display: contents` 重排、隐藏空 leading、24 px 胶囊槽 / 20 px 选中胶囊尺寸、文档流 Header 与侧栏对齐高度/内边距/顶距、工作区卡片圆角裁切/外边距及滚动区顶部留白与柔边；
+  `tests/skin.spec.ts` 的预算断言要求材质段与紧凑标题栏段之外（包括 0.1.5 / 0.1.13 色彩段、表面段、导航轨段）仍然严格零布局属性，材质段内也只允许列举的几条；
 - **碰宿主 DOM 结构**：不增删宿主节点、不写宿主的布局/颜色行内样式、不用
-  结构性选择器「修」宿主组件；允许的 DOM 写只有三笔——根上摘挂**两个**布尔属性
-  （`data-moonset-skin` / `data-moonset-glass`）、`<html>` 上写**一个**自定义属性
-  （`--dsh-moonset-glass-blur`，0.1.4）、head 里增删一张表（`unmount` 之后零残留）。
+  结构性选择器「修」宿主组件；允许的 DOM 写只有四笔——根上摘挂**三个**布尔属性
+  （`data-moonset-skin` / `data-moonset-glass` / `data-moonset-compact-header`）、`<html>` 上写**两个**自定义属性
+  （`--dsh-moonset-glass-blur`，0.1.4；`--dsh-moonset-header-h`，0.1.4 M4）、head 里增删一张表（`unmount` 之后零残留）。
   **只有两处例外**：
   ① §11.3 第四类「地面可见性」：结构性选择器只允许出现在那一条里，只允许用 `#root` 与
   `[data-slot]` / `[data-composer-seat]` 定位（可直接取槽锚点的父/子一层，但不再往下数层级），

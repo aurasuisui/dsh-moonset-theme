@@ -132,6 +132,14 @@ export interface MoonsetSectionLabels {
   readonly glassBlurTitle: string
   /** 0.1.4 M1: one line explaining what the material does. */
   readonly glassHint: string
+  /** 0.1.13: compact titlebar switch heading. */
+  readonly compactHeaderTitle: string
+  /** 0.1.13: compact titlebar switch ON word. */
+  readonly compactHeaderOn: string
+  /** 0.1.13: compact titlebar switch OFF word. */
+  readonly compactHeaderOff: string
+  /** 0.1.13: one line explaining compact titlebar behavior. */
+  readonly compactHeaderHint: string
   /** 0.1.10 M3/M4: the credit line (who built this, and how). */
   readonly credit: string
   /** 0.1.10 M4: the two link labels under the credit line. */
@@ -164,6 +172,8 @@ export interface MoonsetSectionView {
   readonly glass: boolean
   /** 0.1.4 M1: the glass blur radius in px (0-30). */
   readonly glassBlur: number
+  /** 0.1.13: whether compact titlebar header fusion is on. */
+  readonly compactHeader: boolean
 }
 
 /** The props this component takes — nothing else is wired to it. */
@@ -186,6 +196,8 @@ export interface MoonsetSectionProps {
   readonly onToggleGlass: (next: boolean) => void
   /** 0.1.4 M1: the glass blur radius (0-30 px). */
   readonly onGlassBlur: (next: number) => void
+  /** 0.1.13: flip compact titlebar header fusion. */
+  readonly onToggleCompactHeader: (next: boolean) => void
   /** Localized copy. */
   readonly labels: MoonsetSectionLabels
   /**
@@ -448,6 +460,7 @@ export function MoonsetSection({
   onStrengthDark,
   onToggleGlass,
   onGlassBlur,
+  onToggleCompactHeader,
   labels,
   subscribe,
   read,
@@ -550,6 +563,13 @@ export function MoonsetSection({
   const setGlassBlur = (next: number): void => {
     setView({ ...read(), glassBlur: next })
     onGlassBlur(next)
+  }
+
+  /** 0.1.13: toggle single-row / Windows-titlebar merged header. */
+  const toggleCompactHeader = (): void => {
+    const next = !read().compactHeader
+    setView({ ...read(), compactHeader: next })
+    onToggleCompactHeader(next)
   }
 
   /**
@@ -721,6 +741,26 @@ export function MoonsetSection({
         React.createElement('span', { style: VALUE_STYLE }, `${view.glassBlur}px`),
       ),
       React.createElement('p', { style: HINT_STYLE }, labels.glassHint),
+    ),
+    // ── 0.1.13: compact header / Windows titlebar fusion ───────────────────
+    React.createElement(
+      'div',
+      { style: MATERIAL_BLOCK_STYLE },
+      React.createElement(
+        'div',
+        { style: ROW_STYLE },
+        React.createElement(
+          'button',
+          {
+            type: 'button',
+            'aria-pressed': view.compactHeader,
+            onClick: () => { toggleCompactHeader() },
+            style: view.compactHeader ? ACTIVE_BUTTON_STYLE : BUTTON_STYLE,
+          },
+          `${labels.compactHeaderTitle} ${view.compactHeader ? labels.compactHeaderOn : labels.compactHeaderOff}`,
+        ),
+      ),
+      React.createElement('p', { style: HINT_STYLE }, labels.compactHeaderHint),
     ),
     // ── 0.1.10 M3/M4: the credit line and its two links ───────────────────────
     // One paragraph of copy, then the row of links. `target="_blank"` plus
