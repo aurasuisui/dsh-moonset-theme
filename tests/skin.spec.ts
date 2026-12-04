@@ -128,13 +128,13 @@ const CANVAS = '--dsw-alias-bg-base'
  * material declarations (measured 104 → 114, i.e. +10 lines for the sidebar and
  * the Windows caption strip). The architecture doc §11.5 carries the same number.
  */
-const SHEET_BUDGET = 316
+const SHEET_BUDGET = 325
 
 /**
- * Rule blocks in the default sheet: 46 in 0.1.12, plus 25 compact-header rules
- * and 3 colour-only polish rules in 0.1.13 = 74.
+ * Rule blocks in the default sheet: 46 in 0.1.12, plus 28 compact-header rules
+ * and 3 colour-only polish rules in 0.1.13 = 77.
  */
-const SHEET_RULES = 74
+const SHEET_RULES = 77
 
 /**
  * The 0.1.1 + 0.1.3 half of the sheet, restated verbatim.
@@ -348,19 +348,28 @@ const EXPECTED_COMPACT_HEADER_CSS = [
   '  --dsh-windows-titlebar-height: 35px;',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header {",
-  '  display: flex; align-items: center; gap: 10px; height: 44px; min-height: 44px; padding: 6px 20px; border-bottom-color: transparent; container-type: inline-size; position: relative; z-index: 1; background: var(--dsw-specific-sidebar-fill);',
+  '  display: flex; align-items: center; gap: 10px; height: 44px; min-height: 44px; padding: 6px 20px 6px 8px; border-bottom-color: transparent; container-type: inline-size; position: relative; z-index: 1; background: var(--dsw-specific-sidebar-fill);',
   '}',
   "html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header {",
-  '  height: 35px; min-height: 35px; padding: 4px 20px 1px;',
+  '  height: 35px; min-height: 35px; padding: 4px 20px 1px 8px;',
+  '}',
+  "html[data-moonset-skin][data-moonset-compact-header] #root [data-sidebar-collapsed='true'] [data-slot='conversation.header'] > header {",
+  '  padding-left: 12px;',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header::before {",
+  '  display: none;',
+  '}',
+  "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-conversation-header-leading]:has(> [data-slot='conversation.header.leading']:empty) {",
   '  display: none;',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-slot='conversation.session.header'] > div:has(> [data-conversation-header-corner]) {",
   '  display: contents; container-type: normal;',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-slot='conversation.session.header'] div:has(> div > [data-slot='conversation.session.header.actions']) {",
-  '  order: 1; flex: 0 1 auto; max-width: 34%; margin: 0; padding: 0; mask-image: none; overflow: hidden; font-size: 13px; font-weight: 500;',
+  '  order: 1; flex: 0 1 auto; max-width: 34%; margin: 0; padding: 0; mask-image: none; overflow: hidden; font-size: 13.5px; font-weight: 500;',
+  '}',
+  "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-slot='conversation.session.header'] div:has(> div > [data-slot='conversation.session.header.actions']) [aria-label] > span > :is(span, button) {",
+  '  font-size: 13.5px;',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-slot='conversation.session.header'] > div:has(> [data-conversation-tabs]) {",
   '  order: 2; flex: 1 1 auto; width: auto; min-width: 0; margin-top: 0; padding-left: 4px; align-items: center; flex-wrap: nowrap; gap: 4px;',
@@ -381,7 +390,7 @@ const EXPECTED_COMPACT_HEADER_CSS = [
   '  display: none;',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-conversation-tabs] [role='tab'][aria-selected='true'] {",
-  '  background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-static-deepseek-500);',
+  '  background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-static-deepseek-500); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-static-deepseek-500) 24%, transparent);',
   '}',
   'html[data-moonset-skin][data-moonset-compact-header] #root [data-conversation-tabs] + div button {',
   '  margin-top: 0;',
@@ -404,19 +413,19 @@ const EXPECTED_COMPACT_HEADER_CSS = [
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div > div:has([data-slot='main']) {",
   '  border-radius: 0;',
   '}',
-  "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='main'] > [data-phase] > [data-conversation-content],",
+  "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='main.conversation'] > [data-phase] > [data-conversation-content],",
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-global-panel] [data-slot='main'] > div {",
-  '  border-radius: 12px 12px 0 0; corner-shape: round; overflow: hidden; margin: 1px 8px 0 1px; box-shadow: 0 0 0 1px var(--dsw-alias-border-l1), 0 0 0 16px var(--dsw-specific-sidebar-fill);',
+  '  border-radius: 12px 12px 0 0; corner-shape: round; overflow: hidden; margin: 1px 8px 0 4px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-border-l2) 72%, transparent), 0 0 0 16px var(--dsw-specific-sidebar-fill);',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-global-panel] [data-slot='main'] > div {",
   '  margin-top: 12px;',
   '}',
-  "html[data-moonset-skin][data-moonset-compact-header] #root [data-sidebar-collapsed='true'] [data-slot='main'] > [data-phase] > [data-conversation-content],",
+  "html[data-moonset-skin][data-moonset-compact-header] #root [data-sidebar-collapsed='true'] [data-slot='main.conversation'] > [data-phase] > [data-conversation-content],",
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-sidebar-collapsed='true'] [data-global-panel] [data-slot='main'] > div {",
   '  margin-left: 8px;',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] [data-phase='active'] [data-conversation-scroll] {",
-  '  margin-top: 0; padding-top: 12px; mask-image: none;',
+  '  margin-top: 0; padding-top: 20px; mask-image: linear-gradient(180deg, transparent 0px, var(--dsw-static-neutral-1000) 20px);',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] [data-phase='active'] [data-conversation-scroll] :has(> [data-code-block-banner]) {",
   '  top: 0;',
@@ -870,8 +879,8 @@ describe('skinCss — the whitelisted rules', () => {
     expect(css.slice(bandStart, glassStart).split('\n').length).toBeLessThanOrEqual(12)
     // Material segment (glassRules): remains inside 76-line ceiling.
     expect(css.slice(glassStart, compactStart).split('\n').length).toBeLessThanOrEqual(76)
-    // 0.1.13 compact header segment: 78 lines measured, ceiling 81.
-    expect(css.slice(compactStart, colourStart).split('\n').length).toBeLessThanOrEqual(81)
+    // 0.1.13 compact header segment: 88 lines measured (with trailing newline split), ceiling 90.
+    expect(css.slice(compactStart, colourStart).split('\n').length).toBeLessThanOrEqual(90)
     // 0.1.5 + 0.1.13 colour-only polish entries: 22 lines measured, ceiling 26.
     expect(css.slice(colourStart, surfaceStart).split('\n').length).toBeLessThanOrEqual(26)
     // 0.1.6's surface segment: five rules (light pair, dark pair, code banner,
@@ -972,9 +981,9 @@ describe('skinCss — the whitelisted rules', () => {
       // the native `setTitleBarOverlay` (and the host's own strip paints).
       'var(--dsw-specific-sidebar-fill)',
     ]))
-    // 0.1.12 baseline 61 -> 0.1.13 = 77 total (compact-header capsule + tabs +
-    // seamless two-row shell + rounded card outer contour + scrollbar tint + dark New Session fill; unique token Set unchanged at 17).
-    expect(tokens).toHaveLength(77)
+    // 0.1.12 baseline 61 -> 0.1.13 = 79 total (compact-header capsule + tabs +
+    // seamless two-row shell + rounded card outer contour + top scroll mask + tab ring + scrollbar tint + dark New Session fill; unique token Set unchanged at 17).
+    expect(tokens).toHaveLength(79)
     // The mono face is the theme layer's code stack — the ONE non-`--dsw-`
     // token the sheet reads (a font, not a colour, so P5's colour rule is moot).
     expect(new Set(css.match(/var\(--ds-[a-z0-9-]+\)/g) ?? [])).toEqual(new Set(['var(--ds-font-family-code)']))
@@ -3874,7 +3883,7 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     expect(noGlass).not.toContain('[data-moonset-inline-stats]')
   })
 
-  it('0.1.13 compact header builds a two-row seamless shell, 44px/35px in-flow capsule bar, rounded workspace card (D1-D5), and cleanly unmounts when off', () => {
+  it('0.1.13 compact header builds a two-row seamless shell, 44px/35px in-flow capsule bar, rounded workspace card (D1-D9), and cleanly unmounts when off', () => {
     const css = skinCss()
     expect(css).toContain(EXPECTED_COMPACT_HEADER_CSS)
     expect(css).toContain('corner-shape: round')
@@ -3883,22 +3892,27 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     expect(css).toContain("[data-slot='sidebar.session.action'] button")
     expect(css).not.toContain('scrollbar-color')
 
-    // D2 & D5: no position: fixed, z-index: 15, or -webkit-app-region; Windows titlebar and header stay balanced at 35+35=70px (44px non-Windows).
+    // D2, D5, D7, D8, D9: no position: fixed, z-index: 15, or -webkit-app-region; Windows titlebar and header stay balanced at 35+35=70px (44px non-Windows),
+    // empty leading slot hidden, title aligned to rounded card tangent, 20px top scroll fade, active tab ring, 13.5px title + crumbs.
     const compact = css.slice(css.indexOf('/* 0.1.13 compact header'), css.indexOf('/* 0.1.5 G2/G3/G4'))
     expect(compact).not.toContain('position: fixed')
     expect(compact).not.toContain('z-index: 15')
     expect(compact).not.toContain('-webkit-app-region')
     expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] body {\n  --dsh-windows-titlebar-height: 35px;\n}")
-    expect(compact).toContain('height: 44px; min-height: 44px; padding: 6px 20px;')
-    expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header {\n  height: 35px; min-height: 35px; padding: 4px 20px 1px;\n}")
+    expect(compact).toContain('height: 44px; min-height: 44px; padding: 6px 20px 6px 8px;')
+    expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header {\n  height: 35px; min-height: 35px; padding: 4px 20px 1px 8px;\n}")
+    expect(compact).toContain("html[data-moonset-skin][data-moonset-compact-header] #root [data-sidebar-collapsed='true'] [data-slot='conversation.header'] > header {\n  padding-left: 12px;\n}")
+    expect(compact).toContain("html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-conversation-header-leading]:has(> [data-slot='conversation.header.leading']:empty) {\n  display: none;\n}")
     expect(compact).toContain('z-index: 1; background: var(--dsw-specific-sidebar-fill);')
-    expect(compact).toContain('font-size: 13px; font-weight: 500;')
+    expect(compact).toContain('font-size: 13.5px; font-weight: 500;')
+    expect(compact).toContain("html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-slot='conversation.session.header'] div:has(> div > [data-slot='conversation.session.header.actions']) [aria-label] > span > :is(span, button) {\n  font-size: 13.5px;\n}")
     expect(compact).toContain('min-height: 24px; padding: 2px;')
     expect(compact).toContain('min-height: 20px; height: 20px; margin: 0; padding: 0 8px; border-radius: 999px; corner-shape: round; font-size: 12px; line-height: 20px;')
+    expect(compact).toContain("background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-static-deepseek-500); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-static-deepseek-500) 24%, transparent);")
     expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='sidebar'] > div {\n  padding-top: 0;\n}")
     expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > [data-window-drag] {\n  height: 32px;\n}")
     expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > :has([data-slot='sidebar.session.action']) {\n  margin-top: 4px;\n}")
-    expect(compact).toContain("[data-phase='active'] [data-conversation-scroll] {\n  margin-top: 0; padding-top: 12px; mask-image: none;\n}")
+    expect(compact).toContain("[data-phase='active'] [data-conversation-scroll] {\n  margin-top: 0; padding-top: 20px; mask-image: linear-gradient(180deg, transparent 0px, var(--dsw-static-neutral-1000) 20px);\n}")
     expect(compact).toContain("[data-phase='active'] [data-conversation-scroll] :has(> [data-code-block-banner]) {\n  top: 0;\n}")
 
     // D1: seamless shell unification without box-shadow: none or backdrop-filter: none.
@@ -3907,24 +3921,25 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div::before {\n  background: var(--dsw-specific-sidebar-fill);\n}")
     expect(compact).toContain("#root [data-slot='root'] > div > div:has([data-slot='main']) {\n  border-radius: 0;\n}")
 
-    // D3 & D4: strictly main-direct top-rounded inset card + 16px sidebar-fill contour + global panel + collapsed symmetry.
-    expect(compact).toContain("#root [data-slot='main'] > [data-phase] > [data-conversation-content],")
-    expect(compact).toContain("#root [data-global-panel] [data-slot='main'] > div {\n  border-radius: 12px 12px 0 0; corner-shape: round; overflow: hidden; margin: 1px 8px 0 1px; box-shadow: 0 0 0 1px var(--dsw-alias-border-l1), 0 0 0 16px var(--dsw-specific-sidebar-fill);\n}")
+    // D3, D4 & D6: strictly main.conversation-direct top-rounded inset card + border-l2 72% + 16px sidebar-fill contour + global panel + collapsed symmetry.
+    expect(compact).toContain("#root [data-slot='main.conversation'] > [data-phase] > [data-conversation-content],")
+    expect(css).not.toContain("[data-slot='main'] > [data-phase]")
+    expect(compact).toContain("#root [data-global-panel] [data-slot='main'] > div {\n  border-radius: 12px 12px 0 0; corner-shape: round; overflow: hidden; margin: 1px 8px 0 4px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-border-l2) 72%, transparent), 0 0 0 16px var(--dsw-specific-sidebar-fill);\n}")
     expect(compact).toContain("#root [data-global-panel] [data-slot='main'] > div {\n  margin-top: 12px;\n}")
-    expect(compact).toContain("#root [data-sidebar-collapsed='true'] [data-slot='main'] > [data-phase] > [data-conversation-content],\nhtml[data-moonset-skin][data-moonset-compact-header] #root [data-sidebar-collapsed='true'] [data-global-panel] [data-slot='main'] > div {\n  margin-left: 8px;\n}")
+    expect(compact).toContain("#root [data-sidebar-collapsed='true'] [data-slot='main.conversation'] > [data-phase] > [data-conversation-content],\nhtml[data-moonset-skin][data-moonset-compact-header] #root [data-sidebar-collapsed='true'] [data-global-panel] [data-slot='main'] > div {\n  margin-left: 8px;\n}")
 
-    // scope: 'all' keeps header and outer shell transparent with 1px card border only (no 16px sidebar-fill contour),
+    // scope: 'all' keeps header and outer shell transparent with 1px border-l2 72% card border only (no 16px sidebar-fill contour),
     // while preserving Windows 35+35px balanced titlebar/header and expanded sidebar brand alignment (D5).
     const allCss = skinCss({ scope: 'all' })
     const allCompact = allCss.slice(allCss.indexOf('/* 0.1.13 compact header'), allCss.indexOf('/* 0.1.5 G2/G3/G4'))
     expect(allCompact).toContain('z-index: 1; background: transparent;')
     expect(allCompact).toContain("#root [data-slot='sidebar'] > div {\n  box-shadow: inset 0 0 0 0 transparent;\n}")
-    expect(allCompact).toContain('box-shadow: 0 0 0 1px var(--dsw-alias-border-l1);')
+    expect(allCompact).toContain('box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-border-l2) 72%, transparent);')
     expect(allCompact).not.toContain('0 0 0 16px var(--dsw-specific-sidebar-fill)')
     expect(allCompact).not.toContain("div::before {\n  background: var(--dsw-specific-sidebar-fill);")
     expect(allCompact.match(/\[data-windows-titlebar\]/g) ?? []).toHaveLength(5)
     expect(allCompact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] body {\n  --dsh-windows-titlebar-height: 35px;\n}")
-    expect(allCompact).toContain('height: 35px; min-height: 35px; padding: 4px 20px 1px;')
+    expect(allCompact).toContain('height: 35px; min-height: 35px; padding: 4px 20px 1px 8px;')
     expect(allCompact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='sidebar'] > div {\n  padding-top: 0;\n}")
     expect(allCompact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > [data-window-drag] {\n  height: 32px;\n}")
     expect(allCompact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > :has([data-slot='sidebar.session.action']) {\n  margin-top: 4px;\n}")
