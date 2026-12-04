@@ -13,7 +13,7 @@
 - **一体外壳（标题条 + 侧栏）**：Windows 标题条改用 `--dsw-specific-sidebar-fill` 94%（与右上角原生窗控按钮 0 色差，去掉顶线）；左侧栏改为 `sidebar-fill` 88% 微透融合加 1 px `border-l1` 右缘细线（无 `backdrop-filter`，零性能负担；`scope: 'all'` 全透档保持透明）。
 - **云雾 Header**：去掉 `header::before` 与标题条之间的 `inset 0 1px 0` 顶边刀痕，改为由上至下 `82% → 58%` 渐变 + `border-l2` 柔和底边。
 - **输入卡防脏**：输入卡基底由画布色 `--dsw-alias-bg-base 62%` 改为宿主输入底色 `--dsw-specific-input-major 76%` + 14% 顶部内高光 + `border-l2` 1 px 外环，压住背后加粗正文的糊影同时拉开深色轮廓。
-- **滚动区上下柔边**：`[data-conversation-scroll]` 增加上下 `mask-image` alpha 淡出（端点读 `--dsw-static-neutral-1000`，零字面色），解决底部统计条与圆角外侧正文文字撞车并柔化进入 Header 背后的边缘文字。
+- **统计条收进输入卡 + 顶部柔边**：`[data-conversation-scroll]` 只保留顶部 `28px` `mask-image` 柔边（避免把处于滚动容器内的 sticky `[data-composer-seat]` 底部统计栏一并淡出）；在会话激活且统计栏非空时，通过纯 CSS 将底部统计条（轮/步速率、token 用量、缓存命中与上下文占比）收进 `[data-composer-card]` 底部磨砂玻璃区内并加 1 px `border-l1` 内分隔线，彻底解决看不清与正文撞字问题。
 - **浅色月晕与结构分层**：`soft` 色相系数从 `0.56` 微提至 `0.68`（默认值仍为 `柔和 90%`，琥珀保持 3% 点缀），提升浅色第一眼月落氛围；浅色 `border-l1`（0.04 → 0.07）与 `border-l2`（0.10 → 0.11）略提清晰度。
 - **行内代码微靛蓝调**：`--dsw-alias-markdown-inline-code` 进生成器 `TOKEN_OVERRIDES`（`color-mix` 9% 强调色混画布，第 8 条 override），零皮肤 CSS 成本让命令与路径贴合月落气质。
 - **暗色描边 α 提升（关闭 backlog B13）**：`BORDER_ALPHA_OVERRIDES` 将暗色 `border-l1..l4` 上调一档（0.10 / 0.17 / 0.22 / 0.28，`border-l1` 仍满足 ≤ 1.5 发丝线契约），卡片与输入区轮廓更清晰。

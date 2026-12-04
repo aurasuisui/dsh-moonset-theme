@@ -112,7 +112,7 @@ Moonset 向官方主题系统注册 `moonset-light` 与 `moonset-dark` 两个主
   代码与未知工具=强调色兜底、失败=错误色；工具名与参数格子各自取同族混色（65% / 25%），
   失败行只上色不加粗。
 - **一体外壳与玻璃材质三面**：Windows 标题条（`94% sidebar-fill`，与原生窗控带无缝一致）和左侧栏（`88% sidebar-fill` 微透 + 1 px 右缘细线，不加 `backdrop-filter`，`全透` 档仍保持透明）连成一体外壳；输入卡改用 `--dsw-specific-input-major` 76% + 14% 顶部高光 + `border-l2` 外环兼顾通透与可读性；会话 header 去掉顶边刀痕，改为自上而下 `82% → 58%` 云雾渐变 + `border-l2` 柔和底边。材质画在 `::before` 平面上、`z-index: -1` + `isolation: isolate`，容器本体不绘制，所以模糊采样到的是面**之后**的内容。
-- **header 悬浮与滚动区柔边**：header 抬到正文之上（`z-index: 8`），滚动体上移一个 header 高、正文起点再用 padding 推回 header 下沿 12 px 处，于是消息从 header 背后滚过去并被糊住；滚动体上下附带 `mask-image` alpha 柔边，消除底部统计条与正文撞字并柔化进入 header 的边缘文字。header 高度是运行时实测的（有限次重试），实测失败回落宿主最小高度 76 px。
+- **header 悬浮、顶部柔边与输入卡底栏一体**：header 抬到正文之上（`z-index: 8`），滚动体上移一个 header 高、正文起点再用 padding 推回 header 下沿 12 px 处，于是消息从 header 背后滚过去并被糊住；滚动体顶部附带 `28px` `mask-image` 柔边（底部保留满不透明度，以免把随附在滚动容器底部的统计条淡出），同时通过纯 CSS 把会话统计 / token 用量 / 上下文条收进输入卡玻璃面底部（1 px 细线分隔），消除统计条与正文撞字。header 高度是运行时实测的（有限次重试），实测失败回落宿主最小高度 76 px。
 - **回合导航轨染色**：保留宿主自己的 20×2 刻度与 `scaleX` 状态阶梯，只换颜色——当前项
   琥珀 + 4 px 光晕，前后各一项 55%、各两项 28% 过渡，悬停预览（`aria-describedby`）用同一套；
   宿主那 140 ms 过渡是**扩写**（保留 `transform` 与 `background-color`，只加 `box-shadow`）。

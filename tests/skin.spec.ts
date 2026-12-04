@@ -125,17 +125,17 @@ const CANVAS = '--dsw-alias-bg-base'
  * material declarations (measured 104 → 114, i.e. +10 lines for the sidebar and
  * the Windows caption strip). The architecture doc §11.5 carries the same number.
  */
-const SHEET_BUDGET = 216
+const SHEET_BUDGET = 228
 
 /**
  * Rule blocks in the default sheet: nine through 0.1.2, sixteen since 0.1.3 M2b
  * (two cell rules, four class blocks and the failed-step rule on top of the
  * nine the 0.1.2 sheet shipped), twenty-one since 0.1.4 M3, twenty-six since
  * 0.1.5, thirty-five in the final 0.1.5 sheet, forty with 0.1.6 R4, and
- * forty-two since 0.1.12 (unified shell adds dedicated card::before fill and
- * paint-only sidebar shell integration).
+ * forty-four since 0.1.12 (unified shell + stats dock tucked inside the
+ * composer card).
  */
-const SHEET_RULES = 42
+const SHEET_RULES = 44
 
 /**
  * The 0.1.1 + 0.1.3 half of the sheet, restated verbatim.
@@ -304,7 +304,7 @@ const EXPECTED_GLASS_CSS = [
   '  position: relative; z-index: 0;',
   '  margin-top: calc(-1 * var(--dsh-moonset-header-h, 76px));',
   '  padding-top: calc(var(--dsh-moonset-header-h, 76px) + 12px);',
-  '  mask-image: linear-gradient(180deg, transparent 0px, var(--dsw-static-neutral-1000) 28px, var(--dsw-static-neutral-1000) calc(100% - 44px), transparent calc(100% - 8px));',
+  '  mask-image: linear-gradient(180deg, transparent 0px, var(--dsw-static-neutral-1000) 28px);',
   '}',
   "/* M5/0.1.5 G1: the banner pins below the header. Chromium resolves a sticky",
   "   offset against the scroller's CONTENT box, so the float's padding (header-h",
@@ -312,6 +312,19 @@ const EXPECTED_GLASS_CSS = [
   '   at H=76). Give the 12px air back — `top: -12px` — and the gap is 0. */',
   "html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-conversation-scroll] :has(> [data-code-block-banner]) {",
   '  top: -12px;',
+  '}',
+  '/* 0.1.12: tuck the session stats / context meter into the bottom of the',
+  '   glass composer card so scrolling transcript never collides with them. */',
+  "html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-composer-card]:has(+ [data-composer-dock]:has(svg)) {",
+  '  padding-bottom: calc(32px + var(--dsh-content-font-delta-secondary, 0px));',
+  '}',
+  "html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-composer-dock]:has(svg) {",
+  '  position: relative; z-index: 1; box-sizing: border-box;',
+  '  width: 100%; max-width: var(--dsh-composer-card-max-width);',
+  '  margin-top: calc(-32px - var(--dsh-content-font-delta-secondary, 0px));',
+  '  margin-bottom: 6px;',
+  '  padding-top: 5px; padding-bottom: 5px; padding-inline: 16px;',
+  '  box-shadow: inset 0 1px 0 var(--dsw-alias-border-l1);',
   '}',
 ].join('\n')
 
@@ -764,7 +777,7 @@ describe('skinCss — the whitelisted rules', () => {
     // Three faces + the float + the banner offset: 49 lines measured (planes + the
     // header edge + the strip + the faces + the float pair + the banner rule; the
     // sidebar face and its scheme-split base left with M6).
-    expect(css.slice(glassStart, colourStart).split('\n').length).toBeLessThanOrEqual(64)
+    expect(css.slice(glassStart, colourStart).split('\n').length).toBeLessThanOrEqual(74)
     // 0.1.5's colour segment: three entries, 13 lines measured (0.1.5 shipped 11;
     // R1 gave the card a surface + an inset ring, one line more) — still inside a
     // 14-line ceiling for this three-entry block. 0.1.6 only re-points the card's
@@ -796,19 +809,23 @@ describe('skinCss — the whitelisted rules', () => {
     // Comments are stripped first: the G1 note SPELLS the bug (it quotes `top: H`),
     // and the order list below counts declarations, not prose.
     const material = css.slice(glassStart, colourStart).replace(/\/\*[\s\S]*?\*\//g, '')
-    expect(material.match(/\b(?:display|grid|flex|width|height|margin|padding|overflow)\s*:/g) ?? []).toEqual([])
+    expect(material.match(/\b(?:display|grid|flex|height|margin|padding|overflow)\s*:/g) ?? []).toEqual([])
     // Order is the segment's own, declaration by declaration: the planes rule
     // (`position: absolute; inset: 0; z-index: -1`), the faces rule
-    // (`position: relative`), then the M4 float (`z-index: 8` on the header, the
-    // shifted scroll body's `margin-top`/`padding-top`). Anything else — a
-    // width, a display, an overflow — still fails the assertion above.
-    expect(material.match(/\b(?:position|inset|z-index|margin-top|padding-top|top)\s*:/g) ?? []).toEqual([
+    // (`position: relative`), the M4 float (`z-index: 8` on the header, the
+    // shifted scroll body's `margin-top`/`padding-top`), the banner offset, and
+    // the 0.1.12 dock-in-card pair. Anything else — a display, height, or
+    // overflow — still fails the assertion above.
+    expect(material.match(/\b(?:position|inset|z-index|margin-top|margin-bottom|padding-top|padding-bottom|padding-inline|top|width|max-width|box-sizing)\s*:/g) ?? []).toEqual([
       // the planes rule, then the faces rule, then the float pair, then the banner
       'position:', 'inset:', 'z-index:',
       'position:',
       'z-index:',
       'position:', 'z-index:', 'margin-top:', 'padding-top:',
       'top:',
+      // 0.1.12 dock-in-card rules
+      'padding-bottom:',
+      'position:', 'z-index:', 'box-sizing:', 'width:', 'max-width:', 'margin-top:', 'margin-bottom:', 'padding-top:', 'padding-bottom:', 'padding-inline:',
     ])
     // The float's two lengths are ONE formula: the padding cancels the margin and
     // leaves 12px of breathing, so a wrong measured height can only change how
@@ -2774,9 +2791,11 @@ describe('0.1.4 玻璃材质 — 三面共用一份材质', () => {
     const hosts = css.slice(css.indexOf(header + ' {'), css.indexOf('}', css.indexOf(header + ' {')) + 1)
     expect(hosts).toContain('background: transparent')
     // The host's 0.5px border-bottom is NOT touched: nothing here writes a
-    // border (and nothing writes width/height/margin/padding either).
+    // border (and nothing writes height/margin/padding/overflow either; faces
+    // rule stays completely layout-free).
     expect(css).not.toMatch(/\bborder(?:-bottom)?\s*:/)
-    expect(css).not.toMatch(/\b(?:width|height|margin|padding|overflow)\s*:/)
+    expect(hosts).not.toMatch(/\b(?:width|height|margin|padding|overflow)\s*:/)
+    expect(css).not.toMatch(/\b(?:height|margin|padding|overflow)\s*:/)
   })
 
   it('draws the header\'s own bottom edge on the PLANE without a top seam', () => {
@@ -2860,13 +2879,13 @@ describe('0.1.4 玻璃材质 — 三面共用一份材质', () => {
     const rule = css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at))
     const declarations = rule.split(';').map((part) => part.trim()).filter(Boolean)
     // Five declarations: stacking slot, margin/padding float pair, and the
-    // 0.1.12 top/bottom alpha mask fade (softens tab-adjacent text and bottom status overlap).
+    // 0.1.12 top-only alpha mask fade (softens tab-adjacent text without fading sticky dock).
     expect(declarations).toHaveLength(5)
     expect(declarations[0]).toBe('position: relative')
     expect(declarations[1]).toBe('z-index: 0')
     expect(declarations[2]).toBe('margin-top: calc(-1 * var(--dsh-moonset-header-h, 76px))')
     expect(declarations[3]).toBe('padding-top: calc(var(--dsh-moonset-header-h, 76px) + 12px)')
-    expect(declarations[4]).toBe('mask-image: linear-gradient(180deg, transparent 0px, var(--dsw-static-neutral-1000) 28px, var(--dsw-static-neutral-1000) calc(100% - 44px), transparent calc(100% - 8px))')
+    expect(declarations[4]).toBe('mask-image: linear-gradient(180deg, transparent 0px, var(--dsw-static-neutral-1000) 28px)')
     // The guard: the shift is gated on our two root attributes AND the active
     // phase, so hero/blank/settling screens keep the host's flow untouched.
     expect(css).toContain("html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-conversation-scroll] {")
@@ -3733,10 +3752,25 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     }
   })
 
-  it('0.1.12 unified shell keeps scope all transparent and fades scroll edges', () => {
+  it('0.1.12 unified shell keeps scope all transparent and fades scroll top edge', () => {
     const allCss = skinCss({ scope: 'all' })
     expect(allCss).toContain("#root [data-slot='sidebar'] > div {\n  background-color: transparent;")
     expect(allCss.slice(allCss.indexOf('/* 0.1.4 glass'))).not.toContain('sidebar-fill) 88%')
-    expect(allCss).toContain('mask-image: linear-gradient(180deg, transparent 0px')
+    expect(allCss).toContain('mask-image: linear-gradient(180deg, transparent 0px, var(--dsw-static-neutral-1000) 28px)')
+    expect(allCss).not.toContain('mask-image: linear-gradient(180deg, transparent 0px, var(--dsw-static-neutral-1000) 28px, var(--dsw-static-neutral-1000) calc(100%')
+  })
+
+  it('0.1.12 tucks the stats dock inside the glass composer card without breaking mask or clicks', () => {
+    const css = skinCss()
+    expect(css).toContain("[data-phase='active'] [data-composer-card]:has(+ [data-composer-dock]:has(svg)) {")
+    expect(css).toContain('padding-bottom: calc(32px + var(--dsh-content-font-delta-secondary, 0px));')
+    expect(css).toContain("[data-phase='active'] [data-composer-dock]:has(svg) {")
+    expect(css).toContain('margin-top: calc(-32px - var(--dsh-content-font-delta-secondary, 0px));')
+    expect(css).toContain('box-shadow: inset 0 1px 0 var(--dsw-alias-border-l1);')
+    expect(css).toContain('position: relative; z-index: 1; box-sizing: border-box;')
+    expect(css).not.toContain('border-top:')
+
+    const noGlass = skinCss({ glass: false })
+    expect(noGlass).not.toContain('[data-composer-dock]')
   })
 })
