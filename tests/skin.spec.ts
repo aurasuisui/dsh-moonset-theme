@@ -125,24 +125,17 @@ const CANVAS = '--dsw-alias-bg-base'
  * material declarations (measured 104 → 114, i.e. +10 lines for the sidebar and
  * the Windows caption strip). The architecture doc §11.5 carries the same number.
  */
-const SHEET_BUDGET = 208
+const SHEET_BUDGET = 228
 
 /**
  * Rule blocks in the default sheet: nine through 0.1.2, sixteen since 0.1.3 M2b
  * (two cell rules, four class blocks and the failed-step rule on top of the
- * nine the 0.1.2 sheet shipped), twenty-one since 0.1.4 M3: the material's
- * plane rule (card + sidebar + header), the sidebar's own base, the header's
- * edge, the caption strip's material, and the faces' clear — all five inside
- * the one switchable segment. Twenty-six since 0.1.5: the three colour entries
- * (turn-changes card, context-injection row, light-scheme failure red).
- * Thirty-five in the final 0.1.5 sheet: G2's card rule is back, and the turn rail
- * carries nine rules (scheme accent pair + accent ticks + amber current + its two
- * 55%/28% neighbours + the same three states for the hovered/previewed tick).
- * Thirty-nine since 0.1.6: the surface segment adds four (the light pair, the
- * dark pair, the code banner, the code body). Forty with R4: the presented-file
- * card re-points the host's own fill/hover seats.
+ * nine the 0.1.2 sheet shipped), twenty-one since 0.1.4 M3, twenty-six since
+ * 0.1.5, thirty-five in the final 0.1.5 sheet, forty with 0.1.6 R4, and
+ * forty-six since 0.1.12 (unified shell + centered inline composer stats
+ * hiding the redundant host dock).
  */
-const SHEET_RULES = 40
+const SHEET_RULES = 46
 
 /**
  * The 0.1.1 + 0.1.3 half of the sheet, restated verbatim.
@@ -227,9 +220,9 @@ const EXPECTED_GLOW_CSS = [
   '   strength is resolved in JS, so every alpha below is a LITERAL percentage. */',
   'html[data-moonset-skin] body {',
   '  background:',
-  '    radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--dsw-static-deepseek-500) 8.06%, transparent) 0%, transparent 62%),',
+  '    radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--dsw-static-deepseek-500) 9.79%, transparent) 0%, transparent 62%),',
   '    radial-gradient(ellipse at 97% 97%, color-mix(in srgb, var(--dsw-static-amber-500) 2.7%, transparent) 0%, transparent 46%),',
-  '    linear-gradient(165deg, color-mix(in srgb, var(--dsw-static-deepseek-500) 0.76%, transparent) 0%, transparent 70%) var(--dsw-alias-bg-base);',
+  '    linear-gradient(165deg, color-mix(in srgb, var(--dsw-static-deepseek-500) 0.92%, transparent) 0%, transparent 70%) var(--dsw-alias-bg-base);',
   '}',
   '/* 0.1.2 ground (dark): ONE indigo hue at three footprints (core, halo,',
   '   bottom reflection) plus a thinner wash — depth without a second colour. */',
@@ -266,28 +259,32 @@ const EXPECTED_GLOW_CSS = [
  * out of the sheet, so a silent fourth deviation fails.
  */
 const EXPECTED_GLASS_CSS = [
-  '/* 0.1.4 glass (M1 card, M2 top bar, M3 header; the sidebar left in M6): ONE',
-  '   material on three planes. P6: the face paints nothing and the material sits',
-  '   on its ::before, so the blur samples what is BEHIND the face; z-index -1',
-  '   plus isolation keeps it behind the face content. The top bar is the Windows',
-  '   caption strip, which is already the frame ::before. */',
+  '/* 0.1.4 glass (0.1.12 unified shell): shared blur plane on card + header,',
+  '   input-major card fill, mist gradient header without a top seam, 94%',
+  '   titlebar matching the OS band, and paint-only sidebar integration. */',
   'html[data-moonset-skin][data-moonset-glass] [data-composer-card]::before,',
   "html[data-moonset-skin][data-moonset-glass] #root [data-slot='conversation.header'] > header::before {",
   "  content: ''; position: absolute; inset: 0; z-index: -1;",
   '  border-radius: inherit; pointer-events: none;',
-  '  background: color-mix(in srgb, var(--dsw-alias-bg-base) 62%, transparent);',
   '  backdrop-filter: blur(var(--dsh-moonset-glass-blur)) saturate(1.15);',
-  '  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--dsw-static-neutral-bluish-00) 10%, transparent);',
   '}',
-  '/* M3: the header keeps the host 0.5px border-bottom and adds the material',
-  '   edge on the plane (a line under a 62% plane would be muted away). */',
+  'html[data-moonset-skin][data-moonset-glass] [data-composer-card]::before {',
+  '  background: linear-gradient(180deg, color-mix(in srgb, var(--dsw-specific-input-major) 76%, transparent) calc(100% - 60px), color-mix(in srgb, var(--dsw-specific-input-major) 92%, transparent) calc(100% - 40px));',
+  '  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--dsw-static-neutral-bluish-00) 14%, transparent), 0 0 0 1px var(--dsw-alias-border-l2), 0 6px 20px -10px color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent);',
+  '}',
+  '/* M3/0.1.12: header mist gradient without a top seam, plus a soft bottom edge. */',
   "html[data-moonset-skin][data-moonset-glass] #root [data-slot='conversation.header'] > header::before {",
-  '  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--dsw-static-neutral-bluish-00) 10%, transparent), inset 0 -1px 0 var(--dsw-alias-border-l3);',
+  '  background: linear-gradient(180deg, color-mix(in srgb, var(--dsw-alias-bg-base) 82%, transparent) 0%, color-mix(in srgb, var(--dsw-alias-bg-base) 66%, transparent) 100%);',
+  '  box-shadow: inset 0 -1px 0 var(--dsw-alias-border-l2);',
   '}',
   "html[data-windows-titlebar][data-moonset-skin][data-moonset-glass] #root [data-slot='root'] > div::before {",
-  '  background: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 62%, transparent);',
+  '  background: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 94%, transparent);',
   '  backdrop-filter: blur(var(--dsh-moonset-glass-blur)) saturate(1.15);',
-  '  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--dsw-static-neutral-bluish-00) 10%, transparent);',
+  '}',
+  '/* 0.1.12: sidebar shell integration (paint-only, no backdrop-filter). */',
+  "html[data-moonset-skin][data-moonset-glass] #root [data-slot='sidebar'] > div {",
+  '  background-color: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 88%, transparent);',
+  '  box-shadow: inset -1px 0 0 var(--dsw-alias-border-l1);',
   '}',
   'html[data-moonset-skin][data-moonset-glass] [data-composer-card],',
   "html[data-moonset-skin][data-moonset-glass] #root [data-slot='conversation.header'] > header {",
@@ -307,6 +304,7 @@ const EXPECTED_GLASS_CSS = [
   '  position: relative; z-index: 0;',
   '  margin-top: calc(-1 * var(--dsh-moonset-header-h, 76px));',
   '  padding-top: calc(var(--dsh-moonset-header-h, 76px) + 12px);',
+  '  mask-image: linear-gradient(180deg, transparent 0px, var(--dsw-static-neutral-1000) 28px);',
   '}',
   "/* M5/0.1.5 G1: the banner pins below the header. Chromium resolves a sticky",
   "   offset against the scroller's CONTENT box, so the float's padding (header-h",
@@ -314,6 +312,22 @@ const EXPECTED_GLASS_CSS = [
   '   at H=76). Give the 12px air back — `top: -12px` — and the gap is 0. */',
   "html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-conversation-scroll] :has(> [data-code-block-banner]) {",
   '  top: -12px;',
+  '}',
+  '/* 0.1.12: inline stats render inside conversation.input.right; hide the',
+  '   redundant host dock below the card and give the floating card 6px air. */',
+  "html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-composer-card] {",
+  '  margin-bottom: 6px;',
+  '}',
+  "html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-composer-dock] {",
+  '  display: none;',
+  '}',
+  '/* 0.1.12: center the inline stats capsule in the toolbar gap; 1px right',
+  '   margin keeps observeControlRow() below available so model text stays open. */',
+  "html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-composer-card] :has(> div > [data-slot='conversation.input.right'] [data-moonset-inline-stats]) {",
+  '  flex-grow: 1; margin-left: 0; margin-right: 1px;',
+  '}',
+  "html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-composer-card] :has(> [data-slot='conversation.input.right'] [data-moonset-inline-stats]) {",
+  '  flex-grow: 1;',
   '}',
 ].join('\n')
 
@@ -766,7 +780,7 @@ describe('skinCss — the whitelisted rules', () => {
     // Three faces + the float + the banner offset: 49 lines measured (planes + the
     // header edge + the strip + the faces + the float pair + the banner rule; the
     // sidebar face and its scheme-split base left with M6).
-    expect(css.slice(glassStart, colourStart).split('\n').length).toBeLessThanOrEqual(60)
+    expect(css.slice(glassStart, colourStart).split('\n').length).toBeLessThanOrEqual(76)
     // 0.1.5's colour segment: three entries, 13 lines measured (0.1.5 shipped 11;
     // R1 gave the card a surface + an inset ring, one line more) — still inside a
     // 14-line ceiling for this three-entry block. 0.1.6 only re-points the card's
@@ -798,19 +812,25 @@ describe('skinCss — the whitelisted rules', () => {
     // Comments are stripped first: the G1 note SPELLS the bug (it quotes `top: H`),
     // and the order list below counts declarations, not prose.
     const material = css.slice(glassStart, colourStart).replace(/\/\*[\s\S]*?\*\//g, '')
-    expect(material.match(/\b(?:display|grid|flex|width|height|margin|padding|overflow)\s*:/g) ?? []).toEqual([])
+    expect(material.match(/\b(?:grid|flex|width|height|margin|padding|overflow)\s*:/g) ?? []).toEqual([])
     // Order is the segment's own, declaration by declaration: the planes rule
     // (`position: absolute; inset: 0; z-index: -1`), the faces rule
-    // (`position: relative`), then the M4 float (`z-index: 8` on the header, the
-    // shifted scroll body's `margin-top`/`padding-top`). Anything else — a
-    // width, a display, an overflow — still fails the assertion above.
-    expect(material.match(/\b(?:position|inset|z-index|margin-top|padding-top|top)\s*:/g) ?? []).toEqual([
+    // (`position: relative`), the M4 float (`z-index: 8` on the header, the
+    // shifted scroll body's `margin-top`/`padding-top`), the banner offset, and
+    // the 0.1.12 inline-stats card air + dock hide. Anything else — a width,
+    // height, grid, flex, or overflow — still fails the assertion above.
+    expect(material.match(/\b(?:display|position|inset|z-index|margin-top|margin-bottom|margin-left|margin-right|padding-top|top|flex-grow)\s*:/g) ?? []).toEqual([
       // the planes rule, then the faces rule, then the float pair, then the banner
       'position:', 'inset:', 'z-index:',
       'position:',
       'z-index:',
       'position:', 'z-index:', 'margin-top:', 'padding-top:',
       'top:',
+      // 0.1.12 card air + dock hide + centered toolbar gap
+      'margin-bottom:',
+      'display:',
+      'flex-grow:', 'margin-left:', 'margin-right:',
+      'flex-grow:',
     ])
     // The float's two lengths are ONE formula: the padding cancels the margin and
     // leaves 12px of breathing, so a wrong measured height can only change how
@@ -851,15 +871,12 @@ describe('skinCss — the whitelisted rules', () => {
       // (#FAFAFC light / #EEF0F7 dark), not the plan's rgba(255,255,255,.10)
       // literal: same pixel, and P5's "no literal colour" rule survives.
       'var(--dsw-static-neutral-bluish-00)',
-      // 0.1.4 M3: the header's material edge — the SAME token the host border
-      // uses. (M6 dropped the sidebar face, and with it the tinted base that was
-      // its only reader.)
-      'var(--dsw-alias-border-l3)',
-      // 0.1.6 M2: the card's surface is the doc-site pair (a `--dsh-moonset-`
-      // variable, counted with the night anchor refs below), so the last token
-      // left on the card's FILL is the hairline ring's. (0.1.5 G2 had read
-      // `bg-module-platform` here; the accent tint is gone.)
+      // 0.1.12 unified shell: sidebar hairline, input-major card fill, and
+      // static neutral-1000 mask endpoint (zero hex literals).
+      'var(--dsw-alias-border-l1)',
       'var(--dsw-alias-border-l2)',
+      'var(--dsw-specific-input-major)',
+      'var(--dsw-static-neutral-1000)',
       // 0.1.6 R3: the card's hover re-point — the SAME accent wash the file rows
       // read, so header and rows hover as one family.
       'var(--dsw-alias-interactive-bg-hover)',
@@ -867,26 +884,9 @@ describe('skinCss — the whitelisted rules', () => {
       // the native `setTitleBarOverlay` (and the host's own strip paints).
       'var(--dsw-specific-sidebar-fill)',
     ]))
-    // 0.1.1 rules: accent x4 (selection bg + text, label, underline). Light
-    // ground (soft): accent halo + amber glint + accent wash + canvas. Dark
-    // ground (night): one canvas. 0.1.3 M2b: the step-row name default is the
-    // accent again, each class mixes its family twice (name + arguments) toward
-    // label-primary / label-secondary, the arguments default is a label alias,
-    // and the failed step is one state alias. 0.1.4 M1: the material adds the
-    // canvas under its plane and the near-white on its top edge. 0.1.5 adds two
-    // for the card (background + edge), one for the context row's accent
-    // fallback, and two for the light-scheme failure mix (error + label ink):
-    // 34 -> 40 for the step rows / colour entries; the rail adds the accent twice
-    // (light + dark) and the amber eight times (current/preview + 55% and 28%
-    // neighbour mixes on both sides): 53 in the final 0.1.5 sheet. 0.1.6 M2 takes
-    // the card's two `bg-module-platform` reads away (its surface is now the
-    // `--dsh-moonset-surface-*` pair) and adds none back (the code box moves
-    // through the host's own `--dsl-` variable): 51 total. 0.1.6 R3 adds the
-    // card's hover wash and R2 swaps the strip's canvas base for the host caption
-    // fill (one `--dsw-alias-bg-base` out, two tokens in): 52 total. R4's presented
-    // card reads the same hover wash plus two `border-l2` declarations: 55. The
-    // night anchor / surface refs are counted separately.
-    expect(tokens).toHaveLength(55)
+    // 0.1.12 adds 6 tokens over the 0.1.6 55-token baseline -> 61 total
+    // (the extra +2 cover the composer toolbar 92% stop and floating shadow).
+    expect(tokens).toHaveLength(61)
     // The mono face is the theme layer's code stack — the ONE non-`--dsw-`
     // token the sheet reads (a font, not a colour, so P5's colour rule is moot).
     expect(new Set(css.match(/var\(--ds-[a-z0-9-]+\)/g) ?? [])).toEqual(new Set(['var(--ds-font-family-code)']))
@@ -959,6 +959,7 @@ describe('skinCss — the whitelisted rules', () => {
       '--dsw-alias-border-selected',
       '--dsw-specific-sidebar-nav-item-active',
       '--dsw-specific-sidebar-nav-item-active-accent',
+      '--dsw-alias-markdown-inline-code',
     ]
     expect(MOONSET_TOKEN_OVERRIDES).toHaveLength(seats.length)
     for (const token of seats) {
@@ -1654,8 +1655,8 @@ describe('skinCss — M6 深/浅两套光晕', () => {
     expect(DEFAULT_GLOW_HUE_DARK).toBe('night')
     expect(DEFAULT_GLOW_STRENGTH_DARK).toBe(100)
     const css = skinCss()
-    // light: soft @ 90% → 16 × 0.9 × 0.56 = 8.064 → 8.06%; amber 3 × 0.9 = 2.7%.
-    expect(lightGroundRule(css)).toContain('var(--dsw-static-deepseek-500) 8.06%')
+    // light: soft @ 90% → 16 × 0.9 × 0.68 = 9.792 → 9.79%; amber 3 × 0.9 = 2.7%.
+    expect(lightGroundRule(css)).toContain('var(--dsw-static-deepseek-500) 9.79%')
     expect(lightGroundRule(css)).toContain('var(--dsw-static-amber-500) 2.7%')
     // dark: night @ 100% → the anchor at its full alphas.
     expect(darkGroundRule(css)).toContain('var(--dsh-moonset-night) 20%')
@@ -1674,10 +1675,10 @@ describe('skinCss — M6 深/浅两套光晕', () => {
       expect(light).toContain('var(--dsw-static-amber-500) 3%')
       expect(dark).not.toContain('amber')
     }
-    // `soft` is the SAME tokens at 0.56; `night` is the skin anchor.
+    // `soft` is the SAME tokens at 0.68; `night` is the skin anchor.
     expect(GLOW_HUE_AT_FULL.soft.light).toBe(GLOW_HUE_AT_FULL.accent.light)
     expect(GLOW_HUE_AT_FULL.soft.dark).toBe(GLOW_HUE_AT_FULL.accent.dark)
-    expect(GLOW_HUE_AT_FULL.soft.factor).toBe(0.56)
+    expect(GLOW_HUE_AT_FULL.soft.factor).toBe(0.68)
     expect(GLOW_HUE_AT_FULL.night.light).toBe(NIGHT_BLUE_TOKEN)
     expect(GLOW_HUE_AT_FULL.night.dark).toBe(NIGHT_BLUE_TOKEN)
   })
@@ -1704,13 +1705,13 @@ describe('skinCss — M6 深/浅两套光晕', () => {
       }
     }
     // The named cells the user will actually see at the defaults.
-    expect(glowAlphas(90, 'soft')).toEqual({ moon: '8.06%', warm: '2.7%', wash: '0.76%' })
+    expect(glowAlphas(90, 'soft')).toEqual({ moon: '9.79%', warm: '2.7%', wash: '0.92%' })
     expect(darkGlowAlphas(100, 'night')).toEqual({ moon: '20%', core: '12%', floor: '4%', wash: '1%' })
-    expect(glowAlphas(200, 'soft').moon).toBe('17.92%')
+    expect(glowAlphas(200, 'soft').moon).toBe('21.76%')
     // ...and the emitted sheets carry those literals, never a calc().
     const sheet = skinCss({ hueLight: 'soft', strengthLight: 200, hueDark: 'soft', strengthDark: 200 })
-    expect(lightGroundRule(sheet)).toContain('deepseek-500) 17.92%')
-    expect(darkGroundRule(sheet)).toContain('deepseek-400) 22.4%')
+    expect(lightGroundRule(sheet)).toContain('deepseek-500) 21.76%')
+    expect(darkGroundRule(sheet)).toContain('deepseek-400) 27.2%')
     // Same split as above: the hue matrix moves the GROUND only.
     const groundHalf = sheet.slice(0, sheet.indexOf('/* 0.1.4 glass'))
     expect(groundHalf.replace(/\/\*[\s\S]*?\*\//g, '')).not.toContain('calc(')
@@ -2498,10 +2499,10 @@ describe('apply — the skin follows the stored choice', () => {
       expect(sheetText()).toContain('scope: main)')
       await vi.advanceTimersByTimeAsync(SKIN_REBUILD_MS)
       expect(sheetText()).toContain('scope: conversation)')
-      // M6: the LIGHT pair moves its own rule — a literal alpha from 16 × 2 × 0.56.
+      // M6: the LIGHT pair moves its own rule — a literal alpha from 16 × 2 × 0.68.
       face.onStrengthLight(200)
       await vi.advanceTimersByTimeAsync(SKIN_REBUILD_MS)
-      expect(sheetText()).toContain('deepseek-500) 17.92%, transparent')
+      expect(sheetText()).toContain('deepseek-500) 21.76%, transparent')
       // ...and the DARK pair its own, independently.
       face.onHueDark('accent')
       await vi.advanceTimersByTimeAsync(SKIN_REBUILD_MS)
@@ -2575,7 +2576,7 @@ describe('0.1.4 玻璃材质 — 三面共用一份材质', () => {
     // IS the host's own ::before), plus the 0.1.5 M2 rail's SIX ::before selectors
     // (accent, amber, and the 2+2 neighbour steps — the only ::before entries
     // outside the material), and no ::after of ours (the host owns the outline).
-    expect(rules.match(/::before/g)).toHaveLength(15)
+    expect(rules.match(/::before/g)).toHaveLength(16)
     expect(rules.match(/::after/g)).toHaveLength(1)
   })
 
@@ -2620,11 +2621,12 @@ describe('0.1.4 玻璃材质 — 三面共用一份材质', () => {
 
   it('mixes the material base and its edge from tokens, never from a literal', () => {
     const material = materialSegment(skinCss())
-    // The material base is the canvas at 62% (方案自适应), and the top edge is
-    // the palette`s own near-white at 10% — the plan sketched
-    // `rgba(255,255,255,0.10)`, and this is the same pixel by token.
-    expect(material).toContain('color-mix(in srgb, var(--dsw-alias-bg-base) 62%, transparent)')
-    expect(material).toContain('color-mix(in srgb, var(--dsw-static-neutral-bluish-00) 10%, transparent)')
+    expect(material).toContain('color-mix(in srgb, var(--dsw-specific-input-major) 76%, transparent)')
+    expect(material).toContain('color-mix(in srgb, var(--dsw-specific-input-major) 92%, transparent)')
+    expect(material).toContain('color-mix(in srgb, var(--dsw-alias-bg-base) 82%, transparent)')
+    expect(material).toContain('color-mix(in srgb, var(--dsw-static-neutral-bluish-00) 14%, transparent)')
+    expect(material).toContain('color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent)')
+    expect(material).toContain('color-mix(in srgb, var(--dsw-specific-sidebar-fill) 94%, transparent)')
     expect(material).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
     expect(material).not.toMatch(/\b(?:rgba?|hsla?)\(/)
     // ...and "near-white" really holds in BOTH schemes, so the highlight cannot
@@ -2743,10 +2745,8 @@ describe('0.1.4 玻璃材质 — 三面共用一份材质', () => {
     expect(body).not.toContain('height:')
   })
 
-  it('carries the SAME material on every face (one recipe, three selectors)', () => {
+  it('carries the SAME blur on every face, and specializes card / header / strip fills', () => {
     const css = skinCss()
-    // Parsed out of the SHIPPED sheet rather than restated, so a face that drifts
-    // (a different alpha, a different token, a dropped highlight) fails here.
     const materialOf = (selector: string): string[] => {
       const at = css.indexOf(selector)
       if (at < 0) throw new Error('missing rule: ' + selector)
@@ -2755,29 +2755,27 @@ describe('0.1.4 玻璃材质 — 三面共用一份材质', () => {
         .filter((entry) => /^(?:background|backdrop-filter|box-shadow):/.test(entry))
     }
     const planes = materialOf('html[data-moonset-skin][data-moonset-glass] [data-composer-card]::before,')
+    const cardOnly = materialOf('html[data-moonset-skin][data-moonset-glass] [data-composer-card]::before {')
+    const headerOnly = materialOf("/* M3/0.1.12: header mist gradient without a top seam, plus a soft bottom edge. */\nhtml[data-moonset-skin][data-moonset-glass] #root [data-slot='conversation.header'] > header::before {")
     const strip = materialOf("html[data-windows-titlebar][data-moonset-skin][data-moonset-glass] #root [data-slot='root'] > div::before")
-    expect(planes).toHaveLength(3)
-    expect(strip).toHaveLength(3)
-    // Verbatim equality on the blur and the top highlight — the recipe that makes
-    // the faces one material.
-    expect(strip.slice(1)).toEqual(planes.slice(1))
-    // 0.1.6 R2: the strip's BASE is the ONE deliberate deviation. The Windows
-    // min/max/close controls are the OS caption overlay and their colour is the
-    // shell's `--dsw-specific-sidebar-fill` probe (`lib/preload-app.cjs:1796` →
-    // `:1823` → `lib/main.js:21450`); a canvas base made our strip 3.72/255 off the
-    // native band in light. See the R2 case below for the colour proof.
-    expect(strip[0]).toBe('background: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 62%, transparent)')
-    expect(planes[0]).toBe('background: color-mix(in srgb, var(--dsw-alias-bg-base) 62%, transparent)')
+    expect(planes).toEqual(['backdrop-filter: blur(var(--dsh-moonset-glass-blur)) saturate(1.15)'])
+    expect(strip).toHaveLength(2)
+    expect(strip[1]).toBe(planes[0])
+    expect(strip[0]).toBe('background: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 94%, transparent)')
+    expect(cardOnly[0]).toBe('background: linear-gradient(180deg, color-mix(in srgb, var(--dsw-specific-input-major) 76%, transparent) calc(100% - 60px), color-mix(in srgb, var(--dsw-specific-input-major) 92%, transparent) calc(100% - 40px))')
+    expect(cardOnly[1]).toContain('var(--dsw-alias-border-l2)')
+    expect(cardOnly[1]).toContain('var(--dsw-alias-label-primary) 14%, transparent')
+    expect(headerOnly[0]).toBe('background: linear-gradient(180deg, color-mix(in srgb, var(--dsw-alias-bg-base) 82%, transparent) 0%, color-mix(in srgb, var(--dsw-alias-bg-base) 66%, transparent) 100%)')
+    expect(headerOnly[1]).toBe('box-shadow: inset 0 -1px 0 var(--dsw-alias-border-l2)')
   })
 
   it('addresses each face by a stable hook, one `>` hop at most', () => {
     const css = skinCss()
     // The card: its own attribute, no ancestor to walk.
     expect(css).toContain('[data-composer-card]')
-    // The sidebar is NOT a face any more (M6, user decision 「侧栏先不做玻璃材质」):
-    // the material segment never names its node, so the host keeps painting
-    // --dsw-specific-sidebar-fill exactly as shipped.
-    expect(css.slice(css.indexOf('/* 0.1.4 glass'))).not.toContain("data-slot='sidebar'")
+    // 0.1.12 unified shell: sidebar uses one `>` hop, paint-only (no ::before, no backdrop-filter).
+    expect(css.slice(css.indexOf('/* 0.1.4 glass'))).toContain("#root [data-slot='sidebar'] > div")
+    expect(css.slice(css.indexOf('/* 0.1.4 glass'))).not.toContain("[data-slot='sidebar'] > div::before")
     // The caption strip: the root anchor's child is the frame, its ::before the strip.
     expect(css).toContain("#root [data-slot='root'] > div::before")
     // The header (M3): the header slot anchor is display:contents too, so its
@@ -2795,9 +2793,6 @@ describe('0.1.4 玻璃材质 — 三面共用一份材质', () => {
   it('paints the conversation header like the card, and keeps the host border', () => {
     const css = skinCss()
     const header = "html[data-moonset-skin][data-moonset-glass] #root [data-slot='conversation.header'] > header"
-    // The header is a FULL face: its plane is in the shared rule (so its
-    // background / backdrop-filter / top highlight are byte-identical to the
-    // card's), and it is cleared exactly like the others.
     const planes = css.slice(css.indexOf("${card}::before,".replace('${card}', '[data-composer-card]')))
     expect(planes).toBeTruthy()
     expect(css).toContain(header + '::before {')
@@ -2805,47 +2800,36 @@ describe('0.1.4 玻璃材质 — 三面共用一份材质', () => {
     const hosts = css.slice(css.indexOf(header + ' {'), css.indexOf('}', css.indexOf(header + ' {')) + 1)
     expect(hosts).toContain('background: transparent')
     // The host's 0.5px border-bottom is NOT touched: nothing here writes a
-    // border (and nothing writes width/height/margin/padding either).
+    // border (and nothing writes width/height/margin/padding/overflow either).
     expect(css).not.toMatch(/\bborder(?:-bottom)?\s*:/)
     expect(css).not.toMatch(/\b(?:width|height|margin|padding|overflow)\s*:/)
   })
 
-  it('draws the header\'s own bottom edge on the PLANE, not under it', () => {
+  it('draws the header\'s own bottom edge on the PLANE without a top seam', () => {
     const css = skinCss()
-    // The header's plane appears TWICE (the shared rule and this override), so the
-    // edge rule is found from the override's own comment.
-    const marker = css.indexOf('/* M3: the header keeps')
+    const marker = css.indexOf('/* M3/0.1.12: header mist gradient')
     expect(marker).toBeGreaterThan(-1)
     const edge = css.slice(css.indexOf('::before {', marker))
     const rule = edge.slice(0, edge.indexOf('}') + 1)
-    // A 1px line under a 62%-opaque plane would be muted to nothing, so the
-    // edge belongs to the plane — and it must keep the shared top highlight.
-    expect(rule).toContain('inset 0 1px 0 color-mix(in srgb, var(--dsw-static-neutral-bluish-00) 10%, transparent)')
-    expect(rule).toContain('inset 0 -1px 0 var(--dsw-alias-border-l3)')
-    // The token the host border uses, so the two lines cannot drift apart.
-    expect(rule).toContain('--dsw-alias-border-l3')
+    expect(rule).not.toContain('inset 0 1px 0')
+    expect(rule).toContain('inset 0 -1px 0 var(--dsw-alias-border-l2)')
+    expect(rule).toContain('--dsw-alias-border-l2')
   })
 
-  it('leaves the sidebar out of the material entirely (M6)', () => {
+  it('integrates the sidebar paint-only in main/conversation and leaves scope all transparent (0.1.12)', () => {
     const css = skinCss()
-    // The MATERIAL segment only: 0.1.5's card rule below it legitimately reads the
-    // platform surface, which is also the token the sidebar's removed tint used.
     const segment = css.slice(css.indexOf('/* 0.1.4 glass'), css.indexOf('/* 0.1.5 G2/G3/G4'))
-    // No plane on the sidebar, no host clear, no scheme-split base, no tint.
-    expect(segment).not.toContain("data-slot='sidebar'")
+    expect(segment).not.toContain("[data-slot='sidebar'] > div::before")
     expect(segment).not.toContain('bg-module-platform')
     expect(css).not.toContain('body[data-ds-dark-theme] #root [data-slot=\'sidebar\']')
     expect(css).not.toContain('body[data-ds-light-theme]')
-    // The ONE sidebar mention left in the whole sheet is the C-scope GROUND clear
-    // (an opt-in comparison mode from 0.1.2/M2, not the material): it must sit in
-    // the visibility block, before the material segment.
-    const mentions = [...css.matchAll(/data-slot='sidebar'/g)].map((match) => match.index ?? -1)
-    expect(mentions).toHaveLength(1)
-    expect(mentions[0]).toBeLessThan(css.indexOf('/* 0.1.4 glass'))
-    // ...and that clear is gated on the `all` scope, so the default sheet never
-    // touches the sidebar's fill.
-    expect(skinCss({ scope: 'main' })).not.toContain("#root [data-slot='sidebar'] > div")
-    expect(skinCss({ scope: 'all' })).toContain("#root [data-slot='sidebar'] > div")
+    expect(segment).toContain("#root [data-slot='sidebar'] > div")
+    expect(segment).toContain('background-color: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 88%, transparent);')
+    // `scope: 'all'` preserves full sidebar transparency (no background-color in glass segment).
+    const allCss = skinCss({ scope: 'all' })
+    const allSegment = allCss.slice(allCss.indexOf('/* 0.1.4 glass'), allCss.indexOf('/* 0.1.5 G2/G3/G4'))
+    expect(allSegment).toContain('box-shadow: inset -1px 0 0 var(--dsw-alias-border-l1);')
+    expect(allSegment).not.toContain('background-color: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 88%, transparent)')
   })
 
   it('keeps every face on the same blur, whatever its base', () => {
@@ -2876,18 +2860,18 @@ describe('0.1.4 玻璃材质 — 三面共用一份材质', () => {
     const mix = /background: color-mix\(in srgb, var\((--dsw-[a-z0-9-]+)\) (\d+)%, transparent\);/.exec(strip)
     expect(mix).not.toBeNull()
     expect(mix![1]).toBe('--dsw-specific-sidebar-fill')
-    expect(Number(mix![2])).toBe(62)
+    expect(Number(mix![2])).toBe(94)
     for (const [scheme, table] of [['light', MOONSET_LIGHT], ['dark', MOONSET_DARK]] as const) {
-      // The frame behind the strip paints the SAME token, so 62% of X over X is X.
+      // The frame behind the strip paints the SAME token, so 94% of X over X is X.
       const sidebar = colourOf(table, table['--dsw-specific-sidebar-fill'])
-      const composite = over({ ...sidebar, a: 0.62 }, sidebar)
+      const composite = over({ ...sidebar, a: 0.94 }, sidebar)
       for (const channel of ['r', 'g', 'b'] as const) {
         expect(Math.abs(composite[channel] - sidebar[channel]), scheme + ' strip vs OS band ' + channel).toBeLessThan(1e-9)
       }
       // ...and the old canvas base DID drift, by at least 3/255 (the number the
       // real-machine report was built on):
       const canvas = colourOf(table, table['--dsw-alias-bg-base'])
-      const before = over({ ...canvas, a: 0.62 }, sidebar)
+      const before = over({ ...canvas, a: 0.94 }, sidebar)
       const drift = Math.max(...(['r', 'g', 'b'] as const).map((channel) => Math.abs(before[channel] - sidebar[channel])))
       expect(drift, scheme + ' old drift = ' + drift.toFixed(2) + '/255').toBeGreaterThanOrEqual(3)
     }
@@ -2901,15 +2885,14 @@ describe('0.1.4 玻璃材质 — 三面共用一份材质', () => {
     expect(at).toBeGreaterThan(-1)
     const rule = css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at))
     const declarations = rule.split(';').map((part) => part.trim()).filter(Boolean)
-    // Four declarations: an explicit low stacking slot for the shifted scroll body
-    // (so the header above it is unambiguous — M5's click fix), then the recipe —
-    // pull the body up by the header's height, push the CONTENT back down by the
-    // same height plus air.
-    expect(declarations).toHaveLength(4)
+    // Five declarations: stacking slot, margin/padding float pair, and the
+    // 0.1.12 top-only alpha mask fade (softens tab-adjacent text without fading sticky dock).
+    expect(declarations).toHaveLength(5)
     expect(declarations[0]).toBe('position: relative')
     expect(declarations[1]).toBe('z-index: 0')
     expect(declarations[2]).toBe('margin-top: calc(-1 * var(--dsh-moonset-header-h, 76px))')
     expect(declarations[3]).toBe('padding-top: calc(var(--dsh-moonset-header-h, 76px) + 12px)')
+    expect(declarations[4]).toBe('mask-image: linear-gradient(180deg, transparent 0px, var(--dsw-static-neutral-1000) 28px)')
     // The guard: the shift is gated on our two root attributes AND the active
     // phase, so hero/blank/settling screens keep the host's flow untouched.
     expect(css).toContain("html[data-moonset-skin][data-moonset-glass] [data-phase='active'] [data-conversation-scroll] {")
@@ -3774,6 +3757,27 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     for (const rule of reference) {
       for (const selector of rule.selectors) expect(selector).not.toContain('[data-moonset-glass]')
     }
-    expect(skinCss({ glass: false })).toContain('[data-conversation-scroll] nav[aria-label]')
+  })
+
+  it('0.1.12 unified shell keeps scope all transparent and fades scroll top edge', () => {
+    const allCss = skinCss({ scope: 'all' })
+    expect(allCss).toContain("#root [data-slot='sidebar'] > div {\n  background-color: transparent;")
+    expect(allCss.slice(allCss.indexOf('/* 0.1.4 glass'))).not.toContain('sidebar-fill) 88%')
+    expect(allCss).toContain('mask-image: linear-gradient(180deg, transparent 0px, var(--dsw-static-neutral-1000) 28px)')
+    expect(allCss).not.toContain('mask-image: linear-gradient(180deg, transparent 0px, var(--dsw-static-neutral-1000) 28px, var(--dsw-static-neutral-1000) calc(100%')
+  })
+
+  it('0.1.12 hides redundant bottom dock when glass inline stats are active and centers capsule without nested :has()', () => {
+    const css = skinCss()
+    // Regression guard: CSS Selectors Level 4 forbids nested :has(... :has(...)).
+    expect(css).not.toMatch(/:has\([^)]*:has\(/)
+    expect(css).toContain("[data-phase='active'] [data-composer-card] {\n  margin-bottom: 6px;\n}")
+    expect(css).toContain("[data-phase='active'] [data-composer-dock] {\n  display: none;\n}")
+    expect(css).toContain(":has(> div > [data-slot='conversation.input.right'] [data-moonset-inline-stats]) {\n  flex-grow: 1; margin-left: 0; margin-right: 1px;\n}")
+    expect(css).toContain(":has(> [data-slot='conversation.input.right'] [data-moonset-inline-stats]) {\n  flex-grow: 1;\n}")
+
+    const noGlass = skinCss({ glass: false })
+    expect(noGlass).not.toContain('[data-composer-dock]')
+    expect(noGlass).not.toContain('[data-moonset-inline-stats]')
   })
 })

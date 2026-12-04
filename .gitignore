@@ -22,6 +22,15 @@ Thumbs.db
 .env*
 *.log
 
+# Stitch design drafts (local scratch; never shipped)
+.stitch/
+
+# Agent skills: per-workspace installs by `npx skills` (40 skills, ~40 MB of
+# vendored third-party content). Re-install with `npx skills add <repo>`;
+# the versions are pinned in skills-lock.json, which is also not tracked.
+.agents/
+skills-lock.json
+
 # Release tarballs (npm pack output)
 *.tgz
 

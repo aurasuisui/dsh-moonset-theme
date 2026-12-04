@@ -389,7 +389,7 @@ describe('apply — the settings section (M5)', () => {
     const harness = makeContext()
     apply(harness.ctx)
 
-    expect(harness.slots.injectedKeys).toEqual(['settings.section'])
+    expect(harness.slots.injectedKeys).toEqual(['settings.section', 'conversation.input.right'])
     expect(harness.slots.registrations).toHaveLength(1)
     const [entry] = harness.slots.registrations
     const options = entry.options
@@ -620,7 +620,7 @@ describe('unload — the fiber disposers take everything down (M5)', () => {
     expect(harness.locale.namespaces.size).toBe(0)
   })
 
-  it('owns exactly the theme registration, the skin sheet and the three M5 effects', () => {
+  it('owns the theme registration, skin sheet, M5 effects, and composer inline stats slot', () => {
     const harness = makeContext()
     apply(harness.ctx)
     expect(harness.effectLabels).toEqual([
@@ -631,6 +631,7 @@ describe('unload — the fiber disposers take everything down (M5)', () => {
       'moonset: settings dictionaries',
       'moonset: settings choice',
       'moonset: settings section',
+      'moonset: composer inline stats',
     ])
   })
 })
@@ -958,5 +959,44 @@ describe('createDurableGlow — the glow store (地面范围 / 开关 / 深浅�
     } finally {
       empty.dispose()
     }
+  })
+})
+
+describe('apply — native inline composer stats slot (0.1.12)', () => {
+  it('registers moonset-composer-stats in conversation.input.right and tracks choice + glass state', () => {
+    const harness = makeContext({ forms: new FakeForm({ choice: 'light', glass: true }) })
+    harness.slots.declared.add('conversation.input.right')
+    apply(harness.ctx)
+
+    const inlineEntry = harness.slots.registrations.find((entry) => entry.name === 'conversation.input.right')
+    expect(inlineEntry).toBeDefined()
+    expect(inlineEntry?.options.id).toBe('moonset-composer-stats')
+    expect(inlineEntry?.options.locale).toBe(MOONSET_LOCALE_NS)
+
+    const face = inlineEntry?.options.inject?.() as {
+      isActive: () => boolean
+      getLabels: () => { turnsUnit: string; activityTitle: string }
+    }
+    expect(face.isActive()).toBe(true)
+    expect(face.getLabels().turnsUnit).toBe(zh['stats.turns'])
+    expect(face.getLabels().activityTitle).toBe(zh['stats.activity.title'])
+
+    // Toggling glass off disables inline stats (restoring host dock); unloading drops registration.
+    const sectionEntry = harness.slots.registrations.find((entry) => entry.name === 'settings.section')
+    const sectionFace = sectionEntry?.options.inject?.() as {
+      onToggleGlass: (next: boolean) => void
+      onPick: (choice: 'off' | 'light' | 'dark' | 'follow') => void
+    }
+    sectionFace.onToggleGlass(false)
+    expect(face.isActive()).toBe(false)
+
+    sectionFace.onToggleGlass(true)
+    expect(face.isActive()).toBe(true)
+
+    sectionFace.onPick('off')
+    expect(face.isActive()).toBe(false)
+
+    for (const dispose of harness.disposers) dispose()
+    expect(harness.slots.registrations).toEqual([])
   })
 })

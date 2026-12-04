@@ -60,6 +60,25 @@ export const zh = {
   'section.credit': 'Moonset 由用户与 AI 协作开发：配色沿用原作者的取值，代码与文档在人机往复中完成。欢迎使用AI提 issue、PR；觉得有用，点个 star 就是最好的支持',
   'section.links.github': 'GitHub',
   'section.links.issues': '问题反馈',
+  // ── 0.1.12: 输入卡内联统计药丸 ───────────────────────────────────────────
+  'stats.turns': '轮',
+  'stats.steps': '步',
+  'stats.cacheHit': '缓存命中',
+  'stats.cachedShort': '缓存',
+  'stats.activity.title': '会话统计',
+  'stats.activity.llm': '模型耗时',
+  'stats.activity.tool': '工具耗时',
+  'stats.activity.ttft': '首字延迟',
+  'stats.activity.speed': '生成速度',
+  'stats.usage.title': 'Token 用量',
+  'stats.usage.input': '输入',
+  'stats.usage.cacheRead': '缓存读取',
+  'stats.usage.cacheWrite': '缓存写入',
+  'stats.usage.output': '输出',
+  'stats.context.title': '上下文',
+  'stats.context.system': '系统提示',
+  'stats.context.tools': '工具',
+  'stats.context.messages': '对话',
 } as const
 
 /** English dictionary — every `zh` key, no extras (checked at registration). */
@@ -101,6 +120,25 @@ export const en = {
   'section.credit': 'Moonset is built by a user and an AI working together: the palette follows the original author\'s values, the code and docs came out of that back-and-forth. Issues and PRs raised with AI are welcome; if it helps you, a star is the best support',
   'section.links.github': 'GitHub',
   'section.links.issues': 'Issues',
+  // ── 0.1.12: inline composer toolbar stats pills ───────────────────────────
+  'stats.turns': 't',
+  'stats.steps': 's',
+  'stats.cacheHit': 'Cache hit',
+  'stats.cachedShort': 'cache',
+  'stats.activity.title': 'Session stats',
+  'stats.activity.llm': 'LLM time',
+  'stats.activity.tool': 'Tool time',
+  'stats.activity.ttft': 'TTFT',
+  'stats.activity.speed': 'Speed',
+  'stats.usage.title': 'Token usage',
+  'stats.usage.input': 'Input',
+  'stats.usage.cacheRead': 'Cache read',
+  'stats.usage.cacheWrite': 'Cache write',
+  'stats.usage.output': 'Output',
+  'stats.context.title': 'Context',
+  'stats.context.system': 'System',
+  'stats.context.tools': 'Tools',
+  'stats.context.messages': 'Messages',
 } as const
 
 /** Every key the section renders (the namespace's dictionary union). */

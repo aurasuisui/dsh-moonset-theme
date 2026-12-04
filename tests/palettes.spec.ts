@@ -321,6 +321,7 @@ describe('moonset token tables', () => {
       ['--dsw-alias-border-selected', '40%'],
       ['--dsw-specific-sidebar-nav-item-active', '10%'],
       ['--dsw-specific-sidebar-nav-item-active-accent', ''],
+      ['--dsw-alias-markdown-inline-code', '9%'],
     ]
     expect([...MOONSET_TOKEN_OVERRIDES].sort()).toEqual(expected.map(([token]) => token).sort())
     for (const [token, share] of expected) {
@@ -379,7 +380,7 @@ describe('moonset token tables', () => {
     // purpose (the selected/active seats). The generator refuses any other
     // override, and each listed token must still resolve through the same
     // scheme table.
-    expect(OVERRIDDEN.size).toBe(7)
+    expect(OVERRIDDEN.size).toBe(8)
     let checked = 0
     for (const scheme of SCHEMES) {
       for (const [token, value] of Object.entries(official[scheme])) {
@@ -568,3 +569,27 @@ for (const scheme of SCHEMES) {
     }
   })
 }
+
+describe('0.1.12 inline code & border alpha refinements', () => {
+  it('keeps label-primary AAA readable on the indigo-tinted inline code background', () => {
+    for (const scheme of SCHEMES) {
+      const table = TABLES[scheme]
+      const ratio = contrastOn(table, '--dsw-alias-label-primary', '--dsw-alias-markdown-inline-code')
+      expect(ratio, scheme + ' label-primary on inline-code = ' + ratio.toFixed(2)).toBeGreaterThanOrEqual(7)
+      expect(table['--dsw-alias-markdown-inline-code']).toContain('--dsw-static-deepseek-500')
+    }
+  })
+
+  it('lifts dark border alphas (B13) and light l1/l2 while keeping border-l1..l4 monotonic', () => {
+    for (const scheme of SCHEMES) {
+      const table = TABLES[scheme]
+      const levels = ['--dsw-alias-border-l1', '--dsw-alias-border-l2', '--dsw-alias-border-l3', '--dsw-alias-border-l4']
+      const ratios = levels.map((token) => contrastOn(table, token, '--dsw-alias-bg-base'))
+      for (let i = 1; i < ratios.length; i += 1) {
+        expect(ratios[i], scheme + ' ' + levels[i] + ' > ' + levels[i - 1]).toBeGreaterThan(ratios[i - 1])
+      }
+    }
+    expect(MOONSET_DARK['--dsw-alias-border-l2']).toContain('0.17)')
+    expect(MOONSET_LIGHT['--dsw-alias-border-l1']).toContain('0.07)')
+  })
+})
