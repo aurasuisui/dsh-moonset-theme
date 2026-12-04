@@ -230,7 +230,7 @@ export function resolveContextOccupancy(
 /** Semantic color token for the context ring by occupancy tier. */
 export function contextRingColorVar(percent: number): string {
   if (percent >= 90) return '--dsw-alias-state-error-primary'
-  if (percent >= 75) return '--dsw-static-amber-500'
+  if (percent >= 75) return '--dsw-static-amber-600'
   return '--dsw-static-deepseek-500'
 }
 
@@ -415,7 +415,7 @@ const CLUSTER_STYLE: Record<string, string | number> = {
   padding: '0 3px',
   marginInline: 'auto',
   borderRadius: 999,
-  background: 'color-mix(in srgb, var(--dsw-alias-label-primary) 3.5%, transparent)',
+  background: 'color-mix(in srgb, var(--dsw-alias-label-primary) 4%, var(--dsw-specific-input-major))',
   boxShadow: 'inset 0 0 0 1px var(--dsw-alias-border-l1)',
   minWidth: 0,
   maxWidth: '100%',

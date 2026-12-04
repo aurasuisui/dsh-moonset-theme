@@ -269,12 +269,12 @@ const EXPECTED_GLASS_CSS = [
   '  backdrop-filter: blur(var(--dsh-moonset-glass-blur)) saturate(1.15);',
   '}',
   'html[data-moonset-skin][data-moonset-glass] [data-composer-card]::before {',
-  '  background: color-mix(in srgb, var(--dsw-specific-input-major) 76%, transparent);',
-  '  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--dsw-static-neutral-bluish-00) 14%, transparent), 0 0 0 1px var(--dsw-alias-border-l2);',
+  '  background: linear-gradient(180deg, color-mix(in srgb, var(--dsw-specific-input-major) 76%, transparent) calc(100% - 60px), color-mix(in srgb, var(--dsw-specific-input-major) 92%, transparent) calc(100% - 40px));',
+  '  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--dsw-static-neutral-bluish-00) 14%, transparent), 0 0 0 1px var(--dsw-alias-border-l2), 0 6px 20px -10px color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent);',
   '}',
   '/* M3/0.1.12: header mist gradient without a top seam, plus a soft bottom edge. */',
   "html[data-moonset-skin][data-moonset-glass] #root [data-slot='conversation.header'] > header::before {",
-  '  background: linear-gradient(180deg, color-mix(in srgb, var(--dsw-alias-bg-base) 82%, transparent) 0%, color-mix(in srgb, var(--dsw-alias-bg-base) 58%, transparent) 100%);',
+  '  background: linear-gradient(180deg, color-mix(in srgb, var(--dsw-alias-bg-base) 82%, transparent) 0%, color-mix(in srgb, var(--dsw-alias-bg-base) 66%, transparent) 100%);',
   '  box-shadow: inset 0 -1px 0 var(--dsw-alias-border-l2);',
   '}',
   "html[data-windows-titlebar][data-moonset-skin][data-moonset-glass] #root [data-slot='root'] > div::before {",
@@ -884,8 +884,9 @@ describe('skinCss — the whitelisted rules', () => {
       // the native `setTitleBarOverlay` (and the host's own strip paints).
       'var(--dsw-specific-sidebar-fill)',
     ]))
-    // 0.1.12 adds 4 tokens over the 0.1.6 55-token baseline -> 59 total.
-    expect(tokens).toHaveLength(59)
+    // 0.1.12 adds 6 tokens over the 0.1.6 55-token baseline -> 61 total
+    // (the extra +2 cover the composer toolbar 92% stop and floating shadow).
+    expect(tokens).toHaveLength(61)
     // The mono face is the theme layer's code stack — the ONE non-`--dsw-`
     // token the sheet reads (a font, not a colour, so P5's colour rule is moot).
     expect(new Set(css.match(/var\(--ds-[a-z0-9-]+\)/g) ?? [])).toEqual(new Set(['var(--ds-font-family-code)']))
@@ -2621,8 +2622,10 @@ describe('0.1.4 玻璃材质 — 三面共用一份材质', () => {
   it('mixes the material base and its edge from tokens, never from a literal', () => {
     const material = materialSegment(skinCss())
     expect(material).toContain('color-mix(in srgb, var(--dsw-specific-input-major) 76%, transparent)')
+    expect(material).toContain('color-mix(in srgb, var(--dsw-specific-input-major) 92%, transparent)')
     expect(material).toContain('color-mix(in srgb, var(--dsw-alias-bg-base) 82%, transparent)')
     expect(material).toContain('color-mix(in srgb, var(--dsw-static-neutral-bluish-00) 14%, transparent)')
+    expect(material).toContain('color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent)')
     expect(material).toContain('color-mix(in srgb, var(--dsw-specific-sidebar-fill) 94%, transparent)')
     expect(material).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
     expect(material).not.toMatch(/\b(?:rgba?|hsla?)\(/)
@@ -2759,9 +2762,10 @@ describe('0.1.4 玻璃材质 — 三面共用一份材质', () => {
     expect(strip).toHaveLength(2)
     expect(strip[1]).toBe(planes[0])
     expect(strip[0]).toBe('background: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 94%, transparent)')
-    expect(cardOnly[0]).toBe('background: color-mix(in srgb, var(--dsw-specific-input-major) 76%, transparent)')
+    expect(cardOnly[0]).toBe('background: linear-gradient(180deg, color-mix(in srgb, var(--dsw-specific-input-major) 76%, transparent) calc(100% - 60px), color-mix(in srgb, var(--dsw-specific-input-major) 92%, transparent) calc(100% - 40px))')
     expect(cardOnly[1]).toContain('var(--dsw-alias-border-l2)')
-    expect(headerOnly[0]).toBe('background: linear-gradient(180deg, color-mix(in srgb, var(--dsw-alias-bg-base) 82%, transparent) 0%, color-mix(in srgb, var(--dsw-alias-bg-base) 58%, transparent) 100%)')
+    expect(cardOnly[1]).toContain('var(--dsw-alias-label-primary) 14%, transparent')
+    expect(headerOnly[0]).toBe('background: linear-gradient(180deg, color-mix(in srgb, var(--dsw-alias-bg-base) 82%, transparent) 0%, color-mix(in srgb, var(--dsw-alias-bg-base) 66%, transparent) 100%)')
     expect(headerOnly[1]).toBe('box-shadow: inset 0 -1px 0 var(--dsw-alias-border-l2)')
   })
 

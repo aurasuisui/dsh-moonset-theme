@@ -149,7 +149,7 @@ describe('deriveInlineStatsModel', () => {
 
   it('uses ASCII/English compact spacing and semantic context ring colors', () => {
     expect(contextRingColorVar(50)).toBe('--dsw-static-deepseek-500')
-    expect(contextRingColorVar(75)).toBe('--dsw-static-amber-500')
+    expect(contextRingColorVar(75)).toBe('--dsw-static-amber-600')
     expect(contextRingColorVar(90)).toBe('--dsw-alias-state-error-primary')
 
     const enModel = deriveInlineStatsModel({
@@ -163,6 +163,6 @@ describe('deriveInlineStatsModel', () => {
 
     expect(enModel?.activity?.summary).toBe('73t 556s · 238 tok/s')
     expect(enModel?.usage?.summary).toBe('241M · 95% cache')
-    expect(enModel?.context?.colorVar).toBe('--dsw-static-amber-500')
+    expect(enModel?.context?.colorVar).toBe('--dsw-static-amber-600')
   })
 })
