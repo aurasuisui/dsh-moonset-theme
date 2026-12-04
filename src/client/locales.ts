@@ -83,7 +83,7 @@ export const zh = {
   'compactHeader.title': '紧凑标题栏',
   'compactHeader.on': '开',
   'compactHeader.off': '关',
-  'compactHeader.hint': '将会话标题、模式徽章与视图标签（对话/上下文/编队/统计）合并为一行紧凑胶囊；在 Windows 桌面壳下进一步融入顶部 40px 标题条，省出顶部阅读高度并保留空白处拖拽窗口。',
+  'compactHeader.hint': '将会话标题、模式徽章与视图标签（对话/上下文/编队/统计）收拢为与侧栏齐平的 52px 单行胶囊栏，并把工作区收束为双圆角内嵌卡片、融入双行无缝外壳；Windows 下仅保留顶部 40px 原生标题条拖拽窗口。',
 } as const
 
 /** English dictionary — every `zh` key, no extras (checked at registration). */
@@ -148,7 +148,7 @@ export const en = {
   'compactHeader.title': 'Compact titlebar',
   'compactHeader.on': 'On',
   'compactHeader.off': 'Off',
-  'compactHeader.hint': 'Merges the session title, mode badge, and view tabs into one compact capsule row; on Windows desktop, lifts the merged row into the 40px window titlebar to reclaim vertical reading space while keeping empty space draggable.',
+  'compactHeader.hint': 'Merges the session title, mode badge, and view tabs into a 52px single-row capsule bar aligned with the sidebar, framing the workspace in a top-rounded inset card inside a seamless two-row shell; on Windows, only the top 40px native titlebar remains draggable.',
 } as const
 
 /** Every key the section renders (the namespace's dictionary union). */

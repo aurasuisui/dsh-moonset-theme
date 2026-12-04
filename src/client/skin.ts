@@ -1057,20 +1057,40 @@ function glassRules(scope: GlowScope = DEFAULT_GLOW_SCOPE): readonly string[] {
  * `[role='tab']`, `[data-conversation-header-corner]`, `[data-windows-titlebar]`)
  * and zero `!important`, zero wildcard `*`, zero nested `:has()`.
  */
-function compactHeaderRules(): readonly string[] {
+function compactHeaderRules(scope: GlowScope = DEFAULT_GLOW_SCOPE): readonly string[] {
   const header = `${COMPACT_HEADER_GATE} #root ${HEADER_HOOK}`
-  const winHeader = `${WINDOWS_COMPACT_HEADER_GATE} #root ${HEADER_HOOK}`
   const session = `${header} [data-slot='conversation.session.header']`
+  const headerBg = scope === 'all' ? 'transparent' : 'var(--dsw-specific-sidebar-fill)'
+  const shellLines = scope === 'all'
+    ? [
+        `${COMPACT_HEADER_GATE} #root [data-slot='sidebar'] > div {`,
+        '  box-shadow: inset 0 0 0 0 transparent;',
+        '}',
+      ]
+    : [
+        `${COMPACT_HEADER_GATE} #root [data-slot='sidebar'] > div {`,
+        '  background-color: var(--dsw-specific-sidebar-fill); box-shadow: inset 0 0 0 0 transparent;',
+        '}',
+        `${WINDOWS_COMPACT_HEADER_GATE} ${STRIP_HOOK} {`,
+        '  background: var(--dsw-specific-sidebar-fill);',
+        '}',
+      ]
+  const cardShadow = scope === 'all'
+    ? '0 0 0 1px var(--dsw-alias-border-l1)'
+    : '0 0 0 1px var(--dsw-alias-border-l1), 0 0 0 16px var(--dsw-specific-sidebar-fill)'
   return [
-    '/* 0.1.13 compact header: single-row title + capsule tabs, lifted into Windows titlebar. */',
+    '/* 0.1.13 compact header: two-row seamless shell, 51px in-flow capsule bar, and rounded workspace card. */',
     `${header} {`,
-    '  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 20px; container-type: inline-size;',
+    `  display: flex; align-items: center; gap: 10px; height: 51px; min-height: 51px; padding: 8px 20px; border-bottom-color: transparent; container-type: inline-size; position: relative; z-index: 1; background: ${headerBg};`,
+    '}',
+    `${header}::before {`,
+    '  display: none;',
     '}',
     `${session} > div:has(> [data-conversation-header-corner]) {`,
     '  display: contents; container-type: normal;',
     '}',
     `${session} div:has(> div > [data-slot='conversation.session.header.actions']) {`,
-    '  order: 1; flex: 0 1 auto; max-width: 34%; margin: 0; padding: 0; mask-image: none; overflow: hidden;',
+    '  order: 1; flex: 0 1 auto; max-width: 34%; margin: 0; padding: 0; mask-image: none; overflow: hidden; font-size: 13.5px; font-weight: 500;',
     '}',
     `${session} > div:has(> [data-conversation-tabs]) {`,
     '  order: 2; flex: 1 1 auto; width: auto; min-width: 0; margin-top: 0; padding-left: 4px; align-items: center; flex-wrap: nowrap; gap: 4px;',
@@ -1096,19 +1116,25 @@ function compactHeaderRules(): readonly string[] {
     `${COMPACT_HEADER_GATE} #root [data-conversation-tabs] + div button {`,
     '  margin-top: 0;',
     '}',
-    `${winHeader} {`,
-    '  position: fixed; top: 0; right: 142px; left: max(var(--dsh-windows-sidebar-width, 0px), calc(var(--dsh-windows-menu-start, 48px) + 148px)); z-index: 15; height: var(--dsh-windows-titlebar-height, 40px); min-height: 0; padding: 0 12px 0 16px; border-bottom-color: transparent; -webkit-app-region: drag;',
+    ...shellLines,
+    `${COMPACT_HEADER_GATE} #root [data-slot='root'] > div > div:has([data-slot='main']) {`,
+    '  border-radius: 0;',
     '}',
-    `${winHeader}::before {`,
-    '  display: none;',
+    `${COMPACT_HEADER_GATE} #root [data-slot='main'] > [data-phase] > [data-conversation-content],`,
+    `${COMPACT_HEADER_GATE} #root [data-global-panel] [data-slot='main'] > div {`,
+    `  border-radius: 12px 12px 0 0; corner-shape: round; overflow: hidden; margin: 1px 8px 0 1px; box-shadow: ${cardShadow};`,
     '}',
-    `${winHeader} :is(button, a, [role='tab'], [role='button'], [tabindex]) {`,
-    '  -webkit-app-region: no-drag;',
+    `${COMPACT_HEADER_GATE} #root [data-global-panel] [data-slot='main'] > div {`,
+    '  margin-top: 12px;',
     '}',
-    `${WINDOWS_COMPACT_HEADER_GATE} [data-phase='active'] [data-conversation-scroll] {`,
-    '  margin-top: 0; padding-top: 0;',
+    `${COMPACT_HEADER_GATE} #root [data-sidebar-collapsed='true'] [data-slot='main'] > [data-phase] > [data-conversation-content],`,
+    `${COMPACT_HEADER_GATE} #root [data-sidebar-collapsed='true'] [data-global-panel] [data-slot='main'] > div {`,
+    '  margin-left: 8px;',
     '}',
-    `${WINDOWS_COMPACT_HEADER_GATE} [data-phase='active'] [data-conversation-scroll] :has(> [data-code-block-banner]) {`,
+    `${COMPACT_HEADER_GATE} [data-phase='active'] [data-conversation-scroll] {`,
+    '  margin-top: 0; padding-top: 12px; mask-image: none;',
+    '}',
+    `${COMPACT_HEADER_GATE} [data-phase='active'] [data-conversation-scroll] :has(> [data-code-block-banner]) {`,
     '  top: 0;',
     '}',
   ]
@@ -1585,7 +1611,7 @@ export function skinCss(options: SkinOptions = {}): string {
   // ground segment — "glow off, glass on" is a legal state (the plan's §一).
   if (options.glass !== false) rules.push(...glassRules(options.scope ?? DEFAULT_GLOW_SCOPE))
   // 0.1.13: compact header fusion (independent of glass; gated on COMPACT_HEADER_ATTR).
-  if (options.compactHeader !== false) rules.push(...compactHeaderRules())
+  if (options.compactHeader !== false) rules.push(...compactHeaderRules(options.scope ?? DEFAULT_GLOW_SCOPE))
   // 0.1.5: three colour-only entries. Always emitted — they belong to no switch
   // (the failure-red property rides the same base half as the rule that reads it).
   rules.push(...colourRules())
