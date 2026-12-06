@@ -34,7 +34,7 @@ const clientBundleId = (() => {
 describe('package manifest', () => {
   it('declares the plugin identity', () => {
     expect(manifest.name).toBe('@aurasuisui/dsh-moonset-theme')
-    expect(manifest.version).toBe('0.1.13')
+    expect(manifest.version).toBe('0.1.14')
   })
 
   it('is publishable', () => {

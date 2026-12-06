@@ -128,13 +128,13 @@ const CANVAS = '--dsw-alias-bg-base'
  * material declarations (measured 104 → 114, i.e. +10 lines for the sidebar and
  * the Windows caption strip). The architecture doc §11.5 carries the same number.
  */
-const SHEET_BUDGET = 325
+const SHEET_BUDGET = 390
 
 /**
- * Rule blocks in the default sheet: 46 in 0.1.12, plus 28 compact-header rules
- * and 3 colour-only polish rules in 0.1.13 = 77.
+ * Rule blocks in the default sheet: 46 in 0.1.12, plus 45 compact-header rules
+ * (0.1.13–0.1.14) and 3 colour-only polish rules = 94.
  */
-const SHEET_RULES = 77
+const SHEET_RULES = 94
 
 /**
  * The 0.1.1 + 0.1.3 half of the sheet, restated verbatim.
@@ -348,13 +348,17 @@ const EXPECTED_COMPACT_HEADER_CSS = [
   '  --dsh-windows-titlebar-height: 35px;',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header {",
-  '  display: flex; align-items: center; gap: 10px; height: 44px; min-height: 44px; padding: 6px 20px 6px 8px; border-bottom-color: transparent; container-type: inline-size; position: relative; z-index: 1; background: var(--dsw-specific-sidebar-fill);',
-  '}',
-  "html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header {",
-  '  height: 35px; min-height: 35px; padding: 4px 20px 1px 8px;',
+  '  display: flex; align-items: center; gap: 10px; height: 44px; min-height: 44px; padding: 6px 20px 6px 8px; border-bottom-color: transparent; position: relative; z-index: 1; background: var(--dsw-specific-sidebar-fill);',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-sidebar-collapsed='true'] [data-slot='conversation.header'] > header {",
   '  padding-left: 12px;',
+  '}',
+  "html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header {",
+  '  --dsh-moonset-chat-w: var(--dsh-chat-user-width, clamp(680px, calc(var(--dsh-conversation-column-width, 0px) / 1.5625), 920px));',
+  '  height: 35px; min-height: 35px; padding: 4px 20px 1px max(36px, calc(4px + (var(--dsh-conversation-column-width, 0px) - 10px - var(--dsh-moonset-chat-w)) / 2));',
+  '}',
+  "html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-sidebar-collapsed='true'] [data-slot='conversation.header'] > header {",
+  '  padding-left: max(40px, calc(8px + (var(--dsh-conversation-column-width, 0px) - 10px - var(--dsh-moonset-chat-w)) / 2));',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header::before {",
   '  display: none;',
@@ -366,13 +370,31 @@ const EXPECTED_COMPACT_HEADER_CSS = [
   '  display: contents; container-type: normal;',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-slot='conversation.session.header'] div:has(> div > [data-slot='conversation.session.header.actions']) {",
-  '  order: 1; flex: 0 1 auto; max-width: 34%; margin: 0; padding: 0; mask-image: none; overflow: hidden; font-size: 13.5px; font-weight: 500;',
+  '  order: 1; flex: 0 1 auto; max-width: 34%; margin: 0; padding: 0; mask-image: none; overflow: visible; font-size: 13.5px; font-weight: 500;',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-slot='conversation.session.header'] div:has(> div > [data-slot='conversation.session.header.actions']) [aria-label] > span > :is(span, button) {",
   '  font-size: 13.5px;',
   '}',
+  "html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-slot='conversation.session.header'] div:has(> div > [data-slot='conversation.session.header.actions']) {",
+  '  position: fixed; top: 0; left: calc(var(--dsh-windows-sidebar-width, 280px) + 16px); height: var(--dsh-windows-titlebar-height); max-width: calc(100vw - var(--dsh-windows-sidebar-width, 280px) - 180px); gap: 10px; font-size: 14px; font-weight: 400; z-index: 2; -webkit-app-region: no-drag; user-select: text;',
+  '}',
+  "html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-sidebar-collapsed='true'] [data-slot='conversation.header'] > header [data-slot='conversation.session.header'] div:has(> div > [data-slot='conversation.session.header.actions']) {",
+  '  left: 216px; max-width: calc(100vw - 396px);',
+  '}',
+  "html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-slot='conversation.session.header'] div:has(> div > [data-slot='conversation.session.header.actions']) [aria-label] > span > span {",
+  '  height: 28px; padding: 0; max-width: 360px; font-size: 14px; font-weight: 400; line-height: 28px; color: var(--dsw-alias-label-secondary); cursor: text; user-select: text;',
+  '}',
+  "html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-slot='conversation.session.header'] div:has(> div > [data-slot='conversation.session.header.actions']) [aria-label] > span > button {",
+  '  height: 28px; padding: 0 6px; border-radius: 6px; font-size: 14px; font-weight: 400; line-height: 28px; color: var(--dsw-alias-label-secondary); user-select: text;',
+  '}',
+  "html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-slot='conversation.session.header'] div:has(> div > [data-slot='conversation.session.header.actions']) [data-slot='conversation.session.header.actions'] > span {",
+  '  height: 28px; padding: 0; border-radius: 0; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 14px; font-weight: 400; line-height: 28px; cursor: text; user-select: text;',
+  '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-slot='conversation.session.header'] > div:has(> [data-conversation-tabs]) {",
-  '  order: 2; flex: 1 1 auto; width: auto; min-width: 0; margin-top: 0; padding-left: 4px; align-items: center; flex-wrap: nowrap; gap: 4px;',
+  '  order: 2; flex: 1 1 auto; width: auto; min-width: 0; margin-top: 0; padding-left: 4px; align-items: center; flex-wrap: nowrap; gap: 4px; z-index: 0;',
+  '}',
+  "html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-slot='conversation.session.header'] > div:has(> [data-conversation-tabs]) {",
+  '  padding-left: 0;',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-slot='conversation.session.header'] div:has(> [data-slot='conversation.session.header.utilities']) {",
   '  order: 3; margin-left: auto;',
@@ -381,7 +403,7 @@ const EXPECTED_COMPACT_HEADER_CSS = [
   '  order: 4; margin-right: 0;',
   '}',
   'html[data-moonset-skin][data-moonset-compact-header] #root [data-conversation-tabs] {',
-  '  display: inline-flex; align-items: center; flex-wrap: nowrap; gap: 2px; min-height: 24px; padding: 2px; border-radius: 999px; corner-shape: round; background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent); box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l1);',
+  '  display: inline-flex; align-items: center; flex-wrap: nowrap; gap: 2px; min-height: 24px; padding: 2px; border-radius: 999px; corner-shape: round; background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent); box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l1); anchor-name: --moonset-tabs-end;',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-conversation-tabs] [role='tab'] {",
   '  min-height: 20px; height: 20px; margin: 0; padding: 0 8px; border-radius: 999px; corner-shape: round; font-size: 12px; line-height: 20px;',
@@ -392,8 +414,14 @@ const EXPECTED_COMPACT_HEADER_CSS = [
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-conversation-tabs] [role='tab'][aria-selected='true'] {",
   '  background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-static-deepseek-500); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-static-deepseek-500) 24%, transparent);',
   '}',
-  'html[data-moonset-skin][data-moonset-compact-header] #root [data-conversation-tabs] + div button {',
-  '  margin-top: 0;',
+  'html[data-moonset-skin][data-moonset-compact-header] #root [data-conversation-tabs] + span button {',
+  '  margin-top: 0; height: 24px; min-height: 24px; anchor-name: --moonset-tabs-end;',
+  '}',
+  "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header:has([data-conversation-tabs]) [data-slot='conversation.session.header.actions'] [data-subagent-action] {",
+  '  position: fixed; position-anchor: --moonset-tabs-end; left: calc(anchor(right) + 6px); top: anchor(top); height: 24px; z-index: 2; -webkit-app-region: no-drag;',
+  '}',
+  "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header:has([data-conversation-tabs]) [data-slot='conversation.session.header.actions'] [data-subagent-action] button {",
+  '  min-height: 24px; height: 24px; padding: 0 6px; border-radius: 6px; font-size: 12px; line-height: 24px;',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='sidebar'] > div {",
   '  background-color: var(--dsw-specific-sidebar-fill); box-shadow: inset 0 0 0 0 transparent;',
@@ -407,8 +435,32 @@ const EXPECTED_COMPACT_HEADER_CSS = [
   "html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > [data-window-drag] {",
   '  height: 32px;',
   '}',
+  "html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > [data-window-drag] > :has([data-slot='sidebar.brand.mark']) {",
+  '  padding-left: 12px;',
+  '}',
+  "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > [data-window-drag] [data-slot='sidebar.brand.mark'] svg {",
+  '  width: 18px; height: auto; color: var(--dsw-alias-label-secondary); opacity: 0.72;',
+  '}',
+  "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > [data-window-drag] [data-slot='sidebar.brand.name'] svg {",
+  '  height: 18px; width: auto; color: var(--dsw-alias-label-secondary); opacity: 0.72;',
+  '}',
+  "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > [data-window-drag] > :has([data-slot='sidebar.brand.mark']):hover :is([data-slot='sidebar.brand.mark'], [data-slot='sidebar.brand.name']) svg {",
+  '  opacity: 0.92;',
+  '}',
   "html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > :has([data-slot='sidebar.session.action']) {",
   '  margin-top: 4px;',
+  '}',
+  "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > :has([data-slot='sidebar.session.action']) {",
+  '  margin-inline: 3px;',
+  '}',
+  "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div [data-slot='sidebar.session.action'] button {",
+  '  justify-content: flex-start; height: 32px; padding: 5px 9px; font-weight: 400;',
+  '}',
+  "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div [data-slot='sidebar.session.action'] button > span > span {",
+  '  width: auto; justify-content: flex-start;',
+  '}',
+  "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div [data-slot='sidebar.session.action'] button > span > span > svg {",
+  '  width: 16px; height: 16px;',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div > div:has([data-slot='main']) {",
   '  border-radius: 0;',
@@ -879,8 +931,8 @@ describe('skinCss — the whitelisted rules', () => {
     expect(css.slice(bandStart, glassStart).split('\n').length).toBeLessThanOrEqual(12)
     // Material segment (glassRules): remains inside 76-line ceiling.
     expect(css.slice(glassStart, compactStart).split('\n').length).toBeLessThanOrEqual(76)
-    // 0.1.13 compact header segment: 88 lines measured (with trailing newline split), ceiling 90.
-    expect(css.slice(compactStart, colourStart).split('\n').length).toBeLessThanOrEqual(90)
+    // 0.1.13–0.1.14 compact header segment: 145 lines measured, ceiling 150.
+    expect(css.slice(compactStart, colourStart).split('\n').length).toBeLessThanOrEqual(150)
     // 0.1.5 + 0.1.13 colour-only polish entries: 22 lines measured, ceiling 26.
     expect(css.slice(colourStart, surfaceStart).split('\n').length).toBeLessThanOrEqual(26)
     // 0.1.6's surface segment: five rules (light pair, dark pair, code banner,
@@ -981,9 +1033,8 @@ describe('skinCss — the whitelisted rules', () => {
       // the native `setTitleBarOverlay` (and the host's own strip paints).
       'var(--dsw-specific-sidebar-fill)',
     ]))
-    // 0.1.12 baseline 61 -> 0.1.13 = 79 total (compact-header capsule + tabs +
-    // seamless two-row shell + rounded card outer contour + top scroll mask + tab ring + scrollbar tint + dark New Session fill; unique token Set unchanged at 17).
-    expect(tokens).toHaveLength(79)
+    // 0.1.12 baseline 61 -> 0.1.13 = 79 -> 0.1.14 = 84 total (titlebar mode badge + softened brand; unique token Set unchanged at 17).
+    expect(tokens).toHaveLength(84)
     // The mono face is the theme layer's code stack — the ONE non-`--dsw-`
     // token the sheet reads (a font, not a colour, so P5's colour rule is moot).
     expect(new Set(css.match(/var\(--ds-[a-z0-9-]+\)/g) ?? [])).toEqual(new Set(['var(--ds-font-family-code)']))
@@ -2833,7 +2884,7 @@ describe('0.1.4 玻璃材质 — 三面共用一份材质', () => {
     // IS the frame's ::before (AppFrame.module.css:40-47). The gate is what keeps
     // macOS honest: no strip exists there, so an ungated ::before would paint a
     // band across the whole frame instead of decorating one.
-    expect(css.match(/\[data-windows-titlebar\]/g) ?? []).toHaveLength(7)
+    expect(css.match(/\[data-windows-titlebar\]/g) ?? []).toHaveLength(15)
     expect(materialSegment(css).match(/\[data-windows-titlebar\]/g) ?? []).toHaveLength(1)
     expect(css).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-glass] #root [data-slot='root'] > div::before")
     // The strip rule carries the MATERIAL ONLY: geometry (`inset`, `height`, the
@@ -3892,17 +3943,24 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     expect(css).toContain("[data-slot='sidebar.session.action'] button")
     expect(css).not.toContain('scrollbar-color')
 
-    // D2, D5, D7, D8, D9: no position: fixed, z-index: 15, or -webkit-app-region; Windows titlebar and header stay balanced at 35+35=70px (44px non-Windows),
-    // empty leading slot hidden, title aligned to rounded card tangent, 20px top scroll fade, active tab ring, 13.5px title + crumbs.
+    // D2, D5, D7, D8, D9 + 0.1.14: Windows 35px titlebar holds copyable title & mode badge aligned to card top-left tangent;
+    // main-column aligned capsule tabs + anchored subagent entry; softened brand row; left-aligned 32px New Session control.
     const compact = css.slice(css.indexOf('/* 0.1.13 compact header'), css.indexOf('/* 0.1.5 G2/G3/G4'))
-    expect(compact).not.toContain('position: fixed')
-    expect(compact).not.toContain('z-index: 15')
-    expect(compact).not.toContain('-webkit-app-region')
     expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] body {\n  --dsh-windows-titlebar-height: 35px;\n}")
-    expect(compact).toContain('height: 44px; min-height: 44px; padding: 6px 20px 6px 8px;')
-    expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header {\n  height: 35px; min-height: 35px; padding: 4px 20px 1px 8px;\n}")
+    expect(compact).toContain('height: 44px; min-height: 44px; padding: 6px 20px 6px 8px; border-bottom-color: transparent; position: relative; z-index: 1;')
+    expect(compact).toContain('--dsh-moonset-chat-w: var(--dsh-chat-user-width, clamp(680px, calc(var(--dsh-conversation-column-width, 0px) / 1.5625), 920px));')
+    expect(compact).toContain('height: 35px; min-height: 35px; padding: 4px 20px 1px max(36px, calc(4px + (var(--dsh-conversation-column-width, 0px) - 10px - var(--dsh-moonset-chat-w)) / 2));')
+    expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-sidebar-collapsed='true'] [data-slot='conversation.header'] > header {\n  padding-left: max(40px, calc(8px + (var(--dsh-conversation-column-width, 0px) - 10px - var(--dsh-moonset-chat-w)) / 2));\n}")
     expect(compact).toContain("html[data-moonset-skin][data-moonset-compact-header] #root [data-sidebar-collapsed='true'] [data-slot='conversation.header'] > header {\n  padding-left: 12px;\n}")
     expect(compact).toContain("html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-conversation-header-leading]:has(> [data-slot='conversation.header.leading']:empty) {\n  display: none;\n}")
+    expect(compact).toContain('position: fixed; top: 0; left: calc(var(--dsh-windows-sidebar-width, 280px) + 16px); height: var(--dsh-windows-titlebar-height); max-width: calc(100vw - var(--dsh-windows-sidebar-width, 280px) - 180px); gap: 10px; font-size: 14px; font-weight: 400; z-index: 2; -webkit-app-region: no-drag; user-select: text;')
+    expect(compact).toContain('left: 216px; max-width: calc(100vw - 396px);')
+    expect(compact).toContain('height: 28px; padding: 0; max-width: 360px; font-size: 14px; font-weight: 400; line-height: 28px; color: var(--dsw-alias-label-secondary); cursor: text; user-select: text;')
+    expect(compact).toContain("[data-slot='conversation.session.header.actions'] > span {\n  height: 28px; padding: 0; border-radius: 0; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 14px; font-weight: 400; line-height: 28px; cursor: text; user-select: text;\n}")
+    expect(compact).toContain('anchor-name: --moonset-tabs-end;')
+    expect(compact).toContain('[data-conversation-tabs] + span button {\n  margin-top: 0; height: 24px; min-height: 24px; anchor-name: --moonset-tabs-end;\n}')
+    expect(compact).toContain('position: fixed; position-anchor: --moonset-tabs-end; left: calc(anchor(right) + 6px); top: anchor(top); height: 24px; z-index: 2; -webkit-app-region: no-drag;')
+    expect(compact).not.toContain('conversation.session.header.lineage')
     expect(compact).toContain('z-index: 1; background: var(--dsw-specific-sidebar-fill);')
     expect(compact).toContain('font-size: 13.5px; font-weight: 500;')
     expect(compact).toContain("html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-slot='conversation.session.header'] div:has(> div > [data-slot='conversation.session.header.actions']) [aria-label] > span > :is(span, button) {\n  font-size: 13.5px;\n}")
@@ -3911,7 +3969,15 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     expect(compact).toContain("background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-static-deepseek-500); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-static-deepseek-500) 24%, transparent);")
     expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='sidebar'] > div {\n  padding-top: 0;\n}")
     expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > [data-window-drag] {\n  height: 32px;\n}")
+    expect(compact).toContain("padding-left: 12px;")
+    expect(compact).toContain('width: 18px; height: auto; color: var(--dsw-alias-label-secondary); opacity: 0.72;')
+    expect(compact).toContain('height: 18px; width: auto; color: var(--dsw-alias-label-secondary); opacity: 0.72;')
+    expect(compact).toContain('opacity: 0.92;')
     expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > :has([data-slot='sidebar.session.action']) {\n  margin-top: 4px;\n}")
+    expect(compact).toContain('margin-inline: 3px;')
+    expect(compact).toContain('justify-content: flex-start; height: 32px; padding: 5px 9px; font-weight: 400;')
+    expect(compact).toContain('width: auto; justify-content: flex-start;')
+    expect(compact).toContain('width: 16px; height: 16px;')
     expect(compact).toContain("[data-phase='active'] [data-conversation-scroll] {\n  margin-top: 0; padding-top: 20px; mask-image: linear-gradient(180deg, transparent 0px, var(--dsw-static-neutral-1000) 20px);\n}")
     expect(compact).toContain("[data-phase='active'] [data-conversation-scroll] :has(> [data-code-block-banner]) {\n  top: 0;\n}")
 
@@ -3937,9 +4003,9 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     expect(allCompact).toContain('box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-border-l2) 72%, transparent);')
     expect(allCompact).not.toContain('0 0 0 16px var(--dsw-specific-sidebar-fill)')
     expect(allCompact).not.toContain("div::before {\n  background: var(--dsw-specific-sidebar-fill);")
-    expect(allCompact.match(/\[data-windows-titlebar\]/g) ?? []).toHaveLength(5)
+    expect(allCompact.match(/\[data-windows-titlebar\]/g) ?? []).toHaveLength(13)
     expect(allCompact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] body {\n  --dsh-windows-titlebar-height: 35px;\n}")
-    expect(allCompact).toContain('height: 35px; min-height: 35px; padding: 4px 20px 1px 8px;')
+    expect(allCompact).toContain('height: 35px; min-height: 35px; padding: 4px 20px 1px max(36px, calc(4px + (var(--dsh-conversation-column-width, 0px) - 10px - var(--dsh-moonset-chat-w)) / 2));')
     expect(allCompact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='sidebar'] > div {\n  padding-top: 0;\n}")
     expect(allCompact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > [data-window-drag] {\n  height: 32px;\n}")
     expect(allCompact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > :has([data-slot='sidebar.session.action']) {\n  margin-top: 4px;\n}")
