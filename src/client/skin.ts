@@ -119,11 +119,13 @@ export const DEFAULT_GLASS_BLUR = 12
 export const DEFAULT_GLASS = true
 
 /**
- * 0.1.13: whether the compact header / Windows-titlebar integration is enabled.
+ * 0.1.13–0.1.14: whether the compact header / Windows-titlebar integration is enabled.
  *
  * Mirrors {@link GLASS_ATTR}: a third boolean-style attribute on `<html>` that
- * merges the title + mode badge + view tabs into one capsule row and lifts it
- * into the 40px Windows titlebar strip when `[data-windows-titlebar]` is live.
+ * merges the title + mode badge + view tabs into one capsule row (on Windows,
+ * lifting the title + mode badge into the 35px native caption bar and aligning
+ * the tabs + subagent entry to the main transcript column) and frames the
+ * active workspace inside a top-rounded inset card.
  */
 export const COMPACT_HEADER_ATTR = 'data-moonset-compact-header'
 
@@ -556,7 +558,7 @@ export interface SkinOptions {
    */
   glassBlur?: number
   /**
-   * 0.1.13: compact single-row header lifted into the Windows titlebar.
+   * 0.1.13–0.1.14: compact two-row shell + Windows titlebar title/badge lift.
    * Defaults ON. `false` drops the segment and removes {@link COMPACT_HEADER_ATTR}.
    */
   compactHeader?: boolean
@@ -1050,16 +1052,23 @@ function glassRules(scope: GlowScope = DEFAULT_GLOW_SCOPE): readonly string[] {
  * @returns the rule lines (three rules).
  */
 /**
- * 0.1.13 compact header: flatten the title row and tab row into one compact
- * capsule header, and on Windows lift it into the 40px caption bar.
+ * 0.1.13–0.1.14 compact header: two-row seamless shell, Windows title/badge lift
+ * into the 35px caption bar (copyable, tangent-aligned), main-column aligned
+ * capsule tabs + anchored subagent entry, softened brand row, and compact
+ * left-aligned New Session control.
  *
  * Uses only stable host hooks (`[data-slot]`, `[data-conversation-tabs]`,
- * `[role='tab']`, `[data-conversation-header-corner]`, `[data-windows-titlebar]`)
- * and zero `!important`, zero wildcard `*`, zero nested `:has()`.
+ * `[role='tab']`, `[data-conversation-header-corner]`, `[data-windows-titlebar]`,
+ * `[data-subagent-action]`, `[data-window-drag]`) and zero `!important`, zero
+ * wildcard `*`, zero nested `:has()`.
  */
 function compactHeaderRules(scope: GlowScope = DEFAULT_GLOW_SCOPE): readonly string[] {
   const header = `${COMPACT_HEADER_GATE} #root ${HEADER_HOOK}`
   const session = `${header} [data-slot='conversation.session.header']`
+  const titleCluster = `${session} div:has(> div > [data-slot='conversation.session.header.actions'])`
+  const winHeader = `${WINDOWS_COMPACT_HEADER_GATE} #root ${HEADER_HOOK}`
+  const winTitleCluster = `${WINDOWS_COMPACT_HEADER_GATE} #root ${HEADER_HOOK} [data-slot='conversation.session.header'] div:has(> div > [data-slot='conversation.session.header.actions'])`
+  const expandedSidebar = `${COMPACT_HEADER_GATE} #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div`
   const headerBg = scope === 'all' ? 'transparent' : 'var(--dsw-specific-sidebar-fill)'
   const shellLines = scope === 'all'
     ? [
@@ -1084,13 +1093,17 @@ function compactHeaderRules(scope: GlowScope = DEFAULT_GLOW_SCOPE): readonly str
     '  --dsh-windows-titlebar-height: 35px;',
     '}',
     `${header} {`,
-    `  display: flex; align-items: center; gap: 10px; height: 44px; min-height: 44px; padding: 6px 20px 6px 8px; border-bottom-color: transparent; container-type: inline-size; position: relative; z-index: 1; background: ${headerBg};`,
-    '}',
-    `${WINDOWS_COMPACT_HEADER_GATE} #root ${HEADER_HOOK} {`,
-    '  height: 35px; min-height: 35px; padding: 4px 20px 1px 8px;',
+    `  display: flex; align-items: center; gap: 10px; height: 44px; min-height: 44px; padding: 6px 20px 6px 8px; border-bottom-color: transparent; position: relative; z-index: 1; background: ${headerBg};`,
     '}',
     `${COMPACT_HEADER_GATE} #root [data-sidebar-collapsed='true'] ${HEADER_HOOK} {`,
     '  padding-left: 12px;',
+    '}',
+    `${winHeader} {`,
+    '  --dsh-moonset-chat-w: var(--dsh-chat-user-width, clamp(680px, calc(var(--dsh-conversation-column-width, 0px) / 1.5625), 920px));',
+    '  height: 35px; min-height: 35px; padding: 4px 20px 1px max(36px, calc(4px + (var(--dsh-conversation-column-width, 0px) - 10px - var(--dsh-moonset-chat-w)) / 2));',
+    '}',
+    `${WINDOWS_COMPACT_HEADER_GATE} #root [data-sidebar-collapsed='true'] ${HEADER_HOOK} {`,
+    '  padding-left: max(40px, calc(8px + (var(--dsh-conversation-column-width, 0px) - 10px - var(--dsh-moonset-chat-w)) / 2));',
     '}',
     `${header}::before {`,
     '  display: none;',
@@ -1101,14 +1114,32 @@ function compactHeaderRules(scope: GlowScope = DEFAULT_GLOW_SCOPE): readonly str
     `${session} > div:has(> [data-conversation-header-corner]) {`,
     '  display: contents; container-type: normal;',
     '}',
-    `${session} div:has(> div > [data-slot='conversation.session.header.actions']) {`,
-    '  order: 1; flex: 0 1 auto; max-width: 34%; margin: 0; padding: 0; mask-image: none; overflow: hidden; font-size: 13.5px; font-weight: 500;',
+    `${titleCluster} {`,
+    '  order: 1; flex: 0 1 auto; max-width: 34%; margin: 0; padding: 0; mask-image: none; overflow: visible; font-size: 13.5px; font-weight: 500;',
     '}',
-    `${session} div:has(> div > [data-slot='conversation.session.header.actions']) [aria-label] > span > :is(span, button) {`,
+    `${titleCluster} [aria-label] > span > :is(span, button) {`,
     '  font-size: 13.5px;',
     '}',
+    `${winTitleCluster} {`,
+    '  position: fixed; top: 0; left: calc(var(--dsh-windows-sidebar-width, 280px) + 16px); height: var(--dsh-windows-titlebar-height); max-width: calc(100vw - var(--dsh-windows-sidebar-width, 280px) - 180px); gap: 10px; font-size: 14px; font-weight: 400; z-index: 2; -webkit-app-region: no-drag; user-select: text;',
+    '}',
+    `${WINDOWS_COMPACT_HEADER_GATE} #root [data-sidebar-collapsed='true'] ${HEADER_HOOK} [data-slot='conversation.session.header'] div:has(> div > [data-slot='conversation.session.header.actions']) {`,
+    '  left: 216px; max-width: calc(100vw - 396px);',
+    '}',
+    `${winTitleCluster} [aria-label] > span > span {`,
+    '  height: 28px; padding: 0; max-width: 360px; font-size: 14px; font-weight: 400; line-height: 28px; color: var(--dsw-alias-label-secondary); cursor: text; user-select: text;',
+    '}',
+    `${winTitleCluster} [aria-label] > span > button {`,
+    '  height: 28px; padding: 0 6px; border-radius: 6px; font-size: 14px; font-weight: 400; line-height: 28px; color: var(--dsw-alias-label-secondary); user-select: text;',
+    '}',
+    `${winTitleCluster} [data-slot='conversation.session.header.actions'] > span {`,
+    '  height: 28px; padding: 0; border-radius: 0; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 14px; font-weight: 400; line-height: 28px; cursor: text; user-select: text;',
+    '}',
     `${session} > div:has(> [data-conversation-tabs]) {`,
-    '  order: 2; flex: 1 1 auto; width: auto; min-width: 0; margin-top: 0; padding-left: 4px; align-items: center; flex-wrap: nowrap; gap: 4px;',
+    '  order: 2; flex: 1 1 auto; width: auto; min-width: 0; margin-top: 0; padding-left: 4px; align-items: center; flex-wrap: nowrap; gap: 4px; z-index: 0;',
+    '}',
+    `${winHeader} [data-slot='conversation.session.header'] > div:has(> [data-conversation-tabs]) {`,
+    '  padding-left: 0;',
     '}',
     `${session} div:has(> [data-slot='conversation.session.header.utilities']) {`,
     '  order: 3; margin-left: auto;',
@@ -1117,7 +1148,7 @@ function compactHeaderRules(scope: GlowScope = DEFAULT_GLOW_SCOPE): readonly str
     '  order: 4; margin-right: 0;',
     '}',
     `${COMPACT_HEADER_GATE} #root [data-conversation-tabs] {`,
-    '  display: inline-flex; align-items: center; flex-wrap: nowrap; gap: 2px; min-height: 24px; padding: 2px; border-radius: 999px; corner-shape: round; background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent); box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l1);',
+    '  display: inline-flex; align-items: center; flex-wrap: nowrap; gap: 2px; min-height: 24px; padding: 2px; border-radius: 999px; corner-shape: round; background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent); box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l1); anchor-name: --moonset-tabs-end;',
     '}',
     `${COMPACT_HEADER_GATE} #root [data-conversation-tabs] [role='tab'] {`,
     '  min-height: 20px; height: 20px; margin: 0; padding: 0 8px; border-radius: 999px; corner-shape: round; font-size: 12px; line-height: 20px;',
@@ -1128,8 +1159,14 @@ function compactHeaderRules(scope: GlowScope = DEFAULT_GLOW_SCOPE): readonly str
     `${COMPACT_HEADER_GATE} #root [data-conversation-tabs] [role='tab'][aria-selected='true'] {`,
     '  background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-static-deepseek-500); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-static-deepseek-500) 24%, transparent);',
     '}',
-    `${COMPACT_HEADER_GATE} #root [data-conversation-tabs] + div button {`,
-    '  margin-top: 0;',
+    `${COMPACT_HEADER_GATE} #root [data-conversation-tabs] + span button {`,
+    '  margin-top: 0; height: 24px; min-height: 24px; anchor-name: --moonset-tabs-end;',
+    '}',
+    `${header}:has([data-conversation-tabs]) [data-slot='conversation.session.header.actions'] [data-subagent-action] {`,
+    '  position: fixed; position-anchor: --moonset-tabs-end; left: calc(anchor(right) + 6px); top: anchor(top); height: 24px; z-index: 2; -webkit-app-region: no-drag;',
+    '}',
+    `${header}:has([data-conversation-tabs]) [data-slot='conversation.session.header.actions'] [data-subagent-action] button {`,
+    '  min-height: 24px; height: 24px; padding: 0 6px; border-radius: 6px; font-size: 12px; line-height: 24px;',
     '}',
     ...shellLines,
     `${WINDOWS_COMPACT_HEADER_GATE} #root [data-slot='sidebar'] > div {`,
@@ -1138,8 +1175,32 @@ function compactHeaderRules(scope: GlowScope = DEFAULT_GLOW_SCOPE): readonly str
     `${WINDOWS_COMPACT_HEADER_GATE} #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > [data-window-drag] {`,
     '  height: 32px;',
     '}',
+    `${WINDOWS_COMPACT_HEADER_GATE} #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > [data-window-drag] > :has([data-slot='sidebar.brand.mark']) {`,
+    '  padding-left: 12px;',
+    '}',
+    `${expandedSidebar} > [data-window-drag] [data-slot='sidebar.brand.mark'] svg {`,
+    '  width: 18px; height: auto; color: var(--dsw-alias-label-secondary); opacity: 0.72;',
+    '}',
+    `${expandedSidebar} > [data-window-drag] [data-slot='sidebar.brand.name'] svg {`,
+    '  height: 18px; width: auto; color: var(--dsw-alias-label-secondary); opacity: 0.72;',
+    '}',
+    `${expandedSidebar} > [data-window-drag] > :has([data-slot='sidebar.brand.mark']):hover :is([data-slot='sidebar.brand.mark'], [data-slot='sidebar.brand.name']) svg {`,
+    '  opacity: 0.92;',
+    '}',
     `${WINDOWS_COMPACT_HEADER_GATE} #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > :has([data-slot='sidebar.session.action']) {`,
     '  margin-top: 4px;',
+    '}',
+    `${expandedSidebar} > :has([data-slot='sidebar.session.action']) {`,
+    '  margin-inline: 3px;',
+    '}',
+    `${expandedSidebar} [data-slot='sidebar.session.action'] button {`,
+    '  justify-content: flex-start; height: 32px; padding: 5px 9px; font-weight: 400;',
+    '}',
+    `${expandedSidebar} [data-slot='sidebar.session.action'] button > span > span {`,
+    '  width: auto; justify-content: flex-start;',
+    '}',
+    `${expandedSidebar} [data-slot='sidebar.session.action'] button > span > span > svg {`,
+    '  width: 16px; height: 16px;',
     '}',
     `${COMPACT_HEADER_GATE} #root [data-slot='root'] > div > div:has([data-slot='main']) {`,
     '  border-radius: 0;',

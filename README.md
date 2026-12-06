@@ -3,7 +3,7 @@
 <img src="assets/icon-512.png" width="96" height="96" alt="Moonset icon">
 
 Moonset（月落）是 DeepSeek Harness（下称 DSH）Web GUI 的浅色 / 深色主题插件。
-当前版本 **0.1.12**，许可证 MIT。
+当前版本 **0.1.14**，许可证 MIT。
 
 ## 预览
 
@@ -139,7 +139,7 @@ Moonset 向官方主题系统注册 `moonset-light` 与 `moonset-dark` 两个主
 `@aurasuisui/dsh-moonset-theme` 已发布到 npm
 （[npm](https://www.npmjs.com/package/@aurasuisui/dsh-moonset-theme) ·
 [GitHub](https://github.com/aurasuisui/dsh-moonset-theme) ·
-[tag `v0.1.12`](https://github.com/aurasuisui/dsh-moonset-theme/releases/tag/v0.1.12)）。
+[tag `v0.1.14`](https://github.com/aurasuisui/dsh-moonset-theme/releases/tag/v0.1.14)）。
 产物（`lib/`、`cordis.patch.yml`、sourcemap、截图）都在包里，安装时不需要构建：
 
 ```powershell

@@ -4,6 +4,17 @@
 完整契约（里程碑、出口条件、已决、已知债）见
 [docs/plans/v0.1.0.md](docs/plans/v0.1.0.md)；文档索引见 [docs/README.md](docs/README.md)。
 
+## 0.1.14 — 2026-12-06
+
+**标题栏上移、主区对齐、品牌淡化与新会话左对齐**：在 `0.1.13` 双行无缝外壳与圆角工作区卡片基础上，进一步压缩并统一顶栏与侧栏视觉重心（全部纯 CSS + 稳定属性钩子完成，零常驻 JS）。
+
+### 新增与优化
+
+- **Windows 标题条承接会话标题与模式徽章**：在 Windows 桌面端将 `.titleCluster`（会话标题面包屑 + 会话模式徽章如 `PTC 模式`）通过 `position: fixed` 上移至 `35 px` 原生标题条内，`left: calc(var(--dsh-windows-sidebar-width, 280px) + 16px)` 精确对齐下方圆角卡片左上切点（侧栏折叠态切到 `216 px` 避开折叠/新会话图标与 `应用 / 编辑` 菜单）；标题与模式徽章统一采用与 `应用 / 编辑` 完全一致的 `14 px / 400 / 28 px 行高 / var(--dsw-alias-label-secondary)`（去掉模式徽章外框与底色），并加 `-webkit-app-region: no-drag; user-select: text; cursor: text;` 确保可选中复制，同时保留标题条空白处拖拽窗口。
+- **Tab 栏与子智能体入口对齐主区正文，且子智能体置于 `…` 之后**：移除 `<header>` 的 `container-type: inline-size` 以避免遮断 CSS Anchor Positioning，`padding-left` 复用宿主 `--dsh-conversation-column-width` / `--dsh-chat-user-width` 公式（`/ 1.5625` 等价 `* 0.64`）对齐主区正文左缘；为 `[data-conversation-tabs]` 与紧随其后的 `…` 菜单按钮 `[data-conversation-tabs] + span button` 挂接 `anchor-name: --moonset-tabs-end`，并将 `[data-slot='conversation.session.header.actions'] [data-subagent-action]`（严格限定在根会话动作槽，不触碰子会话面包屑切换器）以 `left: calc(anchor(right) + 6px); z-index: 2;` 置于 `…` 之后、24 px 等高齐平且可正常悬停/点击。
+- **`deepseek HARNESS` 品牌行淡化与对齐**：展开态侧栏将品牌 SVG 标与字标缩至 `18 px` 高（Windows 左内边距 `12 px` 齐平下方控制项）、着色改为 `--dsw-alias-label-secondary` 配 `0.72` 常态透明度（悬停升至 `0.92`），与右侧 Header 元素的轻量化层级保持一致。
+- **「新会话」按钮左对齐与列表规范统一**：在展开态（`:not([data-sidebar-collapsed])`）将「新会话」按钮收至 `32 px` 高、容器水平外边距 `3 px`、`padding: 5px 9px`、`font-weight: 400`，并将 `.newSessionContent`（`button > span > span`）从居中 `100cqw` 改为 `width: auto; justify-content: flex-start`、`16 px` 图标，与下方「插件 / 插件市场 / 自动化任务 / …」面板列表左缘与字号完全齐平。
+
 ## 0.1.13 — 2026-12-04
 
 **双行无缝外壳、紧凑胶囊 Header 与圆角工作区卡片**：第一行与第二行在 Windows 下均衡设为 `35 px + 35 px = 70 CSS px`（约合 175% DPI 下 `123 px`）——第一行在 `body` 重写 `--dsh-windows-titlebar-height: 35px` 同步收紧菜单与折叠按钮并保留唯一窗口拖拽区，第二行原 `<header>` 留在文档流压成高密度单行胶囊栏（非 Windows `44 px`、Windows `35 px` 配 `padding: 4px 20px 1px 8px` 令右侧按钮落于 `y = 40..68px` 避开 `40 px` 原生窗控，折叠态左内边距 `12 px` 并隐藏空 `[data-conversation-header-leading]` 使会话标题紧贴圆角卡片左上切点对齐），与展开态侧栏（`0 + 32 + 4 = 36 px`）齐平卡片 `1 px` 顶边并无缝融合为同一外壳，第三行主区（修复真机渲染器 `display: contents` 槽节点 `[data-slot='main.conversation']` 中间层）收束为 `12 px 12 px 0 0` 双圆角内嵌工作区卡片（`margin: 1px 8px 0 4px`、右留 `8 px`、折叠态 `margin-left: 8px`、`border-l2` 72% 外描边）且滚动区正文顶缘保持 `20 px` 柔和渐隐过渡；同时顺带补齐滚动条、深色新会话按钮与上下文圆环的三处细节打磨。
