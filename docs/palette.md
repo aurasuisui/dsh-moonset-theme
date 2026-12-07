@@ -1,9 +1,8 @@
-# 调色板
+# 调色板与 token 契约
 
 > **出处**：配色来自 [Wyatex](https://github.com/Wyatex) 的文档站
 > [unmbt/moonset-document](https://github.com/unmbt/moonset-document)（作者授权「拿去抄」）。
 > 本文记录的是**搬运时的取色与校验**，不是原始设计。
-与 token 契约
 
 这份文档说明：16 个源色锚点是什么、228 个 `--dsw-*` 键怎么从官方表变成月落色、
 22 条对比度契约的**实测值**是多少、以及怎么重新生成并为结果复核。
@@ -38,8 +37,8 @@
 两点容易误会：
 
 - `borderHairline` / `borderStrong` 在源板里**只有色相**（浅色 `#0F172A`、深色
-  `#FFFFFF`），透明度来自官方字面量的 α（0.04–0.24 一档，逐条沿用），所以最终
-  `--dsw-alias-border-l1` 这类 token 是 `rgba(16, 19, 28, 0.04)` 而不是纯色。
+  `#FFFFFF`），透明度沿用官方字面量的 α（0.04–0.24 一档，0.1.12 起通过 `BORDER_ALPHA_OVERRIDES` 对 `border-l1..l4` 适度上调），所以最终
+  `--dsw-alias-border-l1` 为 `rgba(16, 19, 28, 0.07)`（浅）/ `rgba(238, 240, 247, 0.1)`（暗）而不是纯色。
 - `moon` 不是一个独立 token 族：它被钉在 `--dsw-static-amber-500` 上，因为官方
   自己也把 amber-500 用在月光/警告的共享位置上。它和官方同值 `#F59E0B` 属于
   **A 类锚点恰好同色**，不是 B3 回落（见 §2 的判定）。
@@ -67,7 +66,7 @@
 | 类 | 判定 | 处理 | light | dark |
 |---|---|---|---|---|
 | **A** | 键名以 `--dsw-static-` 开头（82 个原语） | 按家族阶梯重建：step 500 = 家族锚点，低于 500 靠浅端、高于 500 靠深端；浅色 00=canvas / 1000=ink，暗色端点对调（00=ink / 1000=canvas），方向恒定，所以官方 alias 层照旧生效 | 82 | 82 |
-| **B1** | `var(--dsw-…)` 或 `color-mix(in srgb, …)` 表达式 | **逐字照抄**；被引用的 static 在同一张表里，所以它随 A 类一起变。0.1.1 起有七个显式覆盖（B1/B2/B3 键都可能有，见 [§2.1](#21-011-的七处-token-覆盖选中与激活座位)） | 109 | 110 |
+| **B1** | `var(--dsw-…)` 或 `color-mix(in srgb, …)` 表达式 | **逐字照抄**；被引用的 static 在同一张表里，所以它随 A 类一起变。0.1.1+ 有八个显式覆盖（B1/B2/B3 键都可能有，见 [§2.1](#21-011-的-token-覆盖选中座位与行内代码)） | 109 | 110 |
 | **B2** | 纯中性字面量：`rgba(0,0,0,a)`、`rgba(255,255,255,a)`、`#000`、`#fff`、`transparent` | α 保留，颜色换成**本方案自己的**端点（浅：黑→ink、白→canvas；暗：黑→canvas、白→ink）；0.1.12 起通过 `BORDER_ALPHA_OVERRIDES` 适度上调 `border-l1..l4` 的 α（见 §5 与 backlog B13） | 14 | 16 |
 | **B3** | 其它颜色字面量 | 逐条查 `CHROMA_LITERALS` 显式表（含 7 个 `--dsw-alias-json-tree-*`，keyword 与 number 分开列）；表里没有条目就拒绝生成 | 23 | 20 |
 | **B4** | 兜底 | **不存在**：生成器打印该键并 exit 1，不写文件 | 0 | 0 |
@@ -94,7 +93,7 @@ B1 被定义为「引用同表内 token 的表达式照抄」，不是「保留�
 但**不改变分类计数**——计数按官方值所属的类统计，所以仍是 109/110、14/16、23/20。
 
 覆盖值与命中分布（命中数来自安装态 app.asar 反查，见
-[v0.1.1 计划 §二](plans/v0.1.1.md)）：
+[v0.1.1 计划 §二](plans/archive/v0.1.1.md)）：
 
 | token | 改前（官方，浅 / 暗） | 改后（月落） | 座位与命中 | 落地观感（浅 / 暗） |
 |---|---|---|---|---|
@@ -105,6 +104,7 @@ B1 被定义为「引用同表内 token 的表达式照抄」，不是「保留�
 | `--dsw-alias-border-selected` | `var(--dsw-static-neutral-bluish-400)` ×2 | `color-mix(in srgb, var(--dsw-static-deepseek-500) 40%, transparent)` | 选中描边（半透明，可贴任意面） | 叠 canvas `#B1ACE8` / `#3D4271` |
 | `--dsw-specific-sidebar-nav-item-active` | `var(--dsw-static-neutral-bluish-100)` / `-750` | 同族 **10%** | 设置侧栏选中行（1） | `#E8E7F7` / `#1A1D2E` |
 | `--dsw-specific-sidebar-nav-item-active-accent` | 浅 `deepseek-100` / 暗 `neutral-bluish-800` | `var(--dsw-static-deepseek-500)` | 选中行文字/图标（紫字） | `#4338CA`（**6.45:1**）/ `#818CF8`（**5.58:1**） |
+| `--dsw-alias-markdown-inline-code` | `var(--dsw-static-neutral-bluish-100)` / `-800` | `color-mix(in srgb, var(--dsw-static-deepseek-500) 9%, var(--dsw-alias-bg-base))` | 行内代码背景（0.1.12 新增） | `#EAE9F8` / `#191B2B` |
 
 为什么它们属于 **token** 而不是 CSS：选中/激活是宿主组件已有的 token 座位，改值就
 能全局跟随；只有 token 装不下的东西才进
@@ -157,13 +157,13 @@ with a translucent member」；`tests/skin.spec.ts` 的 `pairs with the token ha
 | 5 | `state-success-primary` / `bg-base` | ≥ 3 | 3.61 | 9.82 |
 | 6 | `state-error-primary` / `bg-base` | ≥ 3 | 6.41 | 8.10 |
 | 7 | `state-business-primary` / `bg-base` | ≥ 4.5 | 7.58 | 7.66 |
-| 8 | `border-l1` / `bg-base` | ≤ 1.5（必须仍是发丝线） | 1.08 | 1.14 |
+| 8 | `border-l1` / `bg-base` | ≤ 1.5（必须仍是发丝线） | 1.15 | 1.27 |
 | 9 | `toast-label` / `toast-bg` | ≥ 4.5 | 11.88 | 10.25 |
 | 10 | `label-document-preview` / `bg-document-preview` | ≥ 4.5 | 7.42 | 9.32 |
 | 11 | `hovercard-label-secondary` / `hovercard-bg` | ≥ 4.5 | 7.54 | 7.82 |
 
 离边界最近的两条：浅色的 `state-success-primary`（3.61，对 ≥3 的下限）与暗色的
-`border-l1`（1.14，对 ≤1.5 的上限）。改锚点时先看它们。
+`border-l1`（1.27，对 ≤1.5 的上限）。改锚点时先看它们。
 
 标签层级另有单调性断言（严格递减，且 primary ≥ 7），实测：
 

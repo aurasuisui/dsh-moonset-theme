@@ -131,10 +131,10 @@ const CANVAS = '--dsw-alias-bg-base'
 const SHEET_BUDGET = 390
 
 /**
- * Rule blocks in the default sheet: 46 in 0.1.12, plus 45 compact-header rules
- * (0.1.13–0.1.14) and 3 colour-only polish rules = 94.
+ * Rule blocks in the default sheet: 46 in 0.1.12, plus 47 compact-header rules
+ * (0.1.13–0.1.15) and 3 colour-only polish rules = 96.
  */
-const SHEET_RULES = 94
+const SHEET_RULES = 96
 
 /**
  * The 0.1.1 + 0.1.3 half of the sheet, restated verbatim.
@@ -417,10 +417,18 @@ const EXPECTED_COMPACT_HEADER_CSS = [
   'html[data-moonset-skin][data-moonset-compact-header] #root [data-conversation-tabs] + span button {',
   '  margin-top: 0; height: 24px; min-height: 24px; anchor-name: --moonset-tabs-end;',
   '}',
-  "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header:has([data-conversation-tabs]) [data-slot='conversation.session.header.actions'] [data-subagent-action] {",
-  '  position: fixed; position-anchor: --moonset-tabs-end; left: calc(anchor(right) + 6px); top: anchor(top); height: 24px; z-index: 2; -webkit-app-region: no-drag;',
+  "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header:has([data-conversation-tabs]) [data-slot='conversation.session.header.actions'] [data-subagent-action],",
+  "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header:has([data-conversation-tabs]) [data-slot='conversation.session.header.actions'] > div:has([data-job-count]) {",
+  '  position: fixed; position-anchor: --moonset-tabs-end; left: calc(anchor(right) + 6px); top: anchor(top); display: inline-flex; align-items: center; height: 24px; z-index: 2; -webkit-app-region: no-drag;',
   '}',
-  "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header:has([data-conversation-tabs]) [data-slot='conversation.session.header.actions'] [data-subagent-action] button {",
+  "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header:has([data-conversation-tabs]) [data-slot='conversation.session.header.actions'] [data-subagent-action] {",
+  '  anchor-name: --moonset-subagent-end;',
+  '}',
+  "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header:has([data-conversation-tabs]) [data-slot='conversation.session.header.actions'] > [data-subagent-action] ~ div:has([data-job-count]) {",
+  '  position-anchor: --moonset-subagent-end;',
+  '}',
+  "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header:has([data-conversation-tabs]) [data-slot='conversation.session.header.actions'] [data-subagent-action] button,",
+  "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header:has([data-conversation-tabs]) [data-slot='conversation.session.header.actions'] > div:has([data-job-count]) > button {",
   '  min-height: 24px; height: 24px; padding: 0 6px; border-radius: 6px; font-size: 12px; line-height: 24px;',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='sidebar'] > div {",
@@ -3959,7 +3967,11 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     expect(compact).toContain("[data-slot='conversation.session.header.actions'] > span {\n  height: 28px; padding: 0; border-radius: 0; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 14px; font-weight: 400; line-height: 28px; cursor: text; user-select: text;\n}")
     expect(compact).toContain('anchor-name: --moonset-tabs-end;')
     expect(compact).toContain('[data-conversation-tabs] + span button {\n  margin-top: 0; height: 24px; min-height: 24px; anchor-name: --moonset-tabs-end;\n}')
-    expect(compact).toContain('position: fixed; position-anchor: --moonset-tabs-end; left: calc(anchor(right) + 6px); top: anchor(top); height: 24px; z-index: 2; -webkit-app-region: no-drag;')
+    expect(compact).toContain('position: fixed; position-anchor: --moonset-tabs-end; left: calc(anchor(right) + 6px); top: anchor(top); display: inline-flex; align-items: center; height: 24px; z-index: 2; -webkit-app-region: no-drag;')
+    expect(compact).toContain("[data-slot='conversation.session.header.actions'] > div:has([data-job-count]) {\n  position: fixed; position-anchor: --moonset-tabs-end;")
+    expect(compact).toContain("[data-slot='conversation.session.header.actions'] [data-subagent-action] {\n  anchor-name: --moonset-subagent-end;\n}")
+    expect(compact).toContain("[data-slot='conversation.session.header.actions'] > [data-subagent-action] ~ div:has([data-job-count]) {\n  position-anchor: --moonset-subagent-end;\n}")
+    expect(compact).toContain("[data-slot='conversation.session.header.actions'] > div:has([data-job-count]) > button {\n  min-height: 24px; height: 24px; padding: 0 6px; border-radius: 6px; font-size: 12px; line-height: 24px;\n}")
     expect(compact).not.toContain('conversation.session.header.lineage')
     expect(compact).toContain('z-index: 1; background: var(--dsw-specific-sidebar-fill);')
     expect(compact).toContain('font-size: 13.5px; font-weight: 500;')

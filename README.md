@@ -1,13 +1,30 @@
 # dsh-moonset-theme
 
-<img src="assets/icon-512.png" width="96" height="96" alt="Moonset icon">
-
-Moonset（月落）是 DeepSeek Harness（下称 DSH）Web GUI 的浅色 / 深色主题插件。
-当前版本 **0.1.14**，许可证 MIT。
+**Moonset（月落）** 为 DeepSeek Harness 带来以蓝紫与琥珀月光为基调的浅 / 深双主题，以双行无缝外壳、圆角工作区卡片、低对比环境光晕与背靠内容的磨砂玻璃，构建克制、通透、零常驻 JS 干扰的沉浸式阅读与工作空间。
 
 ## 预览
 
-截图来自真机（Windows 桌面壳）。前两组是这套皮肤最有辨识度的部分，整窗对照放在最后。
+截图来自真机（Windows 桌面壳）。先看 `0.1.15` 完整整窗与紧凑标题栏 / 输入卡，再看各细节对比。
+
+### 整窗对照
+
+| 浅色 | 深色 |
+|---|---|
+| ![浅色主题](assets/previews/01-light.png) | ![深色主题](assets/previews/02-dark.png) |
+
+浅色是靛蓝月晕加右下角一点琥珀；深色是同一支夜空蓝的三层地面——月核、月晕、底部反光。
+
+### 紧凑标题栏与无缝外壳
+
+![紧凑标题栏与无缝外壳](assets/previews/09-header.png)
+
+上浅下深对比：Windows 下采用 `35 + 35 px` 双行无缝外壳，会话标题与无框模式徽章上移进原生标题条并对齐圆角卡片左上切点（样式与 `应用 / 编辑` 统一且可复制）；胶囊 Tab 栏、`…`、子智能体与后台任务依次对齐主区正文，左侧 `deepseek HARNESS` 品牌淡化并与 32 px 左对齐「新会话」按钮齐平。
+
+### 输入卡玻璃与单行内联统计
+
+![输入卡玻璃与单行内联统计](assets/previews/03-glass.png)
+
+上浅下深对比：输入卡保留半透明背景模糊（`--dsw-specific-input-major` 76% → 92% 渐变防透字），并将会话统计、Token 用量与上下文占比圆环并入底部同一行居中实底微胶囊。
 
 ### 代码框
 
@@ -29,13 +46,6 @@ Moonset（月落）是 DeepSeek Harness（下称 DSH）Web GUI 的浅色 / 深�
 编辑卡、代码框、交付文件卡共用一套表面锚点，标题层与内容层分两层：
 浅 `#FDFDFE` / `#F7F8FC`，深 `#121420` / `#0D0F17`。
 
-### 玻璃材质
-
-![输入卡玻璃](assets/previews/03-glass.png)
-
-输入卡的半透明与背景模糊（左浅右深）。会话 header 与 Windows 标题条共用同一份配方；
-header 悬浮在正文之上，滚动消息从它背后经过并被糊住。
-
 ### 回合导航轨
 
 ![导航轨](assets/previews/06-rail.png)
@@ -48,14 +58,6 @@ header 悬浮在正文之上，滚动消息从它背后经过并被糊住。
 ![会话选中态](assets/previews/08-session.png)
 
 选中的会话行是淡紫底加紫字（左浅右深）；文本选区用同一组色。
-
-### 整窗对照
-
-| 浅色 | 深色 |
-|---|---|
-| ![浅色主题](assets/previews/01-light.png) | ![深色主题](assets/previews/02-dark.png) |
-
-浅色是靛蓝月晕加右下角一点琥珀；深色是同一支夜空蓝的三层地面——月核、月晕、底部反光。
 
 ## 简介
 
@@ -71,9 +73,9 @@ Moonset 向官方主题系统注册 `moonset-light` 与 `moonset-dark` 两个主
 
 整条数据流没有一步联网，也没有常驻 JS（无事件监听、无 `requestAnimationFrame`、
 无 observer、无定时轮询；只有一次性的写防抖与样式表重建定时器）。对宿主的 DOM 写只有三笔：
-根上摘挂两个布尔属性、`<html>` 上写两个自定义属性（玻璃模糊半径、以及运行时实测的
-会话 header 高度）、head 里增删一张自己的样式表。选择存进插件自己的表单，不写官方偏好文档
-（`follow` 语义需要的 `system` 除外）。
+根上摘挂三个布尔属性（皮肤 / 玻璃 / 紧凑标题栏）、`<html>` 上写两个自定义属性（玻璃模糊半径、
+以及运行时实测的会话 header 高度）、head 里增删一张自己的样式表。选择存进插件自己的表单，
+不写官方偏好文档（`follow` 语义需要的 `system` 除外）。
 
 ## 特性
 
@@ -98,7 +100,7 @@ Moonset 向官方主题系统注册 `moonset-light` 与 `moonset-dark` 两个主
 ### 皮肤
 
 - **一张表 + 根属性门控**：整层皮肤是一张 `<style data-dsh-moonset-skin>`
-  （单张样式表，白名单十类；行数与规则数以 `src/client/skin.ts` 为准），由 `html[data-moonset-skin]` 门控；卸载零残留。
+  （单张样式表，白名单十一类；行数与规则数以 `src/client/skin.ts` 为准），由 `html[data-moonset-skin]` 门控；卸载零残留。
 - **选中态与文本选区**：7 个 token 覆盖（选中 / 激活座位）+ `aria-selected` /
   `aria-current` / `data-active` / `aria-pressed` 等稳定属性钩子，把会话列表、
   设置侧栏、插件页、自动化任务页四处统一成淡紫底 + 紫字；`::selection` 对齐文档站的
@@ -111,8 +113,8 @@ Moonset 向官方主题系统注册 `moonset-light` 与 `moonset-dark` 两个主
 - **工作步骤行按类型分色**：运行命令=绿、读取 / 写入 / 编辑=蓝紫、搜索=琥珀、思考=紫、
   代码与未知工具=强调色兜底、失败=错误色；工具名与参数格子各自取同族混色（65% / 25%），
   失败行只上色不加粗。
-- **一体外壳与玻璃材质三面**：Windows 标题条（`94% sidebar-fill`，与原生窗控带无缝一致）和左侧栏（`88% sidebar-fill` 微透 + 1 px 右缘细线，不加 `backdrop-filter`，`全透` 档仍保持透明）连成一体外壳；输入卡改用 `--dsw-specific-input-major` 76% + 14% 顶部高光 + `border-l2` 外环兼顾通透与可读性；会话 header 去掉顶边刀痕，改为自上而下 `82% → 58%` 云雾渐变 + `border-l2` 柔和底边。材质画在 `::before` 平面上、`z-index: -1` + `isolation: isolate`，容器本体不绘制，所以模糊采样到的是面**之后**的内容。
-- **header 悬浮、顶部柔边与输入卡单行统计集成**：header 抬到正文之上（`z-index: 8`），滚动体上移一个 header 高、正文起点再用 padding 推回 header 下沿 12 px 处，于是消息从 header 背后滚过去并被糊住；滚动体顶部附带 `28px` `mask-image` 柔边；激活且开启玻璃材质时，通过原生 `conversation.input.right` 插槽把会话统计 / token 用量 / 上下文占比并入输入卡底部的**同一行按钮栏**（可点击展开详情弹层）并隐去底部独立统计栏，既彻底消除与正文撞字也保持整卡单段圆角。header 高度是运行时实测的（有限次重试），实测失败回落宿主最小高度 76 px。
+- **一体外壳与玻璃材质三面**：Windows 标题条（`94% sidebar-fill`，与原生窗控带无缝一致）和左侧栏（`88% sidebar-fill` 微透 + 1 px 右缘细线，不加 `backdrop-filter`，`全透` 档仍保持透明）连成一体外壳；输入卡改用 `--dsw-specific-input-major` 76% + 14% 顶部高光 + `border-l2` 外环兼顾通透与可读性；会话 header 默认走紧凑标题栏（下节详述），关闭紧凑标题栏后回退 `0.1.12` 的自上而下 `82% → 66%` 云雾渐变悬浮 Header。材质画在 `::before` 平面上、`z-index: -1` + `isolation: isolate`，容器本体不绘制，所以模糊采样到的是面**之后**的内容。
+- **紧凑标题栏、header 悬浮与输入卡单行统计集成**：默认开启的紧凑标题栏在 Windows 桌面壳下组成 `35 + 35 = 70 CSS px` 双行无缝外壳与 `12px 12px 0 0` 圆角工作区卡片，标题与无框模式徽章上移进标题条且可复制，胶囊 Tab 栏、`…`、子智能体与后台任务依次对齐主区正文左缘（关闭开关立刻恢复 `0.1.12` 悬浮 Header：header 抬到正文之上、`z-index: 8`，消息从背后滚过并被糊住；header 高度运行时实测、失败回落 `76 px`）。无论紧凑标题栏是否开启，激活且开启玻璃材质时都通过原生 `conversation.input.right` 插槽把会话统计 / token 用量 / 上下文占比并入输入卡底部的**同一行按钮栏**（可点击展开详情弹层）并隐去底部独立统计栏，既消除撞字也保持整卡单段圆角。
 - **回合导航轨染色**：保留宿主自己的 20×2 刻度与 `scaleX` 状态阶梯，只换颜色——当前项
   琥珀 + 4 px 光晕，前后各一项 55%、各两项 28% 过渡，悬停预览（`aria-describedby`）用同一套；
   宿主那 140 ms 过渡是**扩写**（保留 `transform` 与 `background-color`，只加 `box-shadow`）。
@@ -125,8 +127,8 @@ Moonset 向官方主题系统注册 `moonset-light` 与 `moonset-dark` 两个主
 
 - **一个自己的设置区**：设置里出现「Moonset 主题」（`order: 40`，排在官方设置与同类主题
   插件之后），中文 / 英文两套文案。
-- **三段控件**：主题三态按钮；地面范围三档 + 光晕开关 + 浅色 / 深色各一组「色相 + 强度」；
-  玻璃开关 + 模糊滑块。
+- **四段控件**：主题三态按钮；地面范围三档 + 光晕开关 + 浅色 / 深色各一组「色相 + 强度」；
+  玻璃开关 + 模糊滑块；紧凑标题栏开关。
 - **一张表单**：所有字段是同一个 Config 里的 volatile 字段，共用一套 300 ms 写防抖；
   地面 / 玻璃的控件变化后 150 ms 原位重建那张单张样式表（不是逐帧，也不加常驻监听）。
 - **状态行**：显示「选择 · 官方偏好 X · 当前方案 Y · 覆盖层 已挂载 / 未挂载」，
@@ -139,7 +141,7 @@ Moonset 向官方主题系统注册 `moonset-light` 与 `moonset-dark` 两个主
 `@aurasuisui/dsh-moonset-theme` 已发布到 npm
 （[npm](https://www.npmjs.com/package/@aurasuisui/dsh-moonset-theme) ·
 [GitHub](https://github.com/aurasuisui/dsh-moonset-theme) ·
-[tag `v0.1.14`](https://github.com/aurasuisui/dsh-moonset-theme/releases/tag/v0.1.14)）。
+[tag `v0.1.15`](https://github.com/aurasuisui/dsh-moonset-theme/releases/tag/v0.1.15)）。
 产物（`lib/`、`cordis.patch.yml`、sourcemap、截图）都在包里，安装时不需要构建：
 
 ```powershell
@@ -249,7 +251,7 @@ Push-Location $profile; pnpm install; Pop-Location
 | **紧凑标题栏** | 开 / 关 | **开** |
 
 - 三面共用同一份配方：**输入卡**、**会话 header**、**Windows 标题条**。
-- **紧凑标题栏**开启时，会话标题/模式徽章与视图标签（对话 / 上下文 / 编队 / 统计 / `…`）会合并成高密度单行胶囊栏：Windows 桌面壳下采用 `35 + 35 = 70 px` 均衡双行（第一行 `35 px` 原生标题栏与唯一拖拽区、第二行 `35 px` 胶囊 Header，175% 缩放下约 `123 px`，并与展开态侧栏品牌区 `36 px` 齐平），非 Windows 下为 `44 px`；主区工作区与全局面板以 `12px 12px 0 0` 双圆角内嵌卡片承接并融入双行无缝外壳，会话标题紧贴圆角卡片左上切点对齐，正文顶缘保持 `20px` 柔和渐隐过渡。关闭后立刻恢复 `0.1.12` 的两行独立 Header 与云雾悬浮。
+- **紧凑标题栏**开启时，Windows 桌面壳下采用 `35 + 35 = 70 px` 均衡双行无缝外壳（第一行 `35 px` 原生标题条与唯一拖拽区，承接对齐圆角卡片左上切点、样式与 `应用 / 编辑` 统一且可复制的会话标题与无框模式徽章；第二行 `35 px` 胶囊 Header，175% 缩放下约 `123 px`，并与展开态淡化 `18 px` 品牌行 + `32 px` 左对齐「新会话」按钮齐平），非 Windows 下为 `44 px`；胶囊 Tab 栏（对话 / 上下文 / 编队 / 统计 / `…`）对齐主区正文左缘，子智能体与后台任务依次紧随 `…` 之后；主区工作区与全局面板以 `12px 12px 0 0` 双圆角内嵌卡片承接，正文顶缘保持 `20px` 柔和渐隐过渡。关闭后立刻恢复 `0.1.12` 的独立两行云雾悬浮 Header。
 - 模糊 0 只剩半透明底——老旧显卡或 compositing 不可用时就是这个保底。
 - 关掉开关：三面一起回到宿主原样，滚动体也回到宿主布局。
 - 模糊半径写在 `<html>` 的一个行内自定义属性上，所以拖动滑块是「改一个值」，
@@ -315,7 +317,7 @@ Push-Location $profile; pnpm install; Pop-Location
 ```powershell
 pnpm install                 # 依赖
 pnpm build                   # 产物：lib/index.js（Host）与 lib/client.js（客户端）
-pnpm test                    # 全部通过 / 9 个文件
+pnpm test                    # 跑全部 vitest 用例（基线以实跑为准）
 pnpm typecheck               # 源码类型检查
 pnpm typecheck:tests         # 测试侧类型检查
 ```
@@ -339,18 +341,19 @@ src/
     index.ts               客户端装配：注册、订阅、再断言、设置区挂载
     themes.ts              theme.register ×2 + 跟随层（overrideTokens）
     choice.ts              选择 → 官方偏好的映射、状态行拼装
+    composer-stats.ts      输入卡底部单行内联统计胶囊（conversation.input.right）
     durable.ts             volatile 表单的读写（300 ms 防抖 + 回声水位）
     registration-tolerance.ts  重复 id / 重复槽位降级为跳过
     boot-cleanup.ts        撤首帧表
-    skin.ts                皮肤层：单张样式表（十类白名单）+ 常数
+    skin.ts                皮肤层：单张样式表（十一类白名单）+ 常数
     palettes.ts            228 键 × 浅深两套（自动生成，勿手改）
     settings-section.tsx   设置区组件
     locales.ts             中文 / 英文两套文案
 scripts/                   取证、校验、生成、共存检查
 themes/                    228 键表 + 16 个源色锚点 + 冻结名单 + 退役名单
-tests/                     9 个 spec 文件
-docs/                      架构、调色板、兼容性、backlog、各版计划
-assets/previews/           真机截图（浅/深/玻璃/步骤行/表面色 五张）
+tests/                     全部单元测试（*.spec.ts）
+docs/                      架构、调色板、兼容性、backlog、路线图与归档计划
+assets/previews/           真机预览截图（顺序见 screenshots.json）
 ```
 
 ### 文档索引
@@ -359,12 +362,13 @@ assets/previews/           真机截图（浅/深/玻璃/步骤行/表面色 五
 |---|---|
 | [docs/README.md](docs/README.md) | 文档总入口：架构 / 调色板 / 兼容性 / backlog / 各版契约的完整索引 |
 | [AGENTS.md](AGENTS.md) | **给 AI 的操作手册**：先读哪三份、常用命令、症状到文件索引、改动红线、复核门禁 |
-| [docs/architecture.md](docs/architecture.md) | 两半区职责、228 个 token 从哪来、注册与跟随层、自带持久化、首帧注入、adopt 回声与再断言、CSS 注入白名单十类 |
+| [docs/architecture.md](docs/architecture.md) | 两半区职责、228 个 token 从哪来、注册与跟随层、自带持久化、首帧注入、adopt 回声与再断言、CSS 注入白名单十一类 |
 | [docs/palette.md](docs/palette.md) | 16 个源色锚点（浅 / 深）、A / B1 / B2 / B3 分类规则、对比度契约的实测值 |
 | [docs/compatibility.md](docs/compatibility.md) | 与其它主题插件共存的事实记录（互斥掌权） |
 | [docs/backlog-v0.2.md](docs/backlog-v0.2.md) | 已知债条目（B1–B28） |
-| [docs/plans/v0.1.8.md](docs/plans/v0.1.8.md) | 0.1.8 契约：预览图重拍与配色署名 |
-| [docs/plans/v0.1.9-listing.md](docs/plans/v0.1.9-listing.md) | 上架计划：awesome-dsh-plugin 收录（不新发版本） |
+| [docs/plans/v0.1.x.md](docs/plans/v0.1.x.md) | 0.1.x 路线图与全版本计划索引（历史计划归档在 `docs/plans/archive/`） |
+| [docs/plans/archive/v0.1.8.md](docs/plans/archive/v0.1.8.md) | 0.1.8 契约：预览图重拍与配色署名 |
+| [docs/plans/archive/v0.1.9-listing.md](docs/plans/archive/v0.1.9-listing.md) | 上架计划：awesome-dsh-plugin 收录（不新发版本） |
 | [docs/market-submission.md](docs/market-submission.md) | 上架插件市场的提报材料（简介 / 特性 / 截图 / 权限 / 兼容矩阵 / 版本） |
 | [CHANGELOG.md](CHANGELOG.md) | 每个版本交付了什么 |
 

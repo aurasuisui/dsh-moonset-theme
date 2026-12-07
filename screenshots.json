@@ -1,12 +1,13 @@
 {
   "screenshots": [
+    "assets/previews/01-light.png",
+    "assets/previews/02-dark.png",
+    "assets/previews/09-header.png",
+    "assets/previews/03-glass.png",
     "assets/previews/07-code.png",
     "assets/previews/04-steps.png",
     "assets/previews/05-surfaces.png",
-    "assets/previews/03-glass.png",
     "assets/previews/06-rail.png",
-    "assets/previews/08-session.png",
-    "assets/previews/01-light.png",
-    "assets/previews/02-dark.png"
+    "assets/previews/08-session.png"
   ]
 }
