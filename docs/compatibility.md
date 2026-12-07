@@ -7,7 +7,7 @@
 0.1.0 既不改它也不对抗它，只把事实记下来，免得用户以为插件坏了。
 
 关联文档：[架构](architecture.md)（我们的 adopt/再断言机制） ·
-[backlog](backlog-v0.2.md) · [计划已决 #13](plans/v0.1.0.md)。
+[backlog](backlog-v0.2.md) · [计划已决 #13](plans/archive/v0.1.0.md)。
 
 ## 1. 可以同时安装（结构性共存）
 
@@ -25,18 +25,17 @@ slots、locale、configForms、effect，并且**真会抛错**：重复注册抛
 | 5 | 只卸载 moonset → 注册表剩 4 个 catppuccin，它的层仍在 | PASS |
 | 6 | 两边 require 集合只含 `react*` / `@deepseek-ai/*` | PASS |
 
-**实测（2026-11-29 本轮复跑）**：
+**实测（最新复跑）**：
 
 - 对参考仓库工作树产物（`../dsh-catppuccin-theme/lib/client.js`，默认同级目录）：
-  **6/6 PASS，exit 0**，设置区结构断言 14 个 button、主题三选全中、分组标题 5/5。
+  **6/6 PASS，exit 0**，设置区结构断言 15 个 button、主题三选全中、分组标题 6/6（环境光晕 / 地面范围 / 浅色光晕 / 深色光晕 / 玻璃材质 / 紧凑标题栏）。
 - 对**实装 0.7.5 产物**（`~/.dsh/profiles/desktop/node_modules/@nonamelego/dsh-catppuccin/lib/client.js`，
   290,532 B，sha256 `393A63F5801E979F7431925459BF0F8F5E2777C795ED7E2715A436E015C19A81`）：
   2026-11-22 实测 6/6 PASS、exit 0（该产物此后未再复跑）。
 
 **2026-11-29 修掉的一条陈旧断言**：第 1 条原来写死 `ourButtons.length === 3`——那是 0.1.0
-只有三个主题按钮时的口径。设置区从 0.1.2 起扩到 14 个按钮（主题三选 + 地面范围三档 +
-浅色/深色各三色相 + 光晕开关 + 玻璃开关），这条断言就一直 FAIL，脚本整体 exit 1。
-现在改成**结构性**判定（不数按钮）：
+只有三个主题按钮时的口径。随着 0.1.2（光晕/范围/色相）与 0.1.13（紧凑标题栏）陆续增加控件，
+这种固定计数断言会随每次新增开关而误报红，因此改为**结构性**判定（不数按钮）：
 
 | 断言 | 判据 | 为什么不是计数 |
 |---|---|---|
@@ -124,7 +123,7 @@ settle 后 `catppuccin-mocha`。这条**不计入**上面 6 条检查，是单�
 ```powershell
 # 用实装的 0.7.5 产物复核（路径按本机实际情况替换）
 node scripts/coexist-check.mjs --catppuccin "$env:USERPROFILE\.dsh\profiles\desktop\node_modules\@nonamelego\dsh-catppuccin\lib\client.js"
-# 期望：6/6 PASS，exit 0；最后一行打印设置区结构断言（14 个 button / 主题三选 / 分组标题 5/5）
+# 期望：6/6 PASS，exit 0；最后一行打印设置区结构断言（主题三选与分组标题全命中）
 ```
 
 `--catppuccin` 缺省会找同级目录 `../dsh-catppuccin-theme/lib/client.js`；两个产物都必须

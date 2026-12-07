@@ -26,17 +26,14 @@ description:
 |---|---|---|
 | `category` | `theme` | 与 `dsh-neo-skin`、`dsh-catppuccin` 等同类条目一致 |
 | `name` | `aurasuisui/dsh-moonset-theme` | 仓库本身的 `owner/repo`（不是展示名） |
-| `icon` | `assets/icon-180.png` 的 raw 链接 | 位图、托管在 GitHub 上；图案是配色来源站的紫色月牙 mark |
+| `icon` | `assets/icon-180.png` 的 raw 链接 | 位图、托管在 GitHub 上；0.1.15 起替换为作者 GitHub 头像（`@aurasuisui`），保持同路径 raw 链接，合入 `main` 后市场卡片自动更新 |
 | `description.en` | 单行、句号结尾、**避开 `: `** | 含冒号+空格时 YAML 会当成嵌套键，整条解析失败 |
 | `description.zh` | 同义中文 | 可选字段，但写了更完整 |
 
 ## 3. icon
 
-`assets/icon-512.png`（512×512）与 `assets/icon-180.png`（180×180）都是从配色来源站
-[unmbt/moonset-document](https://github.com/unmbt/moonset-document) 的 wordmark 里那颗月牙
-（`doc-web/src/components/TopNav.tsx` 的 `viewBox="0 0 24 24"` 路径）重绘的：路径原样、
-填充色 `#4F46E5`（靛蓝，与本主题的强调色同族），底是主题自己的浅色表面渐变。
-**不是截图，是矢量重绘**，所以任何尺寸都清晰。
+`assets/icon-512.png`（512×512）与 `assets/icon-180.png`（180×180）自 **0.1.15** 起采用作者 GitHub 头像（`https://avatars.githubusercontent.com/u/147332724?v=4`），复用原 `assets/icon-180.png` raw 链接使市场卡片自动同步。
+（历史说明：0.1.8–0.1.14 曾使用配色来源站 [unmbt/moonset-document](https://github.com/unmbt/moonset-document) 的紫色月牙 mark。）
 
 ## 3.5 提交状态
 

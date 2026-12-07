@@ -17,16 +17,16 @@ Moonset（月落）是 DeepSeek Harness（DSH）Web GUI 的浅色 / 深色主题
 
 - **TypeScript**：`src/` 下的源码全部是 `.ts` / `.tsx`；没有手写 JS 源码。
 - **tsdown**（构建）：`tsdown.config.ts` 产出 Host 半区 `lib/index.js`，`tsdown.client.ts` 产出客户端半区 `lib/client.js`；`lib/` 是构建产物，不进 git，跑一次 `pnpm build` 才有。
-- **vitest**（测试）：`vitest.config.ts`，用例在 `tests/` 下的 9 个 `*.spec.ts`。**基线以 `pnpm test` 的实际输出为准**（本文件不写死数字，它会过期）。
+- **vitest**（测试）：`vitest.config.ts`，用例在 `tests/` 下的 `*.spec.ts`。**基线以 `pnpm test` 的实际输出为准**（本文件不写死数字，它会过期）。
 - **宿主 plugin 形态**：两半区（Host = node 侧，Client = 浏览器侧），不是独立应用；`package.json` 的 `dsh.bundle.patch` 指向 `cordis.patch.yml`，`dsh.client.platform` 是 `web`。
 - 客户端半区里对 `@deepseek-ai/*` 与 `react*` 的引用**只能**是 `import type`，值一律从 `ctx` 取（`tsdown.client.ts` 的 `PLATFORM_MODULES` 把它们外部化）。
 - 配色是**生成物**：`themes/moonset-palette.json`（16 个源色）→ `scripts/generate-palettes.mjs` → `src/client/palettes.ts`（228 键 × 浅深两套）。
 
 ## 先读这三份
 
-1. [docs/architecture.md](docs/architecture.md) —— **机制**：两半区职责与数据流（§1）、228 个 token 从哪来（§3）、`theme.register`（§4）、`overrideTokens` 跟随层（§5）、自带持久化（§6）、首帧注入（§7）、**adopt() 回声与再断言（§8，必读）**、CSS 注入白名单（§11：§11.3 允许的十类、§11.4 禁止什么、§11.5 新增门槛）。
-2. [docs/palette.md](docs/palette.md) —— **配色的数字**：16 个源色锚点（§1）、A / B1 / B2 / B3 分类规则（§2，含 §2.1 的七处 token 覆盖）、22 条对比度契约的实测值（§3）、生成器用法（§5）。
-3. [docs/plans/v0.1.x.md](docs/plans/v0.1.x.md) —— **版本脉络**：0.1.x 路线图与跨版本约定（§一 的 P1–P5 五条硬规则）。要查某一版的契约，去 `docs/plans/` 下该版本的计划文件（当前版是 [docs/plans/v0.1.13.md](docs/plans/v0.1.13.md)）。
+1. [docs/architecture.md](docs/architecture.md) —— **机制**：两半区职责与数据流（§1）、228 个 token 从哪来（§3）、`theme.register`（§4）、`overrideTokens` 跟随层（§5）、自带持久化（§6）、首帧注入（§7）、**adopt() 回声与再断言（§8，必读）**、CSS 注入白名单（§11：§11.3 允许的十一类、§11.4 禁止什么、§11.5 新增门槛）。
+2. [docs/palette.md](docs/palette.md) —— **配色的数字**：16 个源色锚点（§1）、A / B1 / B2 / B3 分类规则（§2，含 §2.1 的八处 token 覆盖）、22 条对比度契约的实测值（§3）、生成器用法（§5）。
+3. [docs/plans/v0.1.x.md](docs/plans/v0.1.x.md) —— **版本脉络**：0.1.x 路线图与跨版本约定（§一 的 P1–P5 五条硬规则）。要查当前版契约看 [docs/plans/v0.1.15.md](docs/plans/v0.1.15.md)，已发布历史版本归档在 `docs/plans/archive/`。
 
 ## 常用命令
 
@@ -48,7 +48,7 @@ Moonset（月落）是 DeepSeek Harness（DSH）Web GUI 的浅色 / 深色主题
 |---|---|
 | `node scripts/verify-tokens.mjs` | 三方对差（冻结 / 安装态 / 退役）：期望 `missing=0 retired=1 live=228`，退出码 0。 |
 | `node scripts/extract-dsw-tokens.mjs` | 只读打开安装态 `app.asar` 重取 `themes/dsw-tokens.json`；**非幂等**（`meta.extractedAt` 每次都变），跑完必须 `git checkout -- themes/dsw-tokens.json`。 |
-| `node scripts/coexist-check.mjs` | 与 catppuccin 假宿主共存自检：**6/6 PASS、exit 0**（2026-11-29 修掉陈旧的按钮计数断言后复跑；末行打印设置区结构断言：14 个 button / 主题三选 / 分组标题 5/5）。**可以当门禁**——它红了就说明注册不宽容、层被误删或设置区少了主题三选；背景见 [docs/compatibility.md](docs/compatibility.md)。 |
+| `node scripts/coexist-check.mjs` | 与 catppuccin 假宿主共存自检：**6/6 PASS、exit 0**（末行打印设置区结构断言：按钮列表、主题三选、分组标题命中情况，以实跑输出为准）。**可以当门禁**——它红了就说明注册不宽容、层被误删或设置区少了主题三选；背景见 [docs/compatibility.md](docs/compatibility.md)。 |
 
 ## 症状 → 文件 → 验证
 
@@ -68,6 +68,7 @@ Moonset（月落）是 DeepSeek Harness（DSH）Web GUI 的浅色 / 深色主题
 | 代码框 banner 位置不对 | `src/client/skin.ts` 的 `surfaceRules()`（banner 那条 `top`）+ `docs/architecture.md` §11.8（落差公式 `gap = 空气 + top`） | `pnpm vitest run tests/skin.spec.ts -t "banner"` |
 | 导航轨（回合刻度）颜色不对 | `src/client/skin.ts` 的 `railRules()` + `docs/architecture.md` §11.3 第九类、§11.9 | `pnpm vitest run tests/skin.spec.ts -t "rail"` |
 | 表面色不对（编辑卡 / 代码框 / 交付文件卡） | `src/client/skin.ts` 的 `surfaceRules()` + `docs/architecture.md` §11.3 第十类、§11.10–§11.12 | `pnpm vitest run tests/skin.spec.ts -t "0.1.6 surface"` |
+| 紧凑标题栏 / 标题条 / 子智能体与后台任务 / 输入卡内联统计 | `src/client/skin.ts` 的 `compactHeaderRules()` + `src/client/composer-stats.ts` + `docs/architecture.md` §11.3 第十一类 | `pnpm vitest run tests/skin.spec.ts -t "compact header"` 与 `pnpm vitest run tests/composer-stats.spec.ts` |
 | 设置区按钮看不清（白底白字、对比度不够） | `src/client/settings-section.tsx`（`ACTIVE_BUTTON_STYLE`）+ `docs/architecture.md` §11.6 | `pnpm vitest run tests/live.spec.ts -t "设置区"` |
 | 设置项的默认值或文案不对 | 默认值在 `src/client/skin.ts` 顶部常量（`DEFAULT_GLOW_SCOPE` 等），文案在 `src/client/locales.ts` | `pnpm vitest run tests/skin.spec.ts -t "ships the final defaults"` |
 | 插件根本没加载（设置里没有「Moonset 主题」） | `package.json` 的 `dsh.bundle.patch` / `dsh.client.inject`、`cordis.patch.yml` + `docs/architecture.md` §2 | `pnpm vitest run tests/smoke.spec.ts` |
@@ -84,7 +85,7 @@ Moonset（月落）是 DeepSeek Harness（DSH）Web GUI 的浅色 / 深色主题
 2. **不用 `[class*=]` 选择器**：宿主类名按构建哈希，只认稳定属性（`data-*` / `aria-*` / `[data-slot]`），判据见 `docs/architecture.md` §11.4。
 3. **不写 `!important`**：皮肤表里出现即回退，`tests/skin.spec.ts` 有多条断言钉住这一点。
 4. **不给皮肤加常驻 JS**：不装 scroll / resize / rAF / observer 做视觉（`docs/plans/v0.1.x.md` 的 P1）；皮肤只有一次性的样式表重建定时器。
-5. **不改 `default` 分支里有契约的默认值**：地面范围「主区」、光晕「开」、浅色「柔和 90%」、深色「夜空蓝 100%」（契约见 `docs/plans/v0.1.2.md`），玻璃「开 12 px」（契约见 `docs/plans/v0.1.4.md`）。
+5. **不改 `default` 分支里有契约的默认值**：地面范围「主区」、光晕「开」、浅色「柔和 90%」、深色「夜空蓝 100%」（契约见 [docs/plans/archive/v0.1.2.md](docs/plans/archive/v0.1.2.md)），玻璃「开 12 px」（契约见 [docs/plans/archive/v0.1.4.md](docs/plans/archive/v0.1.4.md)）。
 6. **不堆第二张样式表**：要扩就改 `src/client/skin.ts` 的 `skinCss()`（P2）；新增白名单项先过 `docs/architecture.md` §11.5 的门槛。
 7. **不放宽测试断言**：测试红了改代码，不改断言；条数基线以改动前那次 `pnpm test` 为准。
 8. **不写死颜色**：皮肤里的颜色必须由 `var(--dsw-*)` 混出；例外只有夜空蓝锚点与四个表面 hex，见 `docs/architecture.md` §11.3 第五类 / 第十类。
@@ -120,26 +121,13 @@ Moonset（月落）是 DeepSeek Harness（DSH）Web GUI 的浅色 / 深色主题
 | [docs/listing.md](docs/listing.md) | awesome-dsh-plugin 的上架记录（YAML、字段取舍、复现步骤） | 改上架条目时 |
 | [docs/market-submission.md](docs/market-submission.md) | 市场提报材料：简介 / 特性 / 截图 / 权限 / 兼容矩阵 / 已知限制 | 回答「对外承诺了什么」时 |
 
-版本契约（`docs/plans/`，每版一件）：
+版本契约（`docs/plans/`）：
 
 | 文档 | 一句话 | 什么时候读 |
 |---|---|---|
-| [docs/plans/v0.1.0.md](docs/plans/v0.1.0.md) | 0.1.0 契约存档：里程碑、出口条件、原始口径 | 追溯「为什么这么做」时 |
-| [docs/plans/v0.1.1.md](docs/plans/v0.1.1.md) | 0.1.1 契约：选中态与文本选区（含真机首验失败的根因） | 追溯选中态 / 选区 |
-| [docs/plans/v0.1.2.md](docs/plans/v0.1.2.md) | 0.1.2 契约：环境光晕与三档地面范围（默认档在此） | 改光晕 / 地面范围 |
-| [docs/plans/v0.1.3.md](docs/plans/v0.1.3.md) | 0.1.3 契约：设置区可读性与轨迹步骤行按类型分色 | 改设置区配色 / 步骤行 |
-| [docs/plans/v0.1.4.md](docs/plans/v0.1.4.md) | 0.1.4 契约：玻璃材质三面与 header 悬浮（默认玻璃在此） | 改玻璃 / header 几何 |
-| [docs/plans/v0.1.5.md](docs/plans/v0.1.5.md) | 0.1.5 契约：banner 间距、编辑卡、上下文注入、失败色、导航轨染色 | 改 banner / 卡片 / 导航轨 |
-| [docs/plans/v0.1.6.md](docs/plans/v0.1.6.md) | 0.1.6 契约：surface 双变量、代码框与卡片同色 | 改表面色 |
-| [docs/plans/v0.1.7.md](docs/plans/v0.1.7.md) | 0.1.7 契约：README 八节重写与上架提报材料 | 追溯 README 结构 |
-| [docs/plans/v0.1.8.md](docs/plans/v0.1.8.md) | 0.1.8 契约：预览图重拍与配色署名 | 追溯预览图 / NOTICE |
-| [docs/plans/v0.1.9-listing.md](docs/plans/v0.1.9-listing.md) | 上架计划：awesome-dsh-plugin 收录（不新发版本） | 查上架流程 |
-| [docs/plans/v0.1.10.md](docs/plans/v0.1.10.md) | 0.1.10 契约：AI 友好文档、市场截图、设置页署名 | 追溯 AGENTS.md 与市场截图 |
-| [docs/plans/v0.1.11.md](docs/plans/v0.1.11.md) | 0.1.11 契约：文档体系清扫（去腐烂数字、修死链、路线图对齐、发布纪律） | 追溯 0.1.11 |
-| [docs/plans/v0.1.12.md](docs/plans/v0.1.12.md) | 0.1.12 契约：一体外壳过渡、云雾 header、输入卡防脏与滚动区柔边 | 追溯 0.1.12 |
-| [docs/plans/v0.1.13.md](docs/plans/v0.1.13.md) | 双行无缝外壳、紧凑胶囊 Header 与双圆角工作区卡片 + 三项视觉小修 | 追溯 0.1.13 |
-| [docs/plans/v0.1.14.md](docs/plans/v0.1.14.md) | **当前版本契约**：Windows 标题条承接标题/徽章、主区对齐 Tab 与子智能体、品牌淡化、新会话左对齐 | 做 0.1.14 时 |
-| [docs/plans/v0.1.x.md](docs/plans/v0.1.x.md) | 0.1.x 路线图：P1–P5 五条硬规则与实际排期 | 判断设计取舍时 |
+| [docs/plans/v0.1.x.md](docs/plans/v0.1.x.md) | 0.1.x 路线图：P1–P5 五条硬规则与全版本实际排期索引 | 判断设计取舍、查找各版本历史计划时 |
+| [docs/plans/v0.1.15.md](docs/plans/v0.1.15.md) | **当前版本契约**：后台任务放到子智能体后、文档归档整合与防漂移清扫、README 预览更新 | 做当前版本时 |
+| `docs/plans/archive/` | 已发布历史契约（`0.1.0`–`0.1.14`，共 15 份归档） | 追溯某版历史决策时（由 `v0.1.x.md` 索引进入） |
 
 真机探针（粘进 DevTools console 的整段脚本）：
 

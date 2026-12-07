@@ -2,7 +2,21 @@
 
 本文件只记录**已交付的行为**；每条都能在仓库里找到实现与测试。
 完整契约（里程碑、出口条件、已决、已知债）见
-[docs/plans/v0.1.0.md](docs/plans/v0.1.0.md)；文档索引见 [docs/README.md](docs/README.md)。
+[docs/plans/archive/v0.1.0.md](docs/plans/archive/v0.1.0.md)；文档索引见 [docs/README.md](docs/README.md)。
+
+## 0.1.15 — 2026-12-07
+
+**后台任务锚定、文档体系整合、防漂移清扫与预览图更新**：将后台任务入口紧随子智能体锚定在同一水平轴线上，归档历史计划并清理全库文档漂移与僵尸数字，并全面更新真机预览图。
+
+### 新增与优化
+
+- **后台任务放到子智能体之后**：`src/client/skin.ts` `compactHeaderRules()` 为根会话 `[data-slot='conversation.session.header.actions'] [data-subagent-action]` 增加 `anchor-name: --moonset-subagent-end`，并将后台任务 `JobListAction`（`> div:has([data-job-count])`）纳入同一套 `position: fixed; top: anchor(top); left: calc(anchor(right) + 6px); display: inline-flex; align-items: center; height: 24px; z-index: 2; -webkit-app-region: no-drag;` 规则组——有子智能体时经 `> [data-subagent-action] ~ div:has([data-job-count])` 紧随子智能体之后，无子智能体时自动回落 `--moonset-tabs-end`（紧随 `…` 之后），并统一 `24 px / 12 px` 按钮尺寸（不覆写组件自身的行内 `anchorName`）。
+
+### 文档整理
+
+- **历史计划归档**：将已发布的 `v0.1.0`–`v0.1.14` 计划归档至 `docs/plans/archive/` 并修正其内部相对路径；`docs/plans/` 顶层仅保留路线图 `v0.1.x.md` 与当前版本 `v0.1.15.md`。
+- **防漂移与僵尸数字清扫**：全面校准 `README.md`、`AGENTS.md`、`docs/architecture.md`（仅 §1–§11.5，保留 §11.6–§11.12 历史档案）、`docs/palette.md`（同步 0.1.12 行内代码覆盖与 `border-l1` 对比度实测）、`docs/backlog-v0.2.md`、`docs/market-submission.md`、`docs/compatibility.md` 与 `CHANGELOG.md` 的断裂锚点与过期数字。
+- **预览图与图标更新**：基于 `0.1.15` 真机素材重出 `01-light.png`、`02-dark.png`（完整整窗）、`03-glass.png`（输入卡玻璃与单行内联统计胶囊），新增 `09-header.png`（紧凑标题栏与无缝外壳特写），同步更新 `screenshots.json`、`README.md` 与 `docs/market-submission.md`；移除 README 开头紫月图标并改写为「设计语言」导语，同时将 `assets/icon-180.png` / `assets/icon-512.png` 替换为作者 GitHub 头像以同步市场卡片图标。
 
 ## 0.1.14 — 2026-12-06
 
@@ -260,7 +274,7 @@ AI 友好型文档、市场卡片截图、设置页署名与 GitHub 入口，以
 ### 修复
 
 - 0.1.1 首轮真机失败：只覆盖了 `sidebar-nav-item-active` 一个座位（1/22 命中），会话行/插件页/自动化页仍为灰。
-  根因与命中分布记入 [docs/plans/v0.1.1.md](docs/plans/v0.1.1.md) §二。
+  根因与命中分布记入 [docs/plans/archive/v0.1.1.md](docs/plans/archive/v0.1.1.md) §二。
 
 ### 已知边界
 
@@ -315,7 +329,7 @@ AI 友好型文档、市场卡片截图、设置页署名与 GitHub 入口，以
   `follow` 下若覆盖层掉线会重挂、若 `system` 被回声钉成内置值会再断言（同一套延后/合并/上限纪律）。
 - **状态行**：设置区显示 `选择 · 官方偏好 X · 当前方案 Y · 覆盖层 已挂载/未挂载`，
   把「跟随为什么不跟」的分歧点直接摆在用户面前（判别树见
-  [docs/plans/v0.1.0.md](docs/plans/v0.1.0.md) 已决 #21）。
+  [docs/plans/archive/v0.1.0.md](docs/plans/archive/v0.1.0.md) 已决 #21）。
 
 ### 验证
 

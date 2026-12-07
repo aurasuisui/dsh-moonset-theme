@@ -119,12 +119,12 @@ export const DEFAULT_GLASS_BLUR = 12
 export const DEFAULT_GLASS = true
 
 /**
- * 0.1.13–0.1.14: whether the compact header / Windows-titlebar integration is enabled.
+ * 0.1.13–0.1.15: whether the compact header / Windows-titlebar integration is enabled.
  *
  * Mirrors {@link GLASS_ATTR}: a third boolean-style attribute on `<html>` that
  * merges the title + mode badge + view tabs into one capsule row (on Windows,
  * lifting the title + mode badge into the 35px native caption bar and aligning
- * the tabs + subagent entry to the main transcript column) and frames the
+ * the tabs + subagent + background-job entries to the main transcript column) and frames the
  * active workspace inside a top-rounded inset card.
  */
 export const COMPACT_HEADER_ATTR = 'data-moonset-compact-header'
@@ -1052,14 +1052,15 @@ function glassRules(scope: GlowScope = DEFAULT_GLOW_SCOPE): readonly string[] {
  * @returns the rule lines (three rules).
  */
 /**
- * 0.1.13–0.1.14 compact header: two-row seamless shell, Windows title/badge lift
+ * 0.1.13–0.1.15 compact header: two-row seamless shell, Windows title/badge lift
  * into the 35px caption bar (copyable, tangent-aligned), main-column aligned
- * capsule tabs + anchored subagent entry, softened brand row, and compact
- * left-aligned New Session control.
+ * capsule tabs + anchored subagent and background-job entries (`--moonset-subagent-end`,
+ * falling back to `--moonset-tabs-end` when no subagents are present), softened brand row,
+ * and compact left-aligned New Session control.
  *
  * Uses only stable host hooks (`[data-slot]`, `[data-conversation-tabs]`,
  * `[role='tab']`, `[data-conversation-header-corner]`, `[data-windows-titlebar]`,
- * `[data-subagent-action]`, `[data-window-drag]`) and zero `!important`, zero
+ * `[data-subagent-action]`, `[data-job-count]`, `[data-window-drag]`) and zero `!important`, zero
  * wildcard `*`, zero nested `:has()`.
  */
 function compactHeaderRules(scope: GlowScope = DEFAULT_GLOW_SCOPE): readonly string[] {
@@ -1162,10 +1163,18 @@ function compactHeaderRules(scope: GlowScope = DEFAULT_GLOW_SCOPE): readonly str
     `${COMPACT_HEADER_GATE} #root [data-conversation-tabs] + span button {`,
     '  margin-top: 0; height: 24px; min-height: 24px; anchor-name: --moonset-tabs-end;',
     '}',
-    `${header}:has([data-conversation-tabs]) [data-slot='conversation.session.header.actions'] [data-subagent-action] {`,
-    '  position: fixed; position-anchor: --moonset-tabs-end; left: calc(anchor(right) + 6px); top: anchor(top); height: 24px; z-index: 2; -webkit-app-region: no-drag;',
+    `${header}:has([data-conversation-tabs]) [data-slot='conversation.session.header.actions'] [data-subagent-action],`,
+    `${header}:has([data-conversation-tabs]) [data-slot='conversation.session.header.actions'] > div:has([data-job-count]) {`,
+    '  position: fixed; position-anchor: --moonset-tabs-end; left: calc(anchor(right) + 6px); top: anchor(top); display: inline-flex; align-items: center; height: 24px; z-index: 2; -webkit-app-region: no-drag;',
     '}',
-    `${header}:has([data-conversation-tabs]) [data-slot='conversation.session.header.actions'] [data-subagent-action] button {`,
+    `${header}:has([data-conversation-tabs]) [data-slot='conversation.session.header.actions'] [data-subagent-action] {`,
+    '  anchor-name: --moonset-subagent-end;',
+    '}',
+    `${header}:has([data-conversation-tabs]) [data-slot='conversation.session.header.actions'] > [data-subagent-action] ~ div:has([data-job-count]) {`,
+    '  position-anchor: --moonset-subagent-end;',
+    '}',
+    `${header}:has([data-conversation-tabs]) [data-slot='conversation.session.header.actions'] [data-subagent-action] button,`,
+    `${header}:has([data-conversation-tabs]) [data-slot='conversation.session.header.actions'] > div:has([data-job-count]) > button {`,
     '  min-height: 24px; height: 24px; padding: 0 6px; border-radius: 6px; font-size: 12px; line-height: 24px;',
     '}',
     ...shellLines,
