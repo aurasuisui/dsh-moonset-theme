@@ -140,6 +140,14 @@ export interface MoonsetSectionLabels {
   readonly compactHeaderOff: string
   /** 0.1.13: one line explaining compact titlebar behavior. */
   readonly compactHeaderHint: string
+  /** 0.1.16: Timeline session-panel integration switch heading. */
+  readonly timelinePanelTitle: string
+  /** 0.1.16: Timeline session-panel integration switch ON word. */
+  readonly timelinePanelOn: string
+  /** 0.1.16: Timeline session-panel integration switch OFF word. */
+  readonly timelinePanelOff: string
+  /** 0.1.16: one line explaining Timeline session-panel integration behavior. */
+  readonly timelinePanelHint: string
   /** 0.1.10 M3/M4: the credit line (who built this, and how). */
   readonly credit: string
   /** 0.1.10 M4: the two link labels under the credit line. */
@@ -174,6 +182,8 @@ export interface MoonsetSectionView {
   readonly glassBlur: number
   /** 0.1.13: whether compact titlebar header fusion is on. */
   readonly compactHeader: boolean
+  /** 0.1.16: whether Timeline is integrated into the Session Panel. */
+  readonly timelinePanel: boolean
 }
 
 /** The props this component takes — nothing else is wired to it. */
@@ -198,6 +208,8 @@ export interface MoonsetSectionProps {
   readonly onGlassBlur: (next: number) => void
   /** 0.1.13: flip compact titlebar header fusion. */
   readonly onToggleCompactHeader: (next: boolean) => void
+  /** 0.1.16: flip Timeline session-panel integration. */
+  readonly onToggleTimelinePanel: (next: boolean) => void
   /** Localized copy. */
   readonly labels: MoonsetSectionLabels
   /**
@@ -461,6 +473,7 @@ export function MoonsetSection({
   onToggleGlass,
   onGlassBlur,
   onToggleCompactHeader,
+  onToggleTimelinePanel,
   labels,
   subscribe,
   read,
@@ -570,6 +583,12 @@ export function MoonsetSection({
     const next = !read().compactHeader
     setView({ ...read(), compactHeader: next })
     onToggleCompactHeader(next)
+  }
+
+  const toggleTimelinePanel = (): void => {
+    const next = !read().timelinePanel
+    setView({ ...read(), timelinePanel: next })
+    onToggleTimelinePanel(next)
   }
 
   /**
@@ -761,6 +780,26 @@ export function MoonsetSection({
         ),
       ),
       React.createElement('p', { style: HINT_STYLE }, labels.compactHeaderHint),
+    ),
+    // ── 0.1.16: Timeline integration in Session Panel ────────────────────
+    React.createElement(
+      'div',
+      { style: MATERIAL_BLOCK_STYLE },
+      React.createElement(
+        'div',
+        { style: ROW_STYLE },
+        React.createElement(
+          'button',
+          {
+            type: 'button',
+            'aria-pressed': view.timelinePanel,
+            onClick: () => { toggleTimelinePanel() },
+            style: view.timelinePanel ? ACTIVE_BUTTON_STYLE : BUTTON_STYLE,
+          },
+          `${labels.timelinePanelTitle} ${view.timelinePanel ? labels.timelinePanelOn : labels.timelinePanelOff}`,
+        ),
+      ),
+      React.createElement('p', { style: HINT_STYLE }, labels.timelinePanelHint),
     ),
     // ── 0.1.10 M3/M4: the credit line and its two links ───────────────────────
     // One paragraph of copy, then the row of links. `target="_blank"` plus

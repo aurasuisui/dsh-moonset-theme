@@ -10,6 +10,7 @@ import {
   DEFAULT_COMPACT_HEADER,
   DEFAULT_GLASS,
   DEFAULT_GLASS_BLUR,
+  DEFAULT_TIMELINE_PANEL,
   GLASS_BLUR_MAX,
   GLASS_BLUR_MIN,
   GLASS_BLUR_STEP,
@@ -564,6 +565,11 @@ const LABELS: MoonsetSectionProps['labels'] = {
   compactHeaderOn: zh['compactHeader.on'],
   compactHeaderOff: zh['compactHeader.off'],
   compactHeaderHint: zh['compactHeader.hint'],
+  // 0.1.16: Timeline session-panel integration copy.
+  timelinePanelTitle: zh['timelinePanel.title'],
+  timelinePanelOn: zh['timelinePanel.on'],
+  timelinePanelOff: zh['timelinePanel.off'],
+  timelinePanelHint: zh['timelinePanel.hint'],
   // 0.1.10 M3/M4: the credit line and its two link labels.
   credit: zh['section.credit'],
   links: {
@@ -589,6 +595,7 @@ const GLOW_FIELDS: Pick<
   | 'glass'
   | 'glassBlur'
   | 'compactHeader'
+  | 'timelinePanel'
 > = {
   glowScope: 'main',
   glow: true,
@@ -599,6 +606,7 @@ const GLOW_FIELDS: Pick<
   glass: DEFAULT_GLASS,
   glassBlur: DEFAULT_GLASS_BLUR,
   compactHeader: DEFAULT_COMPACT_HEADER,
+  timelinePanel: DEFAULT_TIMELINE_PANEL,
 }
 
 /**
@@ -618,6 +626,7 @@ function mountSection(spec: {
   readonly onToggleGlass?: (next: boolean) => void
   readonly onGlassBlur?: (next: number) => void
   readonly onToggleCompactHeader?: (next: boolean) => void
+  readonly onToggleTimelinePanel?: (next: boolean) => void
 }): { mount: HookMount; listeners: Set<() => void> } {
   const listeners = new Set<() => void>()
   const props: MoonsetSectionProps = {
@@ -631,6 +640,7 @@ function mountSection(spec: {
     onToggleGlass: spec.onToggleGlass ?? (() => {}),
     onGlassBlur: spec.onGlassBlur ?? (() => {}),
     onToggleCompactHeader: spec.onToggleCompactHeader ?? (() => {}),
+    onToggleTimelinePanel: spec.onToggleTimelinePanel ?? (() => {}),
     labels: LABELS,
     subscribe: (listener: () => void) => {
       listeners.add(listener)
@@ -1261,6 +1271,7 @@ describe('M1 设置区 — 选中按钮可读性（G1）', () => {
         zh['glow.hue.night'],
         zh['glass.title'] + ' ' + zh['glass.on'],
         zh['compactHeader.title'] + ' ' + zh['compactHeader.on'],
+        zh['timelinePanel.title'] + ' ' + zh['timelinePanel.on'],
       ].sort())
       for (const button of pressedButtons(tree)) {
         expect(styleOf(button)).toMatchObject({
@@ -1534,7 +1545,7 @@ describe('0.1.10 M3/M4 设置区 — 署名与链接', () => {
       }
       // Links, not buttons: the coexist probe sees 15 buttons in 0.1.13,
       // and this row adds no control at all.
-      expect(all.filter((node) => node.type === 'button')).toHaveLength(15)
+      expect(all.filter((node) => node.type === 'button')).toHaveLength(16)
       expect(all.filter((node) => node.type === 'input' && node.props.type === 'range')).toHaveLength(3)
     } finally {
       mount.unmount()

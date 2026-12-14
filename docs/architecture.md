@@ -700,10 +700,14 @@ body
 [palette.md §2.1](palette.md#21-011-的-token-覆盖选中座位与行内代码)，第 8 条是 0.1.12 的 `--dsw-alias-markdown-inline-code`）。**文字色**没有
 token 座位，才落在本白名单的第二条。两者不重叠：token 负责「底」，CSS 负责「字」。
 
+12. **Timeline 会话面板集成与全量换肤（`0.1.16` `timelineRules()`）**：
+    - `html[data-moonset-skin] .timeline-dock { display: none; }`：由于任务树与定时报告已统一收纳进 DSH 0.3.0 会话面板的 `conversation.session.panel.section` 分栏，皮肤激活时隐藏输入区上方冗余的原生 dock 条；
+    - 其余 16 条规则全部为纯色彩映射（零布局属性、零 `!important`、零字面量 hex）：将 `.dsh-timeline` 的 `[data-status]` / `[data-level='0'..'4']`、`.timeline-progress[data-segmented]`、`.timeline-task-card`、`.timeline-card-task` 与 `.timeline-annotation-reply` 重映射至 `--dsw-static-deepseek-500` / `violet-400` / `amber-500` 与 `--dsh-moonset-surface-body`。
+
 ### 11.4 禁止什么（写进来就是回退）
 
 - **改布局**：`display` / `position` / `grid` / `flex` / 尺寸 / `margin` /
-  `padding` / `overflow` 一律不许。**仅有的例外**是 §11.3 第七类「材质面」与第十一类「0.1.13–0.1.15 紧凑标题栏」：
+  `padding` / `overflow` 一律不许。**仅有的例外**是 §11.3 第七类「材质面」、第十一类「0.1.13–0.1.15 紧凑标题栏」与第十二类 `.timeline-dock { display: none; }`：
   材质面允许定位与柔边声明（`position: relative`、`inset: 0`、悬浮偏移、`mask-image`、纯染色侧栏外壳、悬浮输入卡底距、隐去重复底栏与居中空隙伸展）；
   紧凑标题栏由独立根属性 `data-moonset-compact-header` 门控（设置页可关），作用于双行无缝外壳（Windows `body` 重写 `--dsh-windows-titlebar-height: 35px`、顶条、侧栏、中列圆角清零）、`[data-slot='conversation.header']` 文档流内单行胶囊 Header（Windows 下标题簇 `position: fixed` 上移进 `35 px` 标题条并紧贴卡片切点且可复制、非 Windows `44 px`、Windows `35 px` 配对齐主区正文宽度的 `padding-left`、CSS Anchor Positioning 经 `--moonset-tabs-end` 与 `--moonset-subagent-end` 依次锚定根会话 `[data-subagent-action]` 与后台任务 `> div:has([data-job-count])` 到 `…` 之后）、展开态侧栏品牌淡化与 `32 px` 左对齐「新会话」按钮、主区直属 `[data-slot='main.conversation'] > [data-phase] > [data-conversation-content]` 与全局面板 `12px 12px 0 0` 双圆角工作区卡片，以及滚动体 `padding-top: 20px` 与 `20px` 顶部渐隐（`mask-image`）和 banner `top: 0` 复位；
   `tests/skin.spec.ts` 的预算断言要求材质段与紧凑标题栏段之外（包括 0.1.5 / 0.1.13 色彩段、表面段、导航轨段）仍然严格零布局属性，材质段内也只允许列举的几条；

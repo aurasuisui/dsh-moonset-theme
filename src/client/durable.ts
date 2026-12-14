@@ -61,12 +61,14 @@ import {
   DEFAULT_GLOW_SCOPE,
   DEFAULT_GLOW_STRENGTH_DARK,
   DEFAULT_GLOW_STRENGTH_LIGHT,
+  DEFAULT_TIMELINE_PANEL,
   resolveCompactHeader,
   resolveGlass,
   resolveGlassBlur,
   resolveGlowHue,
   resolveGlowScope,
   resolveGlowStrength,
+  resolveTimelinePanel,
   type GlowHue,
   type GlowScope,
 } from './skin.ts'
@@ -128,6 +130,8 @@ export interface MoonsetSettingsSection {
   glassBlur?: unknown
   /** 0.1.13: compact single-row header / Windows titlebar integration. */
   compactHeader?: unknown
+  /** 0.1.16: integrate Timeline into Session Panel and hide `.timeline-dock`. */
+  timelinePanel?: unknown
 }
 
 /** The small durable surface the settings section and the boot path consume. */
@@ -539,6 +543,8 @@ export interface MoonsetGlow {
   readonly glassBlur: number
   /** 0.1.13: compact single-row header / Windows titlebar integration (default on). */
   readonly compactHeader: boolean
+  /** 0.1.16: integrate Timeline into Session Panel and hide `.timeline-dock` (default on). */
+  readonly timelinePanel: boolean
 }
 
 /** The small durable surface the skin rebuild and the settings section consume. */
@@ -570,6 +576,8 @@ const DEFAULT_GLOW: MoonsetGlow = {
   glassBlur: DEFAULT_GLASS_BLUR,
   // 0.1.13: 紧凑标题栏默认开。
   compactHeader: DEFAULT_COMPACT_HEADER,
+  // 0.1.16: 时间线整合到会话面板默认开。
+  timelinePanel: DEFAULT_TIMELINE_PANEL,
 }
 
 /**
@@ -595,6 +603,7 @@ function resolveGlow(section: MoonsetSettingsSection | undefined): MoonsetGlow {
     glass: resolveGlass(section?.glass),
     glassBlur: resolveGlassBlur(section?.glassBlur),
     compactHeader: resolveCompactHeader(section?.compactHeader),
+    timelinePanel: resolveTimelinePanel(section?.timelinePanel),
   }
 }
 
@@ -614,6 +623,7 @@ function sameGlow(a: MoonsetGlow, b: MoonsetGlow): boolean {
     && a.glass === b.glass
     && a.glassBlur === b.glassBlur
     && a.compactHeader === b.compactHeader
+    && a.timelinePanel === b.timelinePanel
 }
 
 /**
@@ -719,6 +729,7 @@ export function createDurableGlow(ctx: ClientContext): DurableGlow {
     if (patch.glass !== undefined) fields.push(['glass', patch.glass])
     if (patch.glassBlur !== undefined) fields.push(['glassBlur', patch.glassBlur])
     if (patch.compactHeader !== undefined) fields.push(['compactHeader', patch.compactHeader])
+    if (patch.timelinePanel !== undefined) fields.push(['timelinePanel', patch.timelinePanel])
     for (const [field, value] of fields) {
       writes += 1
       try {
@@ -791,6 +802,7 @@ export function createDurableGlow(ctx: ClientContext): DurableGlow {
         glass?: boolean
         glassBlur?: number
         compactHeader?: boolean
+        timelinePanel?: boolean
       } = {}
       if (patch.glow !== undefined) next.glow = patch.glow
       if (patch.scope !== undefined) next.scope = resolveGlowScope(patch.scope)
@@ -801,6 +813,7 @@ export function createDurableGlow(ctx: ClientContext): DurableGlow {
       if (patch.glass !== undefined) next.glass = resolveGlass(patch.glass)
       if (patch.glassBlur !== undefined) next.glassBlur = resolveGlassBlur(patch.glassBlur)
       if (patch.compactHeader !== undefined) next.compactHeader = resolveCompactHeader(patch.compactHeader)
+      if (patch.timelinePanel !== undefined) next.timelinePanel = resolveTimelinePanel(patch.timelinePanel)
       if (Object.keys(next).length === 0) return
       pending = { ...pending, ...next }
       if (timer !== undefined) clearTimeout(timer)

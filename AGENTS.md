@@ -8,7 +8,7 @@
 
 Moonset（月落）是 DeepSeek Harness（DSH）Web GUI 的浅色 / 深色主题插件，npm 包名
 `@aurasuisui/dsh-moonset-theme`，MIT 许可。**当前版本看 `package.json` 的 `version`**（不要在本文件里写死，它会过期）。
-它向官方主题系统注册 `moonset-light` / `moonset-dark` 两个主题（各 228 个 `--dsw-*` 颜色 token），
+它向官方主题系统注册 `moonset-light` / `moonset-dark` 两个主题（各 231 个 `--dsw-*` 颜色 token），
 再叠一层薄皮肤：选中态与文本选区、环境光晕、工作步骤行配色、玻璃材质、编辑卡 / 代码框 / 交付文件卡的表面色。
 它用插件自带的持久化字段加 Host 半区的一次首帧注入，补上「第三方主题 id 记不住」与「首帧闪」两个官方缺口。
 整条数据流不联网，皮肤层没有常驻 JS（无事件监听、无 `requestAnimationFrame`、无 observer、无定时轮询）。
@@ -20,13 +20,13 @@ Moonset（月落）是 DeepSeek Harness（DSH）Web GUI 的浅色 / 深色主题
 - **vitest**（测试）：`vitest.config.ts`，用例在 `tests/` 下的 `*.spec.ts`。**基线以 `pnpm test` 的实际输出为准**（本文件不写死数字，它会过期）。
 - **宿主 plugin 形态**：两半区（Host = node 侧，Client = 浏览器侧），不是独立应用；`package.json` 的 `dsh.bundle.patch` 指向 `cordis.patch.yml`，`dsh.client.platform` 是 `web`。
 - 客户端半区里对 `@deepseek-ai/*` 与 `react*` 的引用**只能**是 `import type`，值一律从 `ctx` 取（`tsdown.client.ts` 的 `PLATFORM_MODULES` 把它们外部化）。
-- 配色是**生成物**：`themes/moonset-palette.json`（16 个源色）→ `scripts/generate-palettes.mjs` → `src/client/palettes.ts`（228 键 × 浅深两套）。
+- 配色是**生成物**：`themes/moonset-palette.json`（16 个源色）→ `scripts/generate-palettes.mjs` → `src/client/palettes.ts`（231 键 × 浅深两套）。
 
 ## 先读这三份
 
-1. [docs/architecture.md](docs/architecture.md) —— **机制**：两半区职责与数据流（§1）、228 个 token 从哪来（§3）、`theme.register`（§4）、`overrideTokens` 跟随层（§5）、自带持久化（§6）、首帧注入（§7）、**adopt() 回声与再断言（§8，必读）**、CSS 注入白名单（§11：§11.3 允许的十一类、§11.4 禁止什么、§11.5 新增门槛）。
+1. [docs/architecture.md](docs/architecture.md) —— **机制**：两半区职责与数据流（§1）、231 个 token 从哪来（§3）、`theme.register`（§4）、`overrideTokens` 跟随层（§5）、自带持久化（§6）、首帧注入（§7）、**adopt() 回声与再断言（§8，必读）**、CSS 注入白名单（§11：§11.3 允许的十二类、§11.4 禁止什么、§11.5 新增门槛）。
 2. [docs/palette.md](docs/palette.md) —— **配色的数字**：16 个源色锚点（§1）、A / B1 / B2 / B3 分类规则（§2，含 §2.1 的八处 token 覆盖）、22 条对比度契约的实测值（§3）、生成器用法（§5）。
-3. [docs/plans/v0.1.x.md](docs/plans/v0.1.x.md) —— **版本脉络**：0.1.x 路线图与跨版本约定（§一 的 P1–P5 五条硬规则）。要查当前版契约看 [docs/plans/v0.1.15.md](docs/plans/v0.1.15.md)，已发布历史版本归档在 `docs/plans/archive/`。
+3. [docs/plans/v0.1.x.md](docs/plans/v0.1.x.md) —— **版本脉络**：0.1.x 路线图与跨版本约定（§一 的 P1–P5 五条硬规则）。要查当前版契约看 [docs/plans/v0.1.16.md](docs/plans/v0.1.16.md)，已发布历史版本归档在 `docs/plans/archive/`。
 
 ## 常用命令
 
@@ -46,7 +46,7 @@ Moonset（月落）是 DeepSeek Harness（DSH）Web GUI 的浅色 / 深色主题
 
 | 命令 | 用途 |
 |---|---|
-| `node scripts/verify-tokens.mjs` | 三方对差（冻结 / 安装态 / 退役）：期望 `missing=0 retired=1 live=228`，退出码 0。 |
+| `node scripts/verify-tokens.mjs` | 三方对差（冻结 / 安装态 / 退役）：期望 `missing=0 retired=1 live=231`，退出码 0。 |
 | `node scripts/extract-dsw-tokens.mjs` | 只读打开安装态 `app.asar` 重取 `themes/dsw-tokens.json`；**非幂等**（`meta.extractedAt` 每次都变），跑完必须 `git checkout -- themes/dsw-tokens.json`。 |
 | `node scripts/coexist-check.mjs` | 与 catppuccin 假宿主共存自检：**6/6 PASS、exit 0**（末行打印设置区结构断言：按钮列表、主题三选、分组标题命中情况，以实跑输出为准）。**可以当门禁**——它红了就说明注册不宽容、层被误删或设置区少了主题三选；背景见 [docs/compatibility.md](docs/compatibility.md)。 |
 
@@ -69,6 +69,7 @@ Moonset（月落）是 DeepSeek Harness（DSH）Web GUI 的浅色 / 深色主题
 | 导航轨（回合刻度）颜色不对 | `src/client/skin.ts` 的 `railRules()` + `docs/architecture.md` §11.3 第九类、§11.9 | `pnpm vitest run tests/skin.spec.ts -t "rail"` |
 | 表面色不对（编辑卡 / 代码框 / 交付文件卡） | `src/client/skin.ts` 的 `surfaceRules()` + `docs/architecture.md` §11.3 第十类、§11.10–§11.12 | `pnpm vitest run tests/skin.spec.ts -t "0.1.6 surface"` |
 | 紧凑标题栏 / 标题条 / 子智能体与后台任务 / 输入卡内联统计 | `src/client/skin.ts` 的 `compactHeaderRules()` + `src/client/composer-stats.ts` + `docs/architecture.md` §11.3 第十一类 | `pnpm vitest run tests/skin.spec.ts -t "compact header"` 与 `pnpm vitest run tests/composer-stats.spec.ts` |
+| 会话面板 Timeline 任务树与报告 / Timeline 换肤 | `src/client/timeline-panel.ts` + `src/client/skin.ts` 的 `timelineRules()` + `docs/architecture.md` §11.3 第十二类 | `pnpm vitest run tests/timeline-panel.spec.ts` 与 `pnpm vitest run tests/skin.spec.ts -t "0.1.16"` |
 | 设置区按钮看不清（白底白字、对比度不够） | `src/client/settings-section.tsx`（`ACTIVE_BUTTON_STYLE`）+ `docs/architecture.md` §11.6 | `pnpm vitest run tests/live.spec.ts -t "设置区"` |
 | 设置项的默认值或文案不对 | 默认值在 `src/client/skin.ts` 顶部常量（`DEFAULT_GLOW_SCOPE` 等），文案在 `src/client/locales.ts` | `pnpm vitest run tests/skin.spec.ts -t "ships the final defaults"` |
 | 插件根本没加载（设置里没有「Moonset 主题」） | `package.json` 的 `dsh.bundle.patch` / `dsh.client.inject`、`cordis.patch.yml` + `docs/architecture.md` §2 | `pnpm vitest run tests/smoke.spec.ts` |
@@ -126,8 +127,8 @@ Moonset（月落）是 DeepSeek Harness（DSH）Web GUI 的浅色 / 深色主题
 | 文档 | 一句话 | 什么时候读 |
 |---|---|---|
 | [docs/plans/v0.1.x.md](docs/plans/v0.1.x.md) | 0.1.x 路线图：P1–P5 五条硬规则与全版本实际排期索引 | 判断设计取舍、查找各版本历史计划时 |
-| [docs/plans/v0.1.15.md](docs/plans/v0.1.15.md) | **当前版本契约**：后台任务放到子智能体后、文档归档整合与防漂移清扫、README 预览更新 | 做当前版本时 |
-| `docs/plans/archive/` | 已发布历史契约（`0.1.0`–`0.1.14`，共 15 份归档） | 追溯某版历史决策时（由 `v0.1.x.md` 索引进入） |
+| [docs/plans/v0.1.16.md](docs/plans/v0.1.16.md) | **当前版本契约**：DSH `0.3.0-rc.1` 适配（231 token）、会话面板 Timeline 任务树与定时报告、全量 Moonset 换肤 | 做当前版本时 |
+| `docs/plans/archive/` | 已发布历史契约（`0.1.0`–`0.1.15`，共 16 份归档） | 追溯某版历史决策时（由 `v0.1.x.md` 索引进入） |
 
 真机探针（粘进 DevTools console 的整段脚本）：
 

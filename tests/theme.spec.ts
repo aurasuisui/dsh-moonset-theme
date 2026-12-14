@@ -114,7 +114,7 @@ class FakeTheme implements MoonsetThemeService {
 }
 
 describe('registerMoonsetThemes — the two Moonset themes (D3)', () => {
-  it('registers exactly moonset-light and moonset-dark, 228 tokens each', () => {
+  it('registers exactly moonset-light and moonset-dark, 231 tokens each', () => {
     const theme = new FakeTheme()
     registerMoonsetThemes(theme)
 
@@ -122,7 +122,7 @@ describe('registerMoonsetThemes — the two Moonset themes (D3)', () => {
     expect(definitions.map((definition) => definition.id)).toEqual(['moonset-light', 'moonset-dark'])
     expect(definitions.map((definition) => definition.colorScheme)).toEqual(['light', 'dark'])
     for (const definition of definitions) {
-      expect(Object.keys(definition.tokens)).toHaveLength(228)
+      expect(Object.keys(definition.tokens)).toHaveLength(231)
     }
     // Each definition carries its own palette, not the other scheme's.
     expect(definitions[0].tokens['--dsw-alias-bg-base']).toBe(MOONSET_LIGHT['--dsw-alias-bg-base'])
@@ -215,7 +215,7 @@ describe('createFollowLayer — follow system without touching the preference (D
     expect(pushed.source).toBe('dsh-moonset')
 
     const names = Object.keys(pushed.tokens)
-    expect(names).toHaveLength(228)
+    expect(names).toHaveLength(231)
     // Every key, both halves, each from the table of the matching scheme.
     for (const name of names) {
       expect(pushed.tokens[name]).toEqual({ light: MOONSET_LIGHT[name], dark: MOONSET_DARK[name] })
@@ -242,7 +242,7 @@ describe('createFollowLayer — follow system without touching the preference (D
     layer.enable()
     expect(theme.layers).toHaveLength(1)
     expect(layer.enabled).toBe(true)
-    expect(Object.keys(theme.layers[0].tokens)).toHaveLength(228)
+    expect(Object.keys(theme.layers[0].tokens)).toHaveLength(231)
 
     layer.disable()
     expect(theme.layers).toEqual([])
@@ -324,7 +324,7 @@ describe('createFollowLayer — follow system without touching the preference (D
   it('builds the layer dictionary from both tables, no half-filled pairs', () => {
     const overrides = moonsetFollowOverrides()
 
-    expect(Object.keys(overrides)).toHaveLength(228)
+    expect(Object.keys(overrides)).toHaveLength(231)
     for (const [name, modes] of Object.entries(overrides)) {
       expect(Object.keys(modes).sort()).toEqual(['dark', 'light'])
       expect(modes.light).toBe(MOONSET_LIGHT[name])

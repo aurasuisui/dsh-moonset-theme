@@ -23,6 +23,7 @@ import {
   DEFAULT_GLOW_SCOPE,
   DEFAULT_GLOW_STRENGTH_DARK,
   DEFAULT_GLOW_STRENGTH_LIGHT,
+  DEFAULT_TIMELINE_PANEL,
   GLASS_BLUR_MAX,
   GLASS_BLUR_MIN,
   GLOW_HUES,
@@ -390,7 +391,7 @@ describe('apply — the settings section (M5)', () => {
     const harness = makeContext()
     apply(harness.ctx)
 
-    expect(harness.slots.injectedKeys).toEqual(['settings.section', 'conversation.input.right'])
+    expect(harness.slots.injectedKeys).toEqual(['settings.section', 'conversation.input.right', 'conversation.session.panel.section'])
     expect(harness.slots.registrations).toHaveLength(1)
     const [entry] = harness.slots.registrations
     const options = entry.options
@@ -633,6 +634,7 @@ describe('unload — the fiber disposers take everything down (M5)', () => {
       'moonset: settings choice',
       'moonset: settings section',
       'moonset: composer inline stats',
+      'moonset: session panel timeline',
     ])
   })
 })
@@ -733,6 +735,7 @@ describe('createDurableGlow — the glow store (地面范围 / 开关 / 深浅�
     glass: DEFAULT_GLASS,
     glassBlur: DEFAULT_GLASS_BLUR,
     compactHeader: DEFAULT_COMPACT_HEADER,
+    timelinePanel: DEFAULT_TIMELINE_PANEL,
   }
 
   it('answers the shipped defaults before any form has spoken', () => {
@@ -768,6 +771,7 @@ describe('createDurableGlow — the glow store (地面范围 / 开关 / 深浅�
       glass: false,
       glassBlur: 4,
       compactHeader: false,
+      timelinePanel: false,
     })
     const harness = makeContext({ forms: form })
     const glow = createDurableGlow(harness.ctx)
@@ -782,6 +786,7 @@ describe('createDurableGlow — the glow store (地面范围 / 开关 / 深浅�
         glass: false,
         glassBlur: 4,
         compactHeader: false,
+        timelinePanel: false,
       })
     } finally {
       glow.dispose()
@@ -840,6 +845,7 @@ describe('createDurableGlow — the glow store (地面范围 / 开关 / 深浅�
         glass: DEFAULT_GLASS,
         glassBlur: DEFAULT_GLASS_BLUR,
         compactHeader: DEFAULT_COMPACT_HEADER,
+        timelinePanel: DEFAULT_TIMELINE_PANEL,
       })
     } finally {
       vi.useRealTimers()

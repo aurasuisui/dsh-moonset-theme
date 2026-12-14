@@ -1,18 +1,20 @@
 {
   "meta": {
-    "dshVersion": "0.2.2-rc.5",
-    "cssSha256": "3234f318769ea5065013793d58d98b235948486789d69ea16e850bd3713babcc",
-    "cssBytes": 29861,
+    "dshVersion": "0.3.0-rc.1",
+    "cssSha256": "df38e571f894c0afb7dac78f02c17fe9ab2b591e5027bcd872e81d4a243a7d06",
+    "cssBytes": 30325,
     "asarPath": "C:\\Users\\aurasui\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\app.asar",
     "cssPath": "/dsh/node_modules/@deepseek-ai/dsh-client-ui-theme/src/styles/design-platform.css",
     "dshPackage": "@deepseek-ai/dsh-desktop-runtime",
-    "extractedAt": "2026-11-22T08:31:25.197Z",
+    "extractedAt": "2026-12-14T01:31:51.634Z",
     "counts": {
-      "light": 228,
-      "dark": 228
+      "light": 231,
+      "dark": 231
     }
   },
   "light": {
+    "--dsw-alias-appearance-selected-border": "var(--dsw-static-neutral-bluish-700)",
+    "--dsw-alias-appearance-selected-fill": "var(--dsw-alias-button-ghost-active-fill)",
     "--dsw-alias-bg-base": "var(--dsw-static-neutral-bluish-00)",
     "--dsw-alias-bg-document-preview": "var(--dsw-static-neutral-bluish-100)",
     "--dsw-alias-bg-document-selection": "color-mix(in srgb, var(--dsw-static-blue-500) 40%, transparent)",
@@ -27,6 +29,7 @@
     "--dsw-alias-bg-module-platform": "var(--dsw-static-neutral-bluish-60)",
     "--dsw-alias-bg-multi-select": "var(--dsw-static-neutral-bluish-60)",
     "--dsw-alias-bg-overlay": "var(--dsw-static-neutral-bluish-150)",
+    "--dsw-alias-bg-presentation-stage": "var(--dsw-static-neutral-1000)",
     "--dsw-alias-bg-skeleton": "rgba(0, 0, 0, 0.04)",
     "--dsw-alias-border-inverted": "rgba(0, 0, 0, 0)",
     "--dsw-alias-border-inverted2": "rgba(0, 0, 0, 0)",
@@ -243,6 +246,8 @@
     "--dsw-static-violet-600": "rgb(124, 58, 237)"
   },
   "dark": {
+    "--dsw-alias-appearance-selected-border": "var(--dsw-static-neutral-bluish-500)",
+    "--dsw-alias-appearance-selected-fill": "var(--dsw-alias-button-ghost-active-fill)",
     "--dsw-alias-bg-base": "var(--dsw-static-neutral-bluish-950)",
     "--dsw-alias-bg-document-preview": "var(--dsw-static-neutral-bluish-950)",
     "--dsw-alias-bg-document-selection": "color-mix(in srgb, var(--dsw-static-blue-500) 40%, transparent)",
@@ -257,6 +262,7 @@
     "--dsw-alias-bg-module-platform": "var(--dsw-static-neutral-bluish-800)",
     "--dsw-alias-bg-multi-select": "var(--dsw-static-neutral-850)",
     "--dsw-alias-bg-overlay": "var(--dsw-static-neutral-bluish-700)",
+    "--dsw-alias-bg-presentation-stage": "var(--dsw-static-neutral-1000)",
     "--dsw-alias-bg-skeleton": "rgba(255, 255, 255, 0.08)",
     "--dsw-alias-border-inverted": "rgba(255, 255, 255, 0.06)",
     "--dsw-alias-border-inverted2": "rgba(255, 255, 255, 0.08)",
