@@ -126,7 +126,7 @@ describe('bootPaletteRows — fixed choices', () => {
     expect(html).toContain(FIXED_SELECTOR)
 
     const declarations = declarationsAt(html, FIXED_SELECTOR)
-    expect(tokenCount(declarations)).toBe(228)
+    expect(tokenCount(declarations)).toBe(231)
     expect(declarations).toEqual(expectedBlock(MOONSET_LIGHT))
     // The canvas is LAST: it is the first visible pixel, and it must win inside
     // the block over any token that could have set the same property.
@@ -144,7 +144,7 @@ describe('bootPaletteRows — fixed choices', () => {
     expect(rows[1]).toMatchObject({ kind: 'script', placement: 'body' })
 
     const declarations = declarationsAt(htmlOf(rows[0]), FIXED_SELECTOR)
-    expect(tokenCount(declarations)).toBe(228)
+    expect(tokenCount(declarations)).toBe(231)
     expect(declarations).toEqual(expectedBlock(MOONSET_DARK))
     expect(declarations).not.toEqual(expectedBlock(MOONSET_LIGHT))
 
@@ -245,8 +245,8 @@ describe('the canvas declaration', () => {
       // The label rides the compared strings, so a failure says which block.
       expect(`${label}:${declarations.at(-1)}`).toBe(`${label}:${CANVAS}`)
       expect(`${label}:${declarations.filter((entry) => entry === CANVAS).length}`).toBe(`${label}:1`)
-      expect(`${label}:${tokenCount(declarations)}`).toBe(`${label}:228`)
-      expect(`${label}:${declarations.length}`).toBe(`${label}:229`)
+      expect(`${label}:${tokenCount(declarations)}`).toBe(`${label}:231`)
+      expect(`${label}:${declarations.length}`).toBe(`${label}:232`)
     }
   })
 })
@@ -262,7 +262,7 @@ describe('bootPaletteRows — CSS safety', () => {
       expect(String(warn.mock.calls[0]?.[0])).toContain('--dsw-alias-bg-base')
 
       const declarations = declarationsAt(html, FIXED_SELECTOR)
-      expect(tokenCount(declarations)).toBe(227)
+      expect(tokenCount(declarations)).toBe(230)
       expect(declarations).toEqual([
         ...Object.entries(MOONSET_LIGHT)
           .filter(([name]) => name !== '--dsw-alias-bg-base')

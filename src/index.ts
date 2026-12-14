@@ -124,6 +124,8 @@ export const Config = Schema.object({
   glassBlur: maybeVolatile(Schema.number().min(0).max(30).default(12)),
   // ── 0.1.13: compact single-row header lifted into the Windows titlebar ───
   compactHeader: maybeVolatile(Schema.boolean().default(true)),
+  // ── 0.1.16: Timeline task tree & periodic reports inside Session Panel ───
+  timelinePanel: maybeVolatile(Schema.boolean().default(true)),
 })
 
 /**

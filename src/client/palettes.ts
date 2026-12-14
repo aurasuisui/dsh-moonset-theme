@@ -3,7 +3,7 @@
  *
  * Inputs:
  *   themes/moonset-palette.json   16-role Moonset source board (light + dark)
- *   themes/dsw-tokens.json        official --dsw-* values, 228 keys x light/dark
+ *   themes/dsw-tokens.json        official --dsw-* values, 231 keys x light/dark
  *
  * Every official value is classified once per scheme and handled by one rule:
  *
@@ -47,8 +47,10 @@ export interface MoonsetTokenClasses {
   unmapped: number
 }
 
-/** Moonset light — 228 --dsw-* tokens, alphabetical. */
+/** Moonset light — 231 --dsw-* tokens, alphabetical. */
 export const MOONSET_LIGHT: MoonsetTokenTable = {
+  '--dsw-alias-appearance-selected-border': 'var(--dsw-static-deepseek-500)',
+  '--dsw-alias-appearance-selected-fill': 'var(--dsw-alias-button-ghost-active-fill)',
   '--dsw-alias-bg-base': 'var(--dsw-static-neutral-bluish-00)',
   '--dsw-alias-bg-document-preview': 'var(--dsw-static-neutral-bluish-100)',
   '--dsw-alias-bg-document-selection': 'color-mix(in srgb, var(--dsw-static-blue-500) 40%, transparent)',
@@ -60,9 +62,10 @@ export const MOONSET_LIGHT: MoonsetTokenTable = {
   '--dsw-alias-bg-mask-3': 'rgba(16, 19, 28, 0.48)',
   '--dsw-alias-bg-mask-drop': 'rgba(250, 250, 252, 0.7)',
   '--dsw-alias-bg-mask-photo': 'rgba(16, 19, 28, 0.88)',
-  '--dsw-alias-bg-module-platform': 'color-mix(in srgb, var(--dsw-static-deepseek-500) 12%, var(--dsw-alias-bg-base))',
+  '--dsw-alias-bg-module-platform': 'var(--dsw-static-neutral-bluish-60)',
   '--dsw-alias-bg-multi-select': 'var(--dsw-static-neutral-bluish-60)',
   '--dsw-alias-bg-overlay': 'var(--dsw-static-neutral-bluish-150)',
+  '--dsw-alias-bg-presentation-stage': 'var(--dsw-static-neutral-1000)',
   '--dsw-alias-bg-skeleton': 'rgba(16, 19, 28, 0.04)',
   '--dsw-alias-border-inverted': 'rgba(16, 19, 28, 0)',
   '--dsw-alias-border-inverted2': 'rgba(16, 19, 28, 0)',
@@ -279,8 +282,10 @@ export const MOONSET_LIGHT: MoonsetTokenTable = {
   '--dsw-static-violet-600': '#5154C2',
 }
 
-/** Moonset dark — 228 --dsw-* tokens, alphabetical. */
+/** Moonset dark — 231 --dsw-* tokens, alphabetical. */
 export const MOONSET_DARK: MoonsetTokenTable = {
+  '--dsw-alias-appearance-selected-border': 'var(--dsw-static-deepseek-500)',
+  '--dsw-alias-appearance-selected-fill': 'var(--dsw-alias-button-ghost-active-fill)',
   '--dsw-alias-bg-base': 'var(--dsw-static-neutral-bluish-950)',
   '--dsw-alias-bg-document-preview': 'var(--dsw-static-neutral-bluish-950)',
   '--dsw-alias-bg-document-selection': 'color-mix(in srgb, var(--dsw-static-blue-500) 40%, transparent)',
@@ -292,9 +297,10 @@ export const MOONSET_DARK: MoonsetTokenTable = {
   '--dsw-alias-bg-mask-3': 'rgba(8, 9, 14, 0.48)',
   '--dsw-alias-bg-mask-drop': 'rgba(16, 18, 27, 0.7)',
   '--dsw-alias-bg-mask-photo': 'rgba(8, 9, 14, 0.88)',
-  '--dsw-alias-bg-module-platform': 'color-mix(in srgb, var(--dsw-static-deepseek-500) 12%, var(--dsw-alias-bg-base))',
+  '--dsw-alias-bg-module-platform': 'var(--dsw-static-neutral-bluish-800)',
   '--dsw-alias-bg-multi-select': 'var(--dsw-static-neutral-850)',
   '--dsw-alias-bg-overlay': 'var(--dsw-static-neutral-bluish-700)',
+  '--dsw-alias-bg-presentation-stage': 'var(--dsw-static-neutral-1000)',
   '--dsw-alias-bg-skeleton': 'rgba(238, 240, 247, 0.08)',
   '--dsw-alias-border-inverted': 'rgba(238, 240, 247, 0.06)',
   '--dsw-alias-border-inverted2': 'rgba(238, 240, 247, 0.08)',
@@ -521,7 +527,7 @@ export const MOONSET_DARK: MoonsetTokenTable = {
  * selected outline and the settings-sidebar row + label).
  */
 export const MOONSET_TOKEN_OVERRIDES: readonly string[] = [
-  '--dsw-alias-bg-module-platform',
+  '--dsw-alias-appearance-selected-border',
   '--dsw-alias-border-selected',
   '--dsw-alias-button-ghost-active-fill',
   '--dsw-alias-interactive-bg-active',
@@ -531,18 +537,18 @@ export const MOONSET_TOKEN_OVERRIDES: readonly string[] = [
   '--dsw-specific-sidebar-nav-item-active-accent',
 ]
 
-/** Per-scheme class counts (A + B1 + B2 + B3 = 228, B4 = 0). */
+/** Per-scheme class counts (A + B1 + B2 + B3 = 231, B4 = 0). */
 export const MOONSET_CLASSES: Record<MoonsetScheme, MoonsetTokenClasses> = {
   light: {
     static: 82,
-    expression: 109,
+    expression: 112,
     neutralLiteral: 14,
     chromaLiteral: 23,
     unmapped: 0,
   },
   dark: {
     static: 82,
-    expression: 110,
+    expression: 113,
     neutralLiteral: 16,
     chromaLiteral: 20,
     unmapped: 0,

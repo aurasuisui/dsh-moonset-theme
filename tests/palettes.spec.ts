@@ -26,7 +26,7 @@ const TOKENS_URL = new URL('../themes/dsw-tokens.json', import.meta.url)
 const PALETTE_URL = new URL('../themes/moonset-palette.json', import.meta.url)
 const MODULE_URL = new URL('../src/client/palettes.ts', import.meta.url)
 
-const TOKEN_COUNT = 228
+const TOKEN_COUNT = 231
 const STATIC_COUNT = 82
 
 const ROLES = [
@@ -316,12 +316,12 @@ describe('moonset token tables', () => {
     const expected: [string, string][] = [
       ['--dsw-alias-interactive-bg-hover', '10%'],
       ['--dsw-alias-interactive-bg-active', '16%'],
-      ['--dsw-alias-bg-module-platform', '12%'],
       ['--dsw-alias-button-ghost-active-fill', '18%'],
       ['--dsw-alias-border-selected', '40%'],
       ['--dsw-specific-sidebar-nav-item-active', '10%'],
       ['--dsw-specific-sidebar-nav-item-active-accent', ''],
       ['--dsw-alias-markdown-inline-code', '9%'],
+      ['--dsw-alias-appearance-selected-border', ''],
     ]
     expect([...MOONSET_TOKEN_OVERRIDES].sort()).toEqual(expected.map(([token]) => token).sort())
     for (const [token, share] of expected) {

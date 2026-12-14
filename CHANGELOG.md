@@ -4,6 +4,20 @@
 完整契约（里程碑、出口条件、已决、已知债）见
 [docs/plans/archive/v0.1.0.md](docs/plans/archive/v0.1.0.md)；文档索引见 [docs/README.md](docs/README.md)。
 
+## 0.1.16 — 2026-12-14
+
+**DSH 0.3.0-rc.1 适配与 Timeline 会话面板集成**：同步 `0.3.0-rc.1` 新增颜色 token（228 → 231），将官方实验性插件 Timeline 的任务树与定时报告接入会话面板并统一为 Moonset 月落配色，补齐 `0.3.0-rc.1` 视图 Tab 对齐与右侧栏窗控避让，同时全局消除常态卡片紫色底。
+
+### 新增与优化
+
+- **同步 DSH `0.3.0-rc.1` token 表（228 → 231）与消除常态卡片紫底**：基于本机 `0.3.0-rc.1` `app.asar` 更新 `themes/dsw-tokens.json`（新增 `--dsw-alias-appearance-selected-border`、`--dsw-alias-appearance-selected-fill`、`--dsw-alias-bg-presentation-stage`），在 `scripts/generate-palettes.mjs` 中覆盖 `--dsw-alias-appearance-selected-border` 并移除 `--dsw-alias-bg-module-platform` 的 12% 实紫覆盖，从源头消除 0.3.0 变更请求等常态卡片的紫色底。
+- **会话面板「任务与报告」分栏（`conversation.session.panel.section`）**：新增 `src/client/timeline-panel.ts`（`MoonsetTimelinePanel`），零常驻 JS 监听、仅使用 `--dsw-*` token：
+  - 采用无底色透明块与 Antigravity 风格点状进度轨道，已完成段使用紫到琥珀渐变（`deepseek-500 → violet-400 → amber-500`），搭配圆圈勾选 / 态点图标；
+  - 支持展开「查看更早报告 (N)」并逐条独立展开/收起每条历史报告的进展、待确认与需你处理项；
+  - 通过 `ctx.inject(['sidebarRight'], ...)`（兜底 `ctx.get('sidebarRight')`）支持一键跳转至右侧栏完整 Timeline 标签页。
+- **设置页新增「时间线整合到会话面板」开关 + 全量 Moonset 换肤**：新增持久化设置字段 `timelinePanel`（默认开启；关闭后恢复输入区 `.timeline-dock` 原生进度条）；`src/client/skin.ts` `timelineRules()` 在 `html[data-moonset-skin]` 下统一重绘 `.dsh-timeline`、`.timeline-dock`、`.timeline-progress[data-segmented]`、`.timeline-task-card` 与 `.timeline-annotation-reply`。
+- **`0.3.0-rc.1` 视图 Tab 对齐与右侧栏基础外壳**：在 `compactHeaderRules()` 中将 `--dsh-moonset-chat-w` 上限同步为 `880px`，并在会话面板停靠时镜像 `348px` `--dsh-moonset-end-inset` 让位公式使视图 Tab 条随正文同步位移；将右侧栏纳入 `sidebar-fill` 外壳与圆角卡片，Windows 下增加 `margin-top: 6px` 避开原生 `─ ☐ ✕` 窗控按钮。
+
 ## 0.1.15 — 2026-12-07
 
 **后台任务锚定、文档体系整合、防漂移清扫与预览图更新**：将后台任务入口紧随子智能体锚定在同一水平轴线上，归档历史计划并清理全库文档漂移与僵尸数字，并全面更新真机预览图。

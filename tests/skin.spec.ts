@@ -128,13 +128,13 @@ const CANVAS = '--dsw-alias-bg-base'
  * material declarations (measured 104 → 114, i.e. +10 lines for the sidebar and
  * the Windows caption strip). The architecture doc §11.5 carries the same number.
  */
-const SHEET_BUDGET = 390
+const SHEET_BUDGET = 470
 
 /**
- * Rule blocks in the default sheet: 46 in 0.1.12, plus 47 compact-header rules
- * (0.1.13–0.1.15) and 3 colour-only polish rules = 96.
+ * Rule blocks in the default sheet: 46 in 0.1.12, plus 51 compact-header rules
+ * (0.1.13–0.1.16), 3 colour-only polish rules, and 17 Timeline skin rules (0.1.16) = 117.
  */
-const SHEET_RULES = 96
+const SHEET_RULES = 117
 
 /**
  * The 0.1.1 + 0.1.3 half of the sheet, restated verbatim.
@@ -354,11 +354,15 @@ const EXPECTED_COMPACT_HEADER_CSS = [
   '  padding-left: 12px;',
   '}',
   "html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header {",
-  '  --dsh-moonset-chat-w: var(--dsh-chat-user-width, clamp(680px, calc(var(--dsh-conversation-column-width, 0px) / 1.5625), 920px));',
-  '  height: 35px; min-height: 35px; padding: 4px 20px 1px max(36px, calc(4px + (var(--dsh-conversation-column-width, 0px) - 10px - var(--dsh-moonset-chat-w)) / 2));',
+  '  --dsh-moonset-chat-w: var(--dsh-chat-user-width, clamp(680px, calc(var(--dsh-conversation-column-width, 0px) * 0.64), 880px));',
+  '  --dsh-moonset-end-inset: 0px;',
+  '  height: 35px; min-height: 35px; padding: 4px 20px 1px max(36px, calc(4px + (var(--dsh-conversation-column-width, 0px) - 10px - var(--dsh-moonset-end-inset, 0px) - var(--dsh-moonset-chat-w)) / 2));',
+  '}',
+  "html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header:has(~ [data-conversation-content] [data-session-panel-reserve]) {",
+  '  --dsh-moonset-end-inset: min(max(0px, calc((var(--dsh-conversation-viewport-width, var(--dsh-conversation-column-width, 0px)) - var(--dsh-moonset-chat-w) - 32px - 348px) * 10000000 + 1000px)), calc(2 * max(0px, 348px - (var(--dsh-conversation-viewport-width, var(--dsh-conversation-column-width, 0px)) - var(--dsh-moonset-chat-w)) / 2)));',
   '}',
   "html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-sidebar-collapsed='true'] [data-slot='conversation.header'] > header {",
-  '  padding-left: max(40px, calc(8px + (var(--dsh-conversation-column-width, 0px) - 10px - var(--dsh-moonset-chat-w)) / 2));',
+  '  padding-left: max(40px, calc(8px + (var(--dsh-conversation-column-width, 0px) - 10px - var(--dsh-moonset-end-inset, 0px) - var(--dsh-moonset-chat-w)) / 2));',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header::before {",
   '  display: none;',
@@ -434,6 +438,9 @@ const EXPECTED_COMPACT_HEADER_CSS = [
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='sidebar'] > div {",
   '  background-color: var(--dsw-specific-sidebar-fill); box-shadow: inset 0 0 0 0 transparent;',
   '}',
+  "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div > div:has(> [data-slot='rightbar']) {",
+  '  background-color: var(--dsw-specific-sidebar-fill);',
+  '}',
   "html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div::before {",
   '  background: var(--dsw-specific-sidebar-fill);',
   '}',
@@ -476,6 +483,12 @@ const EXPECTED_COMPACT_HEADER_CSS = [
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='main.conversation'] > [data-phase] > [data-conversation-content],",
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-global-panel] [data-slot='main'] > div {",
   '  border-radius: 12px 12px 0 0; corner-shape: round; overflow: hidden; margin: 1px 8px 0 4px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-border-l2) 72%, transparent), 0 0 0 16px var(--dsw-specific-sidebar-fill);',
+  '}',
+  "html[data-moonset-skin][data-moonset-compact-header] #root [data-sidebar-right-panel][data-sidebar-right-open] [data-dockkit-host='dock'] {",
+  '  border-radius: 12px 12px 0 0; corner-shape: round; overflow: hidden; margin: 1px 8px 0 0; box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-border-l2) 72%, transparent);',
+  '}',
+  "html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-sidebar-right-panel][data-sidebar-right-open] [data-dockkit-host='dock'] {",
+  '  margin-top: 6px;',
   '}',
   "html[data-moonset-skin][data-moonset-compact-header] #root [data-global-panel] [data-slot='main'] > div {",
   '  margin-top: 12px;',
@@ -607,8 +620,66 @@ const EXPECTED_SURFACE_CSS = [
   '}',
 ].join('\n')
 
-/** The complete 0.1.13 sheet: base, ground, material, compact header, colour entries, surface, rail. */
-const EXPECTED_CSS = EXPECTED_BASE_CSS + '\n' + EXPECTED_GLOW_CSS + '\n' + EXPECTED_GLASS_CSS + '\n' + EXPECTED_COMPACT_HEADER_CSS + '\n' + EXPECTED_COLOUR_CSS + '\n' + EXPECTED_SURFACE_CSS + '\n' + EXPECTED_RAIL_CSS
+/** The 0.1.16 Timeline dock-hide + Moonset palette segment, verbatim. */
+const EXPECTED_TIMELINE_CSS = [
+  '/* 0.1.16: Timeline dock hidden (hosted in Session Panel) + Moonset palette */',
+  'html[data-moonset-skin] .timeline-dock {',
+  '  display: none;',
+  '}',
+  "html[data-moonset-skin] :is(.dsh-timeline, .timeline-dock) [data-status='done'] {",
+  '  --timeline-status: var(--dsw-static-deepseek-500);',
+  '}',
+  "html[data-moonset-skin] :is(.dsh-timeline, .timeline-dock) [data-status='active'] {",
+  '  --timeline-status: var(--dsw-static-violet-400);',
+  '}',
+  "html[data-moonset-skin] :is(.dsh-timeline, .timeline-dock) [data-status='blocked'] {",
+  '  --timeline-status: var(--dsw-static-amber-500);',
+  '}',
+  "html[data-moonset-skin] .timeline-progress[data-segmented] > [data-part='done'] {",
+  '  background: linear-gradient(90deg, var(--dsw-static-deepseek-500) 0%, var(--dsw-static-violet-400) 52%, var(--dsw-static-amber-500) 100%);',
+  '}',
+  "html[data-moonset-skin] .timeline-progress[data-segmented] > [data-part='active'] {",
+  '  background: var(--dsw-static-violet-400);',
+  '}',
+  "html[data-moonset-skin] .timeline-progress[data-segmented] > [data-part='blocked'] {",
+  '  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--dsw-static-amber-500) 42%, var(--dsw-alias-bg-base)) 0 3px, var(--dsw-alias-bg-base) 3px 6px);',
+  '}',
+  "html[data-moonset-skin] .dsh-timeline [data-level='0'] {",
+  '  --timeline-level: var(--dsw-static-deepseek-500);',
+  '}',
+  "html[data-moonset-skin] .dsh-timeline [data-level='1'] {",
+  '  --timeline-level: var(--dsw-static-violet-400);',
+  '}',
+  "html[data-moonset-skin] .dsh-timeline [data-level='2'] {",
+  '  --timeline-level: var(--dsw-static-amber-500);',
+  '}',
+  "html[data-moonset-skin] .dsh-timeline [data-level='3'] {",
+  '  --timeline-level: var(--dsw-static-deepseek-400);',
+  '}',
+  "html[data-moonset-skin] .dsh-timeline [data-level='4'] {",
+  '  --timeline-level: var(--dsw-alias-state-error-primary);',
+  '}',
+  'html[data-moonset-skin] .timeline-task-card {',
+  '  background: var(--dsh-moonset-surface-body, var(--dsw-specific-sidebar-fill));',
+  '}',
+  "html[data-moonset-skin] .timeline-task-card[data-increased='true'] .timeline-card-progress > strong:last-child,",
+  "html[data-moonset-skin] .timeline-card-task[data-status='done'] .timeline-card-status {",
+  '  color: var(--dsw-static-deepseek-500);',
+  '}',
+  "html[data-moonset-skin] .timeline-card-task[data-status='active'] .timeline-card-status {",
+  '  color: var(--dsw-static-violet-400);',
+  '}',
+  "html[data-moonset-skin] .timeline-card-task[data-status='blocked'] .timeline-card-status {",
+  '  color: var(--dsw-static-amber-500);',
+  '}',
+  'html[data-moonset-skin] .timeline-annotation-reply {',
+  '  border-inline-start-color: var(--dsw-static-deepseek-500);',
+  '  background: color-mix(in srgb, var(--dsw-static-deepseek-500) 6%, transparent);',
+  '}',
+].join('\n')
+
+/** The complete 0.1.16 sheet: base, ground, material, compact header, colour entries, surface, rail, timeline. */
+const EXPECTED_CSS = EXPECTED_BASE_CSS + '\n' + EXPECTED_GLOW_CSS + '\n' + EXPECTED_GLASS_CSS + '\n' + EXPECTED_COMPACT_HEADER_CSS + '\n' + EXPECTED_COLOUR_CSS + '\n' + EXPECTED_SURFACE_CSS + '\n' + EXPECTED_RAIL_CSS + '\n' + EXPECTED_TIMELINE_CSS
 
 /** The LIGHT ground rule of one sheet (the night anchor and the dark rule follow). */
 function lightGroundRule(sheet: string): string {
@@ -909,6 +980,7 @@ describe('skinCss — the whitelisted rules', () => {
     const colourStart = css.indexOf('/* 0.1.5 G2/G3/G4')
     const surfaceStart = css.indexOf('/* 0.1.6 surface')
     const railStart = css.indexOf('/* 0.1.5 M2')
+    const timelineStart = css.indexOf('/* 0.1.16:')
     // 0.1.3 M2 sits between the selected-item rules and the ground: it is text
     // colouring, not a paint layer, so it rides the 0.1.1 half of the sheet.
     const stepStart = css.indexOf('/* 0.1.3 M2')
@@ -926,6 +998,7 @@ describe('skinCss — the whitelisted rules', () => {
     expect(colourStart).toBeGreaterThan(compactStart)
     expect(surfaceStart).toBeGreaterThan(colourStart)
     expect(railStart).toBeGreaterThan(surfaceStart)
+    expect(timelineStart).toBeGreaterThan(railStart)
     expect(css.slice(selectedStart, underlineStart).split('\n').length).toBeLessThanOrEqual(12)
     expect(css.slice(underlineStart, underlineEnd).split('\n').length).toBeLessThanOrEqual(12)
     // The step-row entry: two cell rules, four class declaration blocks and the
@@ -939,8 +1012,8 @@ describe('skinCss — the whitelisted rules', () => {
     expect(css.slice(bandStart, glassStart).split('\n').length).toBeLessThanOrEqual(12)
     // Material segment (glassRules): remains inside 76-line ceiling.
     expect(css.slice(glassStart, compactStart).split('\n').length).toBeLessThanOrEqual(76)
-    // 0.1.13–0.1.14 compact header segment: 145 lines measured, ceiling 150.
-    expect(css.slice(compactStart, colourStart).split('\n').length).toBeLessThanOrEqual(150)
+    // 0.1.13–0.1.16 compact header segment: ceiling 170.
+    expect(css.slice(compactStart, colourStart).split('\n').length).toBeLessThanOrEqual(170)
     // 0.1.5 + 0.1.13 colour-only polish entries: 22 lines measured, ceiling 26.
     expect(css.slice(colourStart, surfaceStart).split('\n').length).toBeLessThanOrEqual(26)
     // 0.1.6's surface segment: five rules (light pair, dark pair, code banner,
@@ -950,7 +1023,9 @@ describe('skinCss — the whitelisted rules', () => {
     // ...and the M2 rail entry: nine rules, 29 lines measured — the largest single
     // entry in the sheet, because it carries the current-turn ramp AND the same
     // ramp for the hovered tick. The ceiling moved 20 -> 30 with it (§11.5).
-    expect(css.slice(railStart).split('\n').length).toBeLessThanOrEqual(30)
+    expect(css.slice(railStart, timelineStart).split('\n').length).toBeLessThanOrEqual(30)
+    // 0.1.16 Timeline segment: 17 rules (hide .timeline-dock + Moonset palette).
+    expect(css.slice(timelineStart).split('\n').length).toBeLessThanOrEqual(55)
     // No layout, no structure, no animation: this sheet paints. (A `transition` is
     // allowed now — the host already transitions its own tick and 0.1.5 only
     // EXTENDS that list; the dedicated case below pins it down to that one
@@ -962,10 +1037,13 @@ describe('skinCss — the whitelisted rules', () => {
     // cannot quietly grow a width/margin/overflow.
     expect(css.slice(0, glassStart)).not.toMatch(/\b(?:display|position|grid|flex|width|height|margin|padding|overflow)\s*:/)
     // ...and both 0.1.5 segments are paint-only too, back to the strict rule.
-    expect(css.slice(colourStart)).not.toMatch(/\b(?:display|position|grid|flex|width|height|margin|padding|overflow)\s*:/)
+    expect(css.slice(colourStart, timelineStart)).not.toMatch(/\b(?:display|position|grid|flex|width|height|margin|padding|overflow)\s*:/)
     // The rail may not carry a geometry property name at all — the proof that the
     // host ladder cannot move (0.1.4's layout lesson).
-    expect(css.slice(railStart)).not.toMatch(/\b(?:position|inset|top|left|right|width|height|min-|max-|margin|padding|display|flex|grid|overflow|transform|translate|scale)\b\s*:/)
+    expect(css.slice(railStart, timelineStart)).not.toMatch(/\b(?:position|inset|top|left|right|width|height|min-|max-|margin|padding|display|flex|grid|overflow|transform|translate|scale)\b\s*:/)
+    // 0.1.16 Timeline segment: only the intentional `display: none` on `.timeline-dock`.
+    const timelineBody = css.slice(timelineStart).replace(/\/\*[\s\S]*?\*\//g, '')
+    expect(timelineBody.match(/\b(?:display|position|grid|flex|width|height|margin|padding|overflow)\s*:/g) ?? []).toEqual(['display:'])
     // Comments are stripped first: the G1 note SPELLS the bug (it quotes `top: H`),
     // and the order list below counts declarations, not prose.
     const material = css.slice(glassStart, compactStart).replace(/\/\*[\s\S]*?\*\//g, '')
@@ -1041,8 +1119,8 @@ describe('skinCss — the whitelisted rules', () => {
       // the native `setTitleBarOverlay` (and the host's own strip paints).
       'var(--dsw-specific-sidebar-fill)',
     ]))
-    // 0.1.12 baseline 61 -> 0.1.13 = 79 -> 0.1.14 = 84 total (titlebar mode badge + softened brand; unique token Set unchanged at 17).
-    expect(tokens).toHaveLength(84)
+    // 0.1.12 baseline 61 -> 0.1.13 = 79 -> 0.1.14 = 84 -> 0.1.16 = 107 total (unique token Set unchanged at 17).
+    expect(tokens).toHaveLength(107)
     // The mono face is the theme layer's code stack — the ONE non-`--dsw-`
     // token the sheet reads (a font, not a colour, so P5's colour rule is moot).
     expect(new Set(css.match(/var\(--ds-[a-z0-9-]+\)/g) ?? [])).toEqual(new Set(['var(--ds-font-family-code)']))
@@ -1110,12 +1188,12 @@ describe('skinCss — the whitelisted rules', () => {
     const seats = [
       '--dsw-alias-interactive-bg-hover',
       '--dsw-alias-interactive-bg-active',
-      '--dsw-alias-bg-module-platform',
       '--dsw-alias-button-ghost-active-fill',
       '--dsw-alias-border-selected',
       '--dsw-specific-sidebar-nav-item-active',
       '--dsw-specific-sidebar-nav-item-active-accent',
       '--dsw-alias-markdown-inline-code',
+      '--dsw-alias-appearance-selected-border',
     ]
     expect(MOONSET_TOKEN_OVERRIDES).toHaveLength(seats.length)
     for (const token of seats) {
@@ -1444,9 +1522,9 @@ describe('skinCss — the 0.1.2 ground (wash + two fixed spots)', () => {
     // base half plus the material segment — the pre-GLASS sheet needs BOTH off.
     for (const strength of [GLOW_STRENGTH_MIN, 100, GLOW_STRENGTH_MAX]) {
       const off = skinCss({ glow: false, strengthLight: strength, strengthDark: strength })
-      expect(off).toBe(EXPECTED_BASE_CSS + '\n' + EXPECTED_GLASS_CSS + '\n' + EXPECTED_COMPACT_HEADER_CSS + '\n' + EXPECTED_COLOUR_CSS + '\n' + EXPECTED_SURFACE_CSS + '\n' + EXPECTED_RAIL_CSS)
+      expect(off).toBe(EXPECTED_BASE_CSS + '\n' + EXPECTED_GLASS_CSS + '\n' + EXPECTED_COMPACT_HEADER_CSS + '\n' + EXPECTED_COLOUR_CSS + '\n' + EXPECTED_SURFACE_CSS + '\n' + EXPECTED_RAIL_CSS + '\n' + EXPECTED_TIMELINE_CSS)
       expect(skinCss({ glow: false, glass: false, strengthLight: strength, strengthDark: strength }))
-        .toBe(EXPECTED_BASE_CSS + '\n' + EXPECTED_COMPACT_HEADER_CSS + '\n' + EXPECTED_COLOUR_CSS + '\n' + EXPECTED_SURFACE_CSS + '\n' + EXPECTED_RAIL_CSS)
+        .toBe(EXPECTED_BASE_CSS + '\n' + EXPECTED_COMPACT_HEADER_CSS + '\n' + EXPECTED_COLOUR_CSS + '\n' + EXPECTED_SURFACE_CSS + '\n' + EXPECTED_RAIL_CSS + '\n' + EXPECTED_TIMELINE_CSS)
       // The dark marker survives in the MATERIAL segment (the dark-only sidebar
       // base); what must be gone is the ground's dark rule. (0.1.5: the rail's
       // dot gradients make `radial-gradient` a bad marker — name the GROUND.)
@@ -1517,8 +1595,8 @@ describe('skinCss — the 0.1.2 ground (wash + two fixed spots)', () => {
     // segment survives (its own switch), so the pre-GLOW sheet is base+material
     // and only "both off" returns the 0.1.1/0.1.3 sheet byte-for-byte.
     const off = skinCss({ glow: false })
-    expect(off).toBe(EXPECTED_BASE_CSS + '\n' + EXPECTED_GLASS_CSS + '\n' + EXPECTED_COMPACT_HEADER_CSS + '\n' + EXPECTED_COLOUR_CSS + '\n' + EXPECTED_SURFACE_CSS + '\n' + EXPECTED_RAIL_CSS)
-    expect(skinCss({ glow: false, glass: false })).toBe(EXPECTED_BASE_CSS + '\n' + EXPECTED_COMPACT_HEADER_CSS + '\n' + EXPECTED_COLOUR_CSS + '\n' + EXPECTED_SURFACE_CSS + '\n' + EXPECTED_RAIL_CSS)
+    expect(off).toBe(EXPECTED_BASE_CSS + '\n' + EXPECTED_GLASS_CSS + '\n' + EXPECTED_COMPACT_HEADER_CSS + '\n' + EXPECTED_COLOUR_CSS + '\n' + EXPECTED_SURFACE_CSS + '\n' + EXPECTED_RAIL_CSS + '\n' + EXPECTED_TIMELINE_CSS)
+    expect(skinCss({ glow: false, glass: false })).toBe(EXPECTED_BASE_CSS + '\n' + EXPECTED_COMPACT_HEADER_CSS + '\n' + EXPECTED_COLOUR_CSS + '\n' + EXPECTED_SURFACE_CSS + '\n' + EXPECTED_RAIL_CSS + '\n' + EXPECTED_TIMELINE_CSS)
     // The rail keeps its own dot gradients (0.1.5 M2), so the marker is the
     // ground's own layer syntax.
     expect(off).not.toContain('/* 0.1.2 ground (light)')
@@ -1659,8 +1737,8 @@ describe('skinCss — the 0.1.2 visibility (host layers cleared to the panel roo
     expect(off).not.toContain("#root :has([data-slot='main']")
     // 0.1.4: the material is a different switch; with it off as well this is
     // the pre-glow sheet byte-for-byte.
-    expect(off).toBe(EXPECTED_BASE_CSS + '\n' + EXPECTED_GLASS_CSS + '\n' + EXPECTED_COMPACT_HEADER_CSS + '\n' + EXPECTED_COLOUR_CSS + '\n' + EXPECTED_SURFACE_CSS + '\n' + EXPECTED_RAIL_CSS)
-    expect(skinCss({ glow: false, glass: false })).toBe(EXPECTED_BASE_CSS + '\n' + EXPECTED_COMPACT_HEADER_CSS + '\n' + EXPECTED_COLOUR_CSS + '\n' + EXPECTED_SURFACE_CSS + '\n' + EXPECTED_RAIL_CSS)
+    expect(off).toBe(EXPECTED_BASE_CSS + '\n' + EXPECTED_GLASS_CSS + '\n' + EXPECTED_COMPACT_HEADER_CSS + '\n' + EXPECTED_COLOUR_CSS + '\n' + EXPECTED_SURFACE_CSS + '\n' + EXPECTED_RAIL_CSS + '\n' + EXPECTED_TIMELINE_CSS)
+    expect(skinCss({ glow: false, glass: false })).toBe(EXPECTED_BASE_CSS + '\n' + EXPECTED_COMPACT_HEADER_CSS + '\n' + EXPECTED_COLOUR_CSS + '\n' + EXPECTED_SURFACE_CSS + '\n' + EXPECTED_RAIL_CSS + '\n' + EXPECTED_TIMELINE_CSS)
   })
 })
 
@@ -2828,7 +2906,7 @@ describe('0.1.4 玻璃材质 — 三面共用一份材质', () => {
 
   it('drops both rules when the material switch is off — and rides its OWN switch', () => {
     const off = skinCss({ glass: false })
-    expect(off).toBe(EXPECTED_BASE_CSS + '\n' + EXPECTED_GLOW_CSS + '\n' + EXPECTED_COMPACT_HEADER_CSS + '\n' + EXPECTED_COLOUR_CSS + '\n' + EXPECTED_SURFACE_CSS + '\n' + EXPECTED_RAIL_CSS)
+    expect(off).toBe(EXPECTED_BASE_CSS + '\n' + EXPECTED_GLOW_CSS + '\n' + EXPECTED_COMPACT_HEADER_CSS + '\n' + EXPECTED_COLOUR_CSS + '\n' + EXPECTED_SURFACE_CSS + '\n' + EXPECTED_RAIL_CSS + '\n' + EXPECTED_TIMELINE_CSS)
     expect(off).not.toContain('data-moonset-glass')
     expect(off).not.toContain('backdrop-filter')
     // ...and no FACE plane; the 0.1.5 M2 rail's `[data-index]::before` clear is a
@@ -2892,7 +2970,7 @@ describe('0.1.4 玻璃材质 — 三面共用一份材质', () => {
     // IS the frame's ::before (AppFrame.module.css:40-47). The gate is what keeps
     // macOS honest: no strip exists there, so an ungated ::before would paint a
     // band across the whole frame instead of decorating one.
-    expect(css.match(/\[data-windows-titlebar\]/g) ?? []).toHaveLength(15)
+    expect(css.match(/\[data-windows-titlebar\]/g) ?? []).toHaveLength(17)
     expect(materialSegment(css).match(/\[data-windows-titlebar\]/g) ?? []).toHaveLength(1)
     expect(css).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-glass] #root [data-slot='root'] > div::before")
     // The strip rule carries the MATERIAL ONLY: geometry (`inset`, `height`, the
@@ -3200,7 +3278,7 @@ describe('0.1.4 玻璃材质 — 三面共用一份材质', () => {
     // asterisks — the two step-row sibling cells and the float's `calc(-1 * ...)`.
     expect(css).not.toContain('[class')
     const rulesOnly = css.replace(/\/\*[\s\S]*?\*\//g, '')
-    expect(rulesOnly.match(/\*/g) ?? []).toHaveLength(3)
+    expect(rulesOnly.match(/\*/g) ?? []).toHaveLength(6)
   })
 
   it('puts backdrop-filter on leaf planes only — never on a host container', () => {
@@ -3456,9 +3534,9 @@ describe('skinCss — 0.1.5 色彩条目', () => {
     )
     expect(before).toBeCloseTo(6.41, 2)
     expect(canvasRatio['light']).toBeCloseTo(9.43, 2)
-    expect(capsuleRatio['light']).toBeCloseTo(7.77, 2)
+    expect(capsuleRatio['light']).toBeCloseTo(8.86, 2)
     expect(canvasRatio['dark']).toBeCloseTo(8.10, 2)
-    expect(capsuleRatio['dark']).toBeCloseTo(6.93, 2)
+    expect(capsuleRatio['dark']).toBeCloseTo(5.88, 2)
     // Why NOT a paler red (D2): the palette's lighter reds cannot hold AA on the
     // capsule's own fill — red-400 is below 4.5 on the canvas, and a canvas mix at
     // 82% is 4.78:1 on the canvas but 3.94:1 ON THE CAPSULE.
@@ -3672,7 +3750,9 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
   function railRules(css: string = skinCss()): { selectors: string[]; declarations: string[] }[] {
     const start = css.indexOf('/* 0.1.5 M2')
     if (start === -1) throw new Error('the sheet carries no rail segment:\n' + css)
-    const text = css.slice(start).replace(/\/\*[\s\S]*?\*\//g, '')
+    const end = css.indexOf('/* 0.1.16:', start)
+    const slice = end === -1 ? css.slice(start) : css.slice(start, end)
+    const text = slice.replace(/\/\*[\s\S]*?\*\//g, '')
     return [...text.matchAll(/([^{}]+)\{([^}]*)\}/g)].map((match) => ({
       selectors: match[1].split(',').map((part) => part.trim()).filter(Boolean),
       declarations: match[2].split(';').map((part) => part.trim()).filter(Boolean),
@@ -3751,7 +3831,7 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     //  - the marks are direct children of one `.marks` container (the virtualizer
     //    renders them as siblings), so "adjacent sibling" IS "adjacent turn".
     const sheet = skinCss()
-    const segment = sheet.slice(sheet.indexOf('/* 0.1.5 M2')).replace(/\/\*[\s\S]*?\*\//g, '')
+    const segment = sheet.slice(sheet.indexOf('/* 0.1.5 M2'), sheet.indexOf('/* 0.1.16:')).replace(/\/\*[\s\S]*?\*\//g, '')
     expect(segment).not.toContain('~')
     expect(segment).not.toContain(' > ')
     // Both mixes are token-only (no literal), and the amber share decreases with
@@ -3838,7 +3918,8 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     )
     // Adjacency is still bounded: no general sibling combinator, no child
     // combinator, no descendant step inside the rail.
-    const segment = skinCss().slice(skinCss().indexOf('/* 0.1.5 M2')).replace(/\/\*[\s\S]*?\*\//g, '')
+    const fullSheet = skinCss()
+    const segment = fullSheet.slice(fullSheet.indexOf('/* 0.1.5 M2'), fullSheet.indexOf('/* 0.1.16:')).replace(/\/\*[\s\S]*?\*\//g, '')
     expect(segment).not.toContain('~')
     expect(segment).not.toContain(' > ')
     // The hover ramp is ADDITIVE: the current-turn ramp is untouched, so a hovered
@@ -3863,7 +3944,7 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     }
     // The segment writes NONE of these property names, in any spelling.
     const sheet = skinCss()
-    const segment = sheet.slice(sheet.indexOf('/* 0.1.5 M2')).replace(/\/\*[\s\S]*?\*\//g, '')
+    const segment = sheet.slice(sheet.indexOf('/* 0.1.5 M2'), sheet.indexOf('/* 0.1.16:')).replace(/\/\*[\s\S]*?\*\//g, '')
     for (const property of ['position', 'inset', 'top', 'right', 'left', 'bottom', 'width', 'height', 'min-width',
       'min-height', 'max-width', 'max-height', 'margin', 'padding', 'display', 'flex', 'grid', 'overflow',
       'transform', 'translate', 'scale', 'rotate', 'contain', 'z-index']) {
@@ -3895,7 +3976,7 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     // '大小转变太割裂' symptom).
     expect(declarations).toHaveLength(1)
     expect(declarations[0]).toBe('transform 140ms ease, background-color 140ms ease, box-shadow 140ms ease')
-    const segment = css.slice(css.indexOf('/* 0.1.5 M2'))
+    const segment = css.slice(css.indexOf('/* 0.1.5 M2'), css.indexOf('/* 0.1.16:'))
     expect(segment).toContain('transition: ' + declarations[0])
     // A transition cannot move a box, and nothing else in the segment does either.
     expect(segment).not.toMatch(/\b(?:position|inset|margin|padding|width|height|transform)\s*:/)
@@ -3910,7 +3991,7 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
       expect(railRules(skinCss(options)), JSON.stringify(options)).toEqual(reference)
     }
     const css = skinCss()
-    const segment = css.slice(css.indexOf('/* 0.1.5 M2'))
+    const segment = css.slice(css.indexOf('/* 0.1.5 M2'), css.indexOf('/* 0.1.16:'))
     expect(segment).not.toContain('!important')
     expect(segment).not.toMatch(/@media|@supports/)
     // The gate is the ROOT attribute only: the rail is chrome, so "glass off"
@@ -3956,9 +4037,9 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     const compact = css.slice(css.indexOf('/* 0.1.13 compact header'), css.indexOf('/* 0.1.5 G2/G3/G4'))
     expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] body {\n  --dsh-windows-titlebar-height: 35px;\n}")
     expect(compact).toContain('height: 44px; min-height: 44px; padding: 6px 20px 6px 8px; border-bottom-color: transparent; position: relative; z-index: 1;')
-    expect(compact).toContain('--dsh-moonset-chat-w: var(--dsh-chat-user-width, clamp(680px, calc(var(--dsh-conversation-column-width, 0px) / 1.5625), 920px));')
-    expect(compact).toContain('height: 35px; min-height: 35px; padding: 4px 20px 1px max(36px, calc(4px + (var(--dsh-conversation-column-width, 0px) - 10px - var(--dsh-moonset-chat-w)) / 2));')
-    expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-sidebar-collapsed='true'] [data-slot='conversation.header'] > header {\n  padding-left: max(40px, calc(8px + (var(--dsh-conversation-column-width, 0px) - 10px - var(--dsh-moonset-chat-w)) / 2));\n}")
+    expect(compact).toContain('--dsh-moonset-chat-w: var(--dsh-chat-user-width, clamp(680px, calc(var(--dsh-conversation-column-width, 0px) * 0.64), 880px));')
+    expect(compact).toContain('height: 35px; min-height: 35px; padding: 4px 20px 1px max(36px, calc(4px + (var(--dsh-conversation-column-width, 0px) - 10px - var(--dsh-moonset-end-inset, 0px) - var(--dsh-moonset-chat-w)) / 2));')
+    expect(compact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-sidebar-collapsed='true'] [data-slot='conversation.header'] > header {\n  padding-left: max(40px, calc(8px + (var(--dsh-conversation-column-width, 0px) - 10px - var(--dsh-moonset-end-inset, 0px) - var(--dsh-moonset-chat-w)) / 2));\n}")
     expect(compact).toContain("html[data-moonset-skin][data-moonset-compact-header] #root [data-sidebar-collapsed='true'] [data-slot='conversation.header'] > header {\n  padding-left: 12px;\n}")
     expect(compact).toContain("html[data-moonset-skin][data-moonset-compact-header] #root [data-slot='conversation.header'] > header [data-conversation-header-leading]:has(> [data-slot='conversation.header.leading']:empty) {\n  display: none;\n}")
     expect(compact).toContain('position: fixed; top: 0; left: calc(var(--dsh-windows-sidebar-width, 280px) + 16px); height: var(--dsh-windows-titlebar-height); max-width: calc(100vw - var(--dsh-windows-sidebar-width, 280px) - 180px); gap: 10px; font-size: 14px; font-weight: 400; z-index: 2; -webkit-app-region: no-drag; user-select: text;')
@@ -4015,9 +4096,9 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     expect(allCompact).toContain('box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-border-l2) 72%, transparent);')
     expect(allCompact).not.toContain('0 0 0 16px var(--dsw-specific-sidebar-fill)')
     expect(allCompact).not.toContain("div::before {\n  background: var(--dsw-specific-sidebar-fill);")
-    expect(allCompact.match(/\[data-windows-titlebar\]/g) ?? []).toHaveLength(13)
+    expect(allCompact.match(/\[data-windows-titlebar\]/g) ?? []).toHaveLength(15)
     expect(allCompact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] body {\n  --dsh-windows-titlebar-height: 35px;\n}")
-    expect(allCompact).toContain('height: 35px; min-height: 35px; padding: 4px 20px 1px max(36px, calc(4px + (var(--dsh-conversation-column-width, 0px) - 10px - var(--dsh-moonset-chat-w)) / 2));')
+    expect(allCompact).toContain('height: 35px; min-height: 35px; padding: 4px 20px 1px max(36px, calc(4px + (var(--dsh-conversation-column-width, 0px) - 10px - var(--dsh-moonset-end-inset, 0px) - var(--dsh-moonset-chat-w)) / 2));')
     expect(allCompact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='sidebar'] > div {\n  padding-top: 0;\n}")
     expect(allCompact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > [data-window-drag] {\n  height: 32px;\n}")
     expect(allCompact).toContain("html[data-windows-titlebar][data-moonset-skin][data-moonset-compact-header] #root [data-slot='root'] > div:not([data-sidebar-collapsed]) [data-slot='sidebar'] > div > :has([data-slot='sidebar.session.action']) {\n  margin-top: 4px;\n}")
@@ -4032,7 +4113,7 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     expect(noCompact).not.toContain(COMPACT_HEADER_ATTR)
     expect(noCompact).not.toContain('-webkit-app-region')
     expect(noCompact).toBe(
-      EXPECTED_BASE_CSS + '\n' + EXPECTED_GLOW_CSS + '\n' + EXPECTED_GLASS_CSS + '\n' + EXPECTED_COLOUR_CSS + '\n' + EXPECTED_SURFACE_CSS + '\n' + EXPECTED_RAIL_CSS,
+      EXPECTED_BASE_CSS + '\n' + EXPECTED_GLOW_CSS + '\n' + EXPECTED_GLASS_CSS + '\n' + EXPECTED_COLOUR_CSS + '\n' + EXPECTED_SURFACE_CSS + '\n' + EXPECTED_RAIL_CSS + '\n' + EXPECTED_TIMELINE_CSS,
     )
 
     expect(DEFAULT_COMPACT_HEADER).toBe(true)
@@ -4048,5 +4129,31 @@ describe('skinCss — 0.1.5 M2 回合导航轨', () => {
     expect(doc.attributes.get(COMPACT_HEADER_ATTR)).toBe('')
     unmountSkin(doc)
     expect(doc.attributes.has(COMPACT_HEADER_ATTR)).toBe(false)
+  })
+
+  it('0.1.16: hides .timeline-dock and restyles Timeline status/progress/levels to Moonset tokens', () => {
+    const css = skinCss()
+    const start = css.indexOf('/* 0.1.16:')
+    expect(start).toBeGreaterThan(-1)
+    const segment = css.slice(start)
+    expect(segment).toContain('html[data-moonset-skin] .timeline-dock {\n  display: none;\n}')
+    expect(segment).toContain("html[data-moonset-skin] :is(.dsh-timeline, .timeline-dock) [data-status='done'] {\n  --timeline-status: var(--dsw-static-deepseek-500);\n}")
+    expect(segment).toContain("html[data-moonset-skin] :is(.dsh-timeline, .timeline-dock) [data-status='active'] {\n  --timeline-status: var(--dsw-static-violet-400);\n}")
+    expect(segment).toContain("html[data-moonset-skin] :is(.dsh-timeline, .timeline-dock) [data-status='blocked'] {\n  --timeline-status: var(--dsw-static-amber-500);\n}")
+    expect(segment).toContain("html[data-moonset-skin] .timeline-progress[data-segmented] > [data-part='done'] {\n  background: linear-gradient(90deg, var(--dsw-static-deepseek-500) 0%, var(--dsw-static-violet-400) 52%, var(--dsw-static-amber-500) 100%);\n}")
+    expect(segment).toContain("html[data-moonset-skin] .dsh-timeline [data-level='0'] {\n  --timeline-level: var(--dsw-static-deepseek-500);\n}")
+    expect(segment).not.toContain('!important')
+    expect(segment).not.toMatch(/\[class|\*=|#[0-9a-fA-F]{3,8}/)
+
+    const withNativeDock = skinCss({ timelinePanel: false })
+    expect(withNativeDock).not.toContain('html[data-moonset-skin] .timeline-dock {\n  display: none;\n}')
+    expect(withNativeDock).toContain("html[data-moonset-skin] :is(.dsh-timeline, .timeline-dock) [data-status='done']")
+    // Every rule in the segment is root-gated.
+    const body = segment.replace(/\/\*[\s\S]*?\*\//g, '')
+    for (const match of body.matchAll(/([^{}]+)\{/g)) {
+      for (const selector of match[1].split('\n').map((s) => s.trim()).filter(Boolean)) {
+        expect(selector.startsWith('html[data-moonset-skin] ')).toBe(true)
+      }
+    }
   })
 })

@@ -101,6 +101,12 @@ import {
   type ComposerStatsLabels,
 } from './composer-stats.ts'
 import {
+  MOONSET_TIMELINE_PANEL_ID,
+  MOONSET_TIMELINE_PANEL_SLOT,
+  MoonsetTimelinePanel,
+  type TimelinePanelLabels,
+} from './timeline-panel.ts'
+import {
   MoonsetSection,
   type MoonsetSectionFace,
   type MoonsetSectionLabels,
@@ -179,6 +185,30 @@ export type {
   StatDetailRow,
   TokenUsageReading,
 } from './composer-stats.ts'
+export {
+  MOONSET_TIMELINE_PANEL_ID,
+  MOONSET_TIMELINE_PANEL_SLOT,
+  MoonsetTimelinePanel,
+  buildTimelinePanelModel,
+  formatReportTimeRange,
+  summarizeTimelineReports,
+  summarizeTimelineTree,
+} from './timeline-panel.ts'
+export type {
+  MoonsetTimelinePanelProps,
+  TimelinePanelLabels,
+  TimelinePanelModel,
+  TimelineReportItemModel,
+  TimelineReportReading,
+  TimelineReportSummaryReading,
+  TimelineReportsSummary,
+  TimelineTaskReading,
+  TimelineTaskRowModel,
+  TimelineTaskStatus,
+  TimelineTreeReading,
+  TimelineTreeSummary,
+  TimelineViewReading,
+} from './timeline-panel.ts'
 export { MoonsetSection } from './settings-section.tsx'
 export type {
   MoonsetHueLabel,
@@ -330,6 +360,11 @@ function sectionLabels(t: SectionTranslate): MoonsetSectionLabels {
     compactHeaderOn: t('compactHeader.on'),
     compactHeaderOff: t('compactHeader.off'),
     compactHeaderHint: t('compactHeader.hint'),
+    // 0.1.16: Timeline integration in Session Panel.
+    timelinePanelTitle: t('timelinePanel.title'),
+    timelinePanelOn: t('timelinePanel.on'),
+    timelinePanelOff: t('timelinePanel.off'),
+    timelinePanelHint: t('timelinePanel.hint'),
     // 0.1.10 M3/M4: the credit line plus the two link labels. The HREFS do not
     // ride the dictionaries — a repository lives at one URL in every language.
     credit: t('section.credit'),
@@ -360,6 +395,30 @@ function composerStatsLabels(t: SectionTranslate): ComposerStatsLabels {
     system: t('stats.context.system'),
     tools: t('stats.context.tools'),
     messages: t('stats.context.messages'),
+  }
+}
+
+function timelinePanelLabels(t: SectionTranslate): TimelinePanelLabels {
+  return {
+    sectionTitle: t('timeline.sectionTitle'),
+    openFull: t('timeline.openFull'),
+    tasks: t('timeline.tasks'),
+    reports: t('timeline.reports'),
+    showTasks: t('timeline.showTasks'),
+    hideTasks: t('timeline.hideTasks'),
+    showReport: t('timeline.showReport'),
+    hideReport: t('timeline.hideReport'),
+    showEarlier: t('timeline.showEarlier'),
+    hideEarlier: t('timeline.hideEarlier'),
+    progress: t('timeline.progress'),
+    uncertainties: t('timeline.uncertainties'),
+    userActions: t('timeline.userActions'),
+    noActivity: t('timeline.noActivity'),
+    statusDone: t('timeline.status.done'),
+    statusActive: t('timeline.status.active'),
+    statusBlocked: t('timeline.status.blocked'),
+    statusPaused: t('timeline.status.paused'),
+    statusPending: t('timeline.status.pending'),
   }
 }
 
@@ -443,6 +502,8 @@ function wireSettings(ctx: ClientContext): void {
       glassBlur: current.glassBlur,
       // 0.1.13: compact single-row / Windows-titlebar merged header.
       compactHeader: current.compactHeader,
+      // 0.1.16: Timeline integration in Session Panel.
+      timelinePanel: current.timelinePanel,
     }
   }
   /** The pending sheet rebuild (cleared by the teardown). */
@@ -534,6 +595,13 @@ function wireSettings(ctx: ClientContext): void {
   /** 0.1.13: flip compact single-row / Windows-titlebar merged header. */
   const setCompactHeaderOn = (next: boolean): void => {
     glow.write({ compactHeader: next })
+    scheduleSkinRebuild()
+    notifyView()
+  }
+
+  /** 0.1.16: flip Timeline integration in Session Panel. */
+  const setTimelinePanelOn = (next: boolean): void => {
+    glow.write({ timelinePanel: next })
     scheduleSkinRebuild()
     notifyView()
   }
@@ -980,6 +1048,8 @@ function wireSettings(ctx: ClientContext): void {
       glassBlur: current.glassBlur,
       // 0.1.13: compact header fusion.
       compactHeader: current.compactHeader,
+      // 0.1.16: Timeline in Session Panel.
+      timelinePanel: current.timelinePanel,
     }
   }
 
@@ -997,6 +1067,7 @@ function wireSettings(ctx: ClientContext): void {
     onToggleGlass: setGlassOn,
     onGlassBlur: setGlassBlur,
     onToggleCompactHeader: setCompactHeaderOn,
+    onToggleTimelinePanel: setTimelinePanelOn,
     labels: sectionLabels(t),
     subscribe,
     read,
@@ -1096,4 +1167,76 @@ function wireSettings(ctx: ClientContext): void {
     }, MoonsetComposerStats))),
     'moonset: composer inline stats',
   )
+
+  // 0.1.16: Session Panel Timeline section (`conversation.session.panel.section`)
+  // — renders a compact Moonset-styled task tree & periodic report summary.
+  // `sidebarRight` is an optional service in Cordis 4, so resolve it via
+  // `ctx.inject` when available (falling back to `ctx.get` / property lookup).
+  ctx.effect(() => {
+    type SidebarRightService = {
+      openTabIn?: (sid: string, kind: string) => void
+      mounted?: { getSnapshot?: () => string | undefined }
+    }
+    let liveSidebarRight: SidebarRightService | undefined
+    const ctxRecord = ctx as unknown as {
+      inject?: (
+        deps: readonly string[],
+        callback: (scope: Record<string, unknown>) => void | (() => void),
+      ) => unknown
+      get?: (name: string) => unknown
+      sidebarRight?: unknown
+    }
+    const releaseSidebarInject = typeof ctxRecord.inject === 'function'
+      ? ctxRecord.inject(['sidebarRight'], (scope) => {
+          liveSidebarRight = scope.sidebarRight as SidebarRightService | undefined
+          return () => {
+            liveSidebarRight = undefined
+          }
+        })
+      : undefined
+
+    const resolveSidebarRight = (): SidebarRightService | undefined => {
+      if (liveSidebarRight !== undefined) return liveSidebarRight
+      if (typeof ctxRecord.get === 'function') {
+        const fromGet = ctxRecord.get('sidebarRight') as SidebarRightService | undefined
+        if (fromGet !== undefined) return fromGet
+      }
+      return ctxRecord.sidebarRight as SidebarRightService | undefined
+    }
+
+    const releaseSlot = wideSlots.inject(MOONSET_TIMELINE_PANEL_SLOT, () => tolerantRegistration(() => wideSlots.register({
+      name: MOONSET_TIMELINE_PANEL_SLOT,
+      id: MOONSET_TIMELINE_PANEL_ID,
+      order: 20,
+      label: () => t('timeline.sectionTitle'),
+      locale: LOCALE_NS,
+      inject: (sessionId?: string) => ({
+        sessionId,
+        isActive: () => durable.read() !== 'off' && glow.read().timelinePanel,
+        subscribe,
+        getLabels: () => timelinePanelLabels(t),
+        openTimeline: (id?: string) => {
+          const sidebarRight = resolveSidebarRight()
+          const target = id ?? sessionId ?? sidebarRight?.mounted?.getSnapshot?.()
+          if (target !== undefined && typeof sidebarRight?.openTabIn === 'function') {
+            sidebarRight.openTabIn(target, 'timeline')
+          }
+        },
+      }),
+    }, MoonsetTimelinePanel)))
+
+    return () => {
+      releaseSlot()
+      if (typeof releaseSidebarInject === 'function') {
+        ;(releaseSidebarInject as () => void)()
+      } else if (
+        typeof releaseSidebarInject === 'object'
+        && releaseSidebarInject !== null
+        && 'dispose' in releaseSidebarInject
+        && typeof (releaseSidebarInject as { dispose?: unknown }).dispose === 'function'
+      ) {
+        ;(releaseSidebarInject as { dispose: () => void }).dispose()
+      }
+    }
+  }, 'moonset: session panel timeline')
 }

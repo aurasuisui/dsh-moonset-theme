@@ -413,6 +413,9 @@ export function resolveGlass(raw: unknown): boolean {
   return typeof raw === 'boolean' ? raw : DEFAULT_GLASS
 }
 
+/** Default for whether Timeline task tree & reports are hosted in the Session Panel (0.1.16). */
+export const DEFAULT_TIMELINE_PANEL = true
+
 /**
  * Narrow one raw compact-header switch to a boolean (0.1.13).
  * @param raw - the stored `compactHeader` field.
@@ -420,6 +423,15 @@ export function resolveGlass(raw: unknown): boolean {
  */
 export function resolveCompactHeader(raw: unknown): boolean {
   return typeof raw === 'boolean' ? raw : DEFAULT_COMPACT_HEADER
+}
+
+/**
+ * Narrow one raw Timeline-panel integration switch to a boolean (0.1.16).
+ * @param raw - the stored `timelinePanel` field.
+ * @returns whether Timeline is integrated into the Session Panel (hiding `.timeline-dock`).
+ */
+export function resolveTimelinePanel(raw: unknown): boolean {
+  return typeof raw === 'boolean' ? raw : DEFAULT_TIMELINE_PANEL
 }
 
 /**
@@ -562,6 +574,11 @@ export interface SkinOptions {
    * Defaults ON. `false` drops the segment and removes {@link COMPACT_HEADER_ATTR}.
    */
   compactHeader?: boolean
+  /**
+   * 0.1.16: integrate Timeline into Session Panel and hide `.timeline-dock`.
+   * Defaults ON. `false` restores `.timeline-dock` while keeping Moonset Timeline colours.
+   */
+  timelinePanel?: boolean
 }
 
 /**
@@ -1081,6 +1098,9 @@ function compactHeaderRules(scope: GlowScope = DEFAULT_GLOW_SCOPE): readonly str
         `${COMPACT_HEADER_GATE} #root [data-slot='sidebar'] > div {`,
         '  background-color: var(--dsw-specific-sidebar-fill); box-shadow: inset 0 0 0 0 transparent;',
         '}',
+        `${COMPACT_HEADER_GATE} #root [data-slot='root'] > div > div:has(> [data-slot='rightbar']) {`,
+        '  background-color: var(--dsw-specific-sidebar-fill);',
+        '}',
         `${WINDOWS_COMPACT_HEADER_GATE} ${STRIP_HOOK} {`,
         '  background: var(--dsw-specific-sidebar-fill);',
         '}',
@@ -1100,11 +1120,15 @@ function compactHeaderRules(scope: GlowScope = DEFAULT_GLOW_SCOPE): readonly str
     '  padding-left: 12px;',
     '}',
     `${winHeader} {`,
-    '  --dsh-moonset-chat-w: var(--dsh-chat-user-width, clamp(680px, calc(var(--dsh-conversation-column-width, 0px) / 1.5625), 920px));',
-    '  height: 35px; min-height: 35px; padding: 4px 20px 1px max(36px, calc(4px + (var(--dsh-conversation-column-width, 0px) - 10px - var(--dsh-moonset-chat-w)) / 2));',
+    '  --dsh-moonset-chat-w: var(--dsh-chat-user-width, clamp(680px, calc(var(--dsh-conversation-column-width, 0px) * 0.64), 880px));',
+    '  --dsh-moonset-end-inset: 0px;',
+    '  height: 35px; min-height: 35px; padding: 4px 20px 1px max(36px, calc(4px + (var(--dsh-conversation-column-width, 0px) - 10px - var(--dsh-moonset-end-inset, 0px) - var(--dsh-moonset-chat-w)) / 2));',
+    '}',
+    `${winHeader}:has(~ [data-conversation-content] [data-session-panel-reserve]) {`,
+    '  --dsh-moonset-end-inset: min(max(0px, calc((var(--dsh-conversation-viewport-width, var(--dsh-conversation-column-width, 0px)) - var(--dsh-moonset-chat-w) - 32px - 348px) * 10000000 + 1000px)), calc(2 * max(0px, 348px - (var(--dsh-conversation-viewport-width, var(--dsh-conversation-column-width, 0px)) - var(--dsh-moonset-chat-w)) / 2)));',
     '}',
     `${WINDOWS_COMPACT_HEADER_GATE} #root [data-sidebar-collapsed='true'] ${HEADER_HOOK} {`,
-    '  padding-left: max(40px, calc(8px + (var(--dsh-conversation-column-width, 0px) - 10px - var(--dsh-moonset-chat-w)) / 2));',
+    '  padding-left: max(40px, calc(8px + (var(--dsh-conversation-column-width, 0px) - 10px - var(--dsh-moonset-end-inset, 0px) - var(--dsh-moonset-chat-w)) / 2));',
     '}',
     `${header}::before {`,
     '  display: none;',
@@ -1217,6 +1241,12 @@ function compactHeaderRules(scope: GlowScope = DEFAULT_GLOW_SCOPE): readonly str
     `${COMPACT_HEADER_GATE} #root [data-slot='main.conversation'] > [data-phase] > [data-conversation-content],`,
     `${COMPACT_HEADER_GATE} #root [data-global-panel] [data-slot='main'] > div {`,
     `  border-radius: 12px 12px 0 0; corner-shape: round; overflow: hidden; margin: 1px 8px 0 4px; box-shadow: ${cardShadow};`,
+    '}',
+    `${COMPACT_HEADER_GATE} #root [data-sidebar-right-panel][data-sidebar-right-open] [data-dockkit-host='dock'] {`,
+    '  border-radius: 12px 12px 0 0; corner-shape: round; overflow: hidden; margin: 1px 8px 0 0; box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-border-l2) 72%, transparent);',
+    '}',
+    `${WINDOWS_COMPACT_HEADER_GATE} #root [data-sidebar-right-panel][data-sidebar-right-open] [data-dockkit-host='dock'] {`,
+    '  margin-top: 6px;',
     '}',
     `${COMPACT_HEADER_GATE} #root [data-global-panel] [data-slot='main'] > div {`,
     '  margin-top: 12px;',
@@ -1633,6 +1663,75 @@ function railRules(): readonly string[] {
  *   Omitted means "every layer on, scope all, 100%" — the sheet 0.1.2 shipped.
  * @returns the complete CSS text of the single skin sheet.
  */
+/**
+ * 0.1.16: hide the composer's redundant `.timeline-dock` strip (moved into the
+ * Session Panel) and restyle DSH Timeline's status, progress bar, report level,
+ * and conversation card colours with Moonset's indigo/violet/amber palette.
+ */
+function timelineRules(hideDock: boolean = true): readonly string[] {
+  const dockHide = hideDock
+    ? [
+        'html[data-moonset-skin] .timeline-dock {',
+        '  display: none;',
+        '}',
+      ]
+    : []
+  return [
+    '/* 0.1.16: Timeline dock hidden (hosted in Session Panel) + Moonset palette */',
+    ...dockHide,
+    "html[data-moonset-skin] :is(.dsh-timeline, .timeline-dock) [data-status='done'] {",
+    '  --timeline-status: var(--dsw-static-deepseek-500);',
+    '}',
+    "html[data-moonset-skin] :is(.dsh-timeline, .timeline-dock) [data-status='active'] {",
+    '  --timeline-status: var(--dsw-static-violet-400);',
+    '}',
+    "html[data-moonset-skin] :is(.dsh-timeline, .timeline-dock) [data-status='blocked'] {",
+    '  --timeline-status: var(--dsw-static-amber-500);',
+    '}',
+    "html[data-moonset-skin] .timeline-progress[data-segmented] > [data-part='done'] {",
+    '  background: linear-gradient(90deg, var(--dsw-static-deepseek-500) 0%, var(--dsw-static-violet-400) 52%, var(--dsw-static-amber-500) 100%);',
+    '}',
+    "html[data-moonset-skin] .timeline-progress[data-segmented] > [data-part='active'] {",
+    '  background: var(--dsw-static-violet-400);',
+    '}',
+    "html[data-moonset-skin] .timeline-progress[data-segmented] > [data-part='blocked'] {",
+    '  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--dsw-static-amber-500) 42%, var(--dsw-alias-bg-base)) 0 3px, var(--dsw-alias-bg-base) 3px 6px);',
+    '}',
+    "html[data-moonset-skin] .dsh-timeline [data-level='0'] {",
+    '  --timeline-level: var(--dsw-static-deepseek-500);',
+    '}',
+    "html[data-moonset-skin] .dsh-timeline [data-level='1'] {",
+    '  --timeline-level: var(--dsw-static-violet-400);',
+    '}',
+    "html[data-moonset-skin] .dsh-timeline [data-level='2'] {",
+    '  --timeline-level: var(--dsw-static-amber-500);',
+    '}',
+    "html[data-moonset-skin] .dsh-timeline [data-level='3'] {",
+    '  --timeline-level: var(--dsw-static-deepseek-400);',
+    '}',
+    "html[data-moonset-skin] .dsh-timeline [data-level='4'] {",
+    '  --timeline-level: var(--dsw-alias-state-error-primary);',
+    '}',
+    'html[data-moonset-skin] .timeline-task-card {',
+    '  background: var(--dsh-moonset-surface-body, var(--dsw-specific-sidebar-fill));',
+    '}',
+    "html[data-moonset-skin] .timeline-task-card[data-increased='true'] .timeline-card-progress > strong:last-child,",
+    "html[data-moonset-skin] .timeline-card-task[data-status='done'] .timeline-card-status {",
+    '  color: var(--dsw-static-deepseek-500);',
+    '}',
+    "html[data-moonset-skin] .timeline-card-task[data-status='active'] .timeline-card-status {",
+    '  color: var(--dsw-static-violet-400);',
+    '}',
+    "html[data-moonset-skin] .timeline-card-task[data-status='blocked'] .timeline-card-status {",
+    '  color: var(--dsw-static-amber-500);',
+    '}',
+    'html[data-moonset-skin] .timeline-annotation-reply {',
+    '  border-inline-start-color: var(--dsw-static-deepseek-500);',
+    '  background: color-mix(in srgb, var(--dsw-static-deepseek-500) 6%, transparent);',
+    '}',
+  ]
+}
+
 export function skinCss(options: SkinOptions = {}): string {
   const rules = [
     '/* dsh-moonset[0.1.4]: skin — P5 whitelist (selection, item text, ground, step',
@@ -1715,6 +1814,8 @@ export function skinCss(options: SkinOptions = {}): string {
   // 0.1.5 M2: the turn rail, painted on the host's ladder (its own segment, also
   // switch-free — the rail is chrome, not ground or material).
   rules.push(...railRules())
+  // 0.1.16: Timeline dock hide (when hosted in Session Panel) + Moonset palette skinning.
+  rules.push(...timelineRules(options.timelinePanel !== false))
   return rules.join('\n')
 }
 

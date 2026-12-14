@@ -5,10 +5,10 @@
  *
  * Inputs (both tracked, both local — this script never reaches the network):
  *   themes/moonset-palette.json   16-role Moonset source board, light + dark
- *   themes/dsw-tokens.json        official --dsw-* table, 228 keys × light/dark
+ *   themes/dsw-tokens.json        official --dsw-* table, 231 keys × light/dark
  *
  * Output:
- *   src/client/palettes.ts        MOONSET_LIGHT / MOONSET_DARK, 228 keys each,
+ *   src/client/palettes.ts        MOONSET_LIGHT / MOONSET_DARK, 231 keys each,
  *                                 plus the per-scheme classification counts
  *
  * The run is deterministic: keys are emitted in alphabetical order, colours are
@@ -455,12 +455,6 @@ export const TOKEN_OVERRIDES = {
     'color-mix(in srgb, var(--dsw-static-deepseek-500) 10%, var(--dsw-alias-bg-base))',
   '--dsw-alias-interactive-bg-active':
     'color-mix(in srgb, var(--dsw-static-deepseek-500) 16%, var(--dsw-alias-bg-base))',
-  /* ── selected surfaces (.cardActive / .selected, 2 hits) ──────────────────
-   *
-   * A SURFACE token, so it is opaque on purpose: 12% accent over the canvas.
-   */
-  '--dsw-alias-bg-module-platform':
-    'color-mix(in srgb, var(--dsw-static-deepseek-500) 12%, var(--dsw-alias-bg-base))',
   /* ── selected cell fill (ghost button active, 2 hits) ─────────────────────
    *
    * 18% is the "chip" step: solid enough to read as a fill, still a wash under
@@ -491,6 +485,13 @@ export const TOKEN_OVERRIDES = {
    */
   '--dsw-alias-markdown-inline-code':
     'color-mix(in srgb, var(--dsw-static-deepseek-500) 9%, var(--dsw-alias-bg-base))',
+  /* ── appearance selected border (0.3.0-rc.1 / 0.1.16) ─────────────────────
+   *
+   * Upstream sets this to neutral-bluish-700/500; override with the Moonset
+   * accent so selected appearance cards match the theme accent.
+   */
+  '--dsw-alias-appearance-selected-border':
+    'var(--dsw-static-deepseek-500)',
 }
 
 /**
@@ -521,7 +522,7 @@ const OVERRIDE_VALUE = /^(?:var\(--dsw-[a-z0-9-]+\)|color-mix\(in srgb, [\s\S]+\
  * Reject an override the table cannot honour. Called once per run from
  * buildPalettes(); a bad entry aborts the run instead of emitting a value no
  * reviewer would see.
- * @param officialKeys - the official token names (the complete 228-key list).
+ * @param officialKeys - the official token names (the complete 231-key list).
  */
 export function validateOverrides(officialKeys) {
   const known = new Set(officialKeys)
@@ -728,7 +729,7 @@ const HEADER = [
   ' *',
   ' * Inputs:',
   ' *   themes/moonset-palette.json   16-role Moonset source board (light + dark)',
-  ' *   themes/dsw-tokens.json        official --dsw-* values, 228 keys x light/dark',
+  ' *   themes/dsw-tokens.json        official --dsw-* values, 231 keys x light/dark',
   ' *',
   ' * Every official value is classified once per scheme and handled by one rule:',
   ' *',
@@ -784,7 +785,7 @@ export function renderModule(built) {
     const name = scheme === 'light' ? 'MOONSET_LIGHT' : 'MOONSET_DARK'
     const label = scheme === 'light' ? 'Moonset light' : 'Moonset dark'
     lines.push('')
-    lines.push('/** ' + label + ' — 228 --dsw-* tokens, alphabetical. */')
+    lines.push('/** ' + label + ' — 231 --dsw-* tokens, alphabetical. */')
     lines.push('export const ' + name + ': MoonsetTokenTable = {')
     for (const token of Object.keys(tables[scheme])) {
       lines.push('  ' + quote(token) + ': ' + quote(tables[scheme][token]) + ',')
@@ -805,7 +806,7 @@ export function renderModule(built) {
   for (const token of Object.keys(TOKEN_OVERRIDES).sort()) lines.push('  ' + quote(token) + ',')
   lines.push(']')
   lines.push('')
-  lines.push('/** Per-scheme class counts (A + B1 + B2 + B3 = 228, B4 = 0). */')
+  lines.push('/** Per-scheme class counts (A + B1 + B2 + B3 = 231, B4 = 0). */')
   lines.push('export const MOONSET_CLASSES: Record<MoonsetScheme, MoonsetTokenClasses> = {')
   for (const scheme of SCHEMES) {
     const c = classes[scheme]
